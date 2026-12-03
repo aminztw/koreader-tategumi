@@ -2,6 +2,14 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。Nightly 建置可在 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases) 查詢。
 
+## v2026.12.3-zh_TW（2026-12-04）
+
+- 鍵盤配置改名為「中文（注音）」，在候選欄按 `繁`／`简` 即可切換輸出字形。
+- 切換時會保留正在輸入的注音，立即更新候選字詞，並記住上次選擇。首次使用預設輸出繁體。
+- 新增離線簡體詞組轉換，保留台灣詞頻排序，並在候選翻頁前移除重複字形。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.3-zh_TW)
+
 ## v2026.12.2-zh_TW（2026-12-04）
 
 - 未選過鍵盤布局時，各平台的螢幕鍵盤預設使用「繁體中文（注音）」。
