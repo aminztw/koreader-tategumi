@@ -44,4 +44,25 @@ describe("Zhuyin dictionary", function()
         end
         assert.are.same(combined, Dictionary.lookup("ㄇㄚ", 8, 0))
     end)
+
+    it("converts spellings while preserving Taiwanese vocabulary and tones", function()
+        assert.are.equal("悠游卡", Dictionary.lookup("ㄧㄡˉㄧㄡˊㄎㄚˇ", 1, 0, true)[1])
+        assert.are.equal("资料夹", Dictionary.lookup("ㄗㄌㄧㄠˋㄐㄧㄚˊ", 1, 0, true)[1])
+        assert.are.equal("資料夾", Dictionary.lookup("ㄗㄌㄧㄠˋㄐㄧㄚˊ", 1, 0, false)[1])
+        assert.are.equal("妈", Dictionary.lookup("ㄇㄚˉ", 8, 0, true)[2])
+        assert.are.equal("马", Dictionary.lookup("ㄇㄚˇ", 1, 0, true)[1])
+    end)
+
+    it("uses phrase mappings for context-dependent characters", function()
+        assert.are.equal("干燥", Dictionary.lookup("ㄍㄢˉㄗㄠˋ", 1, 0, true)[1])
+        assert.are.equal("乾隆", Dictionary.lookup("ㄑㄧㄢˊㄌㄨㄥˊ", 1, 0, true)[1])
+    end)
+
+    it("deduplicates simplified forms before paging and retains candidate order", function()
+        local code = "ㄊㄞˊㄨㄢˉ"
+        assert.are.same({ "台灣", "臺灣" }, Dictionary.lookup(code, 2, 0))
+        assert.are.same({ "台湾", "台湾人" }, Dictionary.lookup(code, 2, 0, true))
+        assert.are.same({ "台湾省", "台湾鲑" }, Dictionary.lookup(code, 2, 2, true))
+        assert.are.same({ "台湾", "台湾人", "台湾省", "台湾鲑" }, Dictionary.lookup(code, 4, 0, true))
+    end)
 end)
