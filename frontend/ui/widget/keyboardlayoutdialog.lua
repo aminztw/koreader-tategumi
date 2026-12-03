@@ -51,7 +51,7 @@ function KeyboardLayoutDialog:init()
     local current_layout = self.parent.keyboard:getKeyboardLayout()
     self.keyboard_state.force_current_layout = false
     for k, _ in FFIUtil.orderedPairs(self.parent.keyboard.lang_to_keyboard_layout) do
-        local text = Language:getLanguageName(k) .. "  (" .. string.sub(k, 1, 2) .. ")"
+        local text = Language:getLanguageName(k) .. "  (" .. self.parent.keyboard:getLayoutShortName(k) .. ")"
         if util.arrayContains(keyboard_layouts, k) then
             text = text .. "  ✓"
         end

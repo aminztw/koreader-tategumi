@@ -49,7 +49,7 @@ local function genKeyboardLayoutsSubmenu()
     local item_table = {}
     for lang, keyboard_layout in ffiUtil.orderedPairs(VirtualKeyboard.lang_to_keyboard_layout) do
         table.insert(item_table, {
-            text = T("%1 (%2)", Language:getLanguageName(lang), lang:sub(1, 2)),
+            text = T("%1 (%2)", Language:getLanguageName(lang), VirtualKeyboard:getLayoutShortName(lang)),
             text_star_func = function()
                 return G_reader_settings:readSetting("keyboard_layout_default") == lang
             end,
