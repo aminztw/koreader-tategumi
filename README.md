@@ -2,7 +2,7 @@
 
 **繁體中文** | [English](#english) | [日本語](#日本語)
 
-KOReader-TW 提供台灣繁體中文介面與離線注音輸入，支援中文、日文 EPUB 直排，以及漫畫從右往左翻頁。
+本專案提供台灣繁體中文介面與離線注音輸入，支援中文、日文 EPUB 直排，以及漫畫從右往左翻頁。
 
 [下載最新版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [繁中安裝指南](README.zh-TW.md) · [更新紀錄](CHANGELOG.zh-TW.md)
 
