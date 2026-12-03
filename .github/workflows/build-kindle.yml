@@ -1,39 +1,29 @@
-name: Build & Release (KindleHF & Kobo)
+name: Build & Release (KindleHF & Android ARM64)
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release 版本標籤名稱 (例如 v2026.11-zh_TW)'
+        description: '發布時使用的標籤（例如 release-kindle-android-2026.12）'
         type: string
-        default: 'v2026.11-zh_TW'
       publish_release:
         description: '編譯完成後自動發布至 GitHub Releases'
         type: boolean
-        default: true
+        default: false
   push:
     tags:
       # Version tags are published by the full release workflow.
       - 'kindle-*'
-      - 'kobo-*'
+      - 'android-arm64-*'
       - 'release-*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
-    name: Build (${{ matrix.target }})
+    name: Build (KindleHF)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: kindlehf
-            docker_image: koreader/kokindle:2.1.0-22.04
-          - target: kobo
-            docker_image: koreader/kokobo:2.1.0-22.04
-
     steps:
       - name: Checkout repository (with submodules)
         uses: actions/checkout@v7
@@ -74,14 +64,14 @@ jobs:
         run: |
           sed -i 's/@WGET_COMMAND@ --connect-timeout=15 --dns-timeout=10 --read-timeout=10 --tries=1/@WGET_COMMAND@ --inet4-only --connect-timeout=30 --dns-timeout=30 --read-timeout=60 --tries=3/g' base/thirdparty/cmake_modules/koenv.sh
 
-      - name: Build ${{ matrix.target }} package via Docker
+      - name: Build KindleHF package via Docker
         run: |
           docker run --rm --network host \
             -v "$PWD:/home/ko/koreader" \
             -w /home/ko/koreader \
             --entrypoint bash \
-            "${{ matrix.docker_image }}" \
-            -lc "echo 'prefer-family = IPv4' > /home/ko/.wgetrc && echo 'ipv4' > /home/ko/.curlrc && source /home/ko/.bashrc && ./kodev release ${{ matrix.target }}"
+            "koreader/kokindle:2.1.0-22.04" \
+            -lc "echo 'prefer-family = IPv4' > /home/ko/.wgetrc && echo 'ipv4' > /home/ko/.curlrc && source /home/ko/.bashrc && ./kodev release kindlehf"
 
       - name: Fix file permissions
         if: always()
@@ -91,7 +81,7 @@ jobs:
       - name: Find output package
         id: pkg
         run: |
-          target="${{ matrix.target }}"
+          target="kindlehf"
           pkg=$(ls koreader-${target}-*.zip 2>/dev/null | head -1 || find . -name "koreader-${target}-*.zip" | head -1)
           if [ -z "$pkg" ]; then
             echo "::error::No package found for $target"
@@ -108,18 +98,66 @@ jobs:
           PACKAGE: ${{ steps.pkg.outputs.path }}
         run: python3 .github/scripts/check-release-translation.py "$PACKAGE"
 
-      - name: Upload ${{ matrix.target }} Release Zip
+      - name: Upload kindlehf Release Zip
         uses: actions/upload-artifact@v7
         with:
-          name: koreader-${{ matrix.target }}
+          name: koreader-kindlehf
           path: ${{ steps.pkg.outputs.path }}
+          if-no-files-found: error
+
+  android-arm64:
+    name: Android (ARM64)
+    runs-on: ubuntu-latest
+    container:
+      image: koreader/koandroid:latest
+    env:
+      BASH_ENV: /home/ko/.bashrc
+      MAKEFLAGS: "PARALLEL_JOBS=3 OUTPUT_DIR=build"
+      TARGET: android
+      ANDROID_ARCH: arm64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch submodules
+        run: make fetchthirdparty
+      - name: Build
+        run: make TARGET=android ANDROID_ARCH=arm64
+      - name: Package
+        run: make TARGET=android ANDROID_ARCH=arm64 update
+      - name: Sign and verify APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          keystore=$(mktemp)
+          trap 'unlink "$keystore"' EXIT
+          printf '%s' "${KEYSTORE_BASE64:?Missing Android keystore}" | base64 -d > "$keystore"
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" sign --ks "$keystore" --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD --ks-key-alias "${KEY_ALIAS:?Missing Android key alias}" \
+            koreader-android-arm64-*.apk
+          "$apksigner" verify koreader-android-arm64-*.apk
+
+      - name: Verify Traditional Chinese catalog
+        run: python3 .github/scripts/check-release-translation.py koreader-android-arm64-*.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: koreader-android-arm64
+          path: koreader-android-arm64-*.apk
           if-no-files-found: error
 
   release:
     name: Publish to GitHub Releases
-    needs: build
+    needs: [build, android-arm64]
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event.inputs.publish_release != 'false'
+    if: github.event_name == 'push' || inputs.publish_release
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -136,20 +174,23 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
         run: |
           ls -lh release-assets/
-          if [[ "${{ github.event_name }}" == "push" && "${GITHUB_REF}" == refs/tags/* ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
-          elif [[ -n "${{ github.event.inputs.release_tag }}" ]]; then
-            TAG="${{ github.event.inputs.release_tag }}"
           else
-            TAG="v2026.11-zh_TW"
+            TAG="${REQUESTED_TAG:?Enter a release tag to publish these packages}"
+          fi
+          if [[ "$TAG" == v* ]]; then
+            echo "::error::Version tags are reserved for the full release workflow."
+            exit 1
           fi
 
-          TITLE="KOReader 縱書版 ${TAG} (KindleHF & Kobo)"
+          TITLE="KOReader 縱書版 ${TAG} (KindleHF & Android ARM64)"
           NOTES="### 📦 包含安裝包 (Packages)
           - **Kindle (韌體 ≥ 5.16.3，適用 Kindle Basic 2024 / PW4+ / Oasis 2+ / Scribe)**：\`$(basename release-assets/koreader-kindlehf-*.zip)\`
-          - **Kobo 全系列閱讀器**：\`$(basename release-assets/koreader-kobo-*.zip)\`
+          - **Android ARM64**：\`$(basename release-assets/koreader-android-arm64-*.apk)\`
 
           ### ✨ 特色功能
           - 支援 EPUB **日文/中文縱書 (縦書き) 與直排閱讀** (\`writing-mode: vertical-rl\`) 與直排選取標記
@@ -159,12 +200,12 @@ jobs:
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists, uploading and updating assets..."
-            gh release upload "$TAG" release-assets/*.zip --clobber
+            gh release upload "$TAG" release-assets/*.zip release-assets/*.apk --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
           else
             echo "Creating new GitHub Release $TAG..."
-            gh release create "$TAG" release-assets/*.zip \
-              --target "${GITHUB_SHA}" \
+            gh release create "$TAG" release-assets/*.zip release-assets/*.apk \
+              --latest=false --target "${GITHUB_SHA}" \
               --title "$TITLE" \
               --notes "$NOTES"
           fi
