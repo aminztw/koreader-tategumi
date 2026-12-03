@@ -1,0 +1,65 @@
+# KOReader-TW 更新紀錄
+
+繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。Nightly 建置可在 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases) 查詢。
+
+## v2026.12.2-zh_TW（2026-12-04）
+
+- 未選過鍵盤布局時，各平台的螢幕鍵盤預設使用「繁體中文（注音）」。
+- 保留使用者已選的布局。密碼與數字欄位沿用原本的輸入行為。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.2-zh_TW)
+
+## v2026.12.1-zh_TW（2026-12-03）
+
+- 新增可在「鍵盤布局」設定啟用的「繁體中文（注音）」。
+- 支援大千鍵位、五種聲調，以及可點選與翻頁的候選字詞。
+- 內附以小麥注音 3.1.1 資料生成的繁體中文詞庫，可離線查詢。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.1-zh_TW)
+
+## v2026.11.8-zh_TW（2026-11-29）
+
+- 修正在直排 EPUB 中使用芫荽等字型時，雙破折號（——）仍橫向顯示的問題。
+- 整合先前版本的繁中介面翻譯、Kindle 書庫啟動器、直排頁內註腳、按鍵選取與翻頁方向修正。
+- 各裝置可使用 KOReader 內的「更新 → 檢查更新」取得專案的穩定版。Android APK 使用本專案的發布金鑰簽署。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.11.8-zh_TW)
+
+## v2026.11.7-zh_TW（2026-11-29）
+
+- 整合繁中介面翻譯、Kindle 書庫啟動器、直排閱讀修正與穩定版 OTA。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11.7-zh_TW)
+
+## v2026.11.6-zh_TW（2026-11-29）
+
+- 支援直排 EPUB 的頁內註腳。
+- 修正按鍵選取跨越振假名時的行為。
+- 修正 Kindle Oasis 2／3 在橫向模式下的實體翻頁鍵方向。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11.6-zh_TW)
+
+## v2026.11.5-zh_TW（2026-11-28）
+
+- KindleHF 和 Kindle PW2 的書庫啟動器改以「KOReaderTW」顯示，附自訂封面並使用快速啟動。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11.5-zh_TW)
+
+## v2026.11.4-zh_TW（2026-11-28）
+
+- KindleHF 和 Kindle PW2 安裝包新增 KOReader-TW 書庫啟動器。
+- 擴充繁中指南，說明各平台的安裝包選擇、Véra 手動安裝、備份與遷移、OTA 更新及排錯。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11.4-zh_TW)
+
+## v2026.11.3-zh_TW（2026-11-28）
+
+- 補齊 36 個繁體中文詞條，包含目錄、封面裁切、QR 碼、OPDS 同步和當機紀錄匯出。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11.3-zh_TW)
+
+## v2026.11-zh_TW（2026-11-09）
+
+- 提供台灣繁體中文介面。此標籤對應的版本已包含 KindleHF 和 Kobo 的建置流程。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11-zh_TW)

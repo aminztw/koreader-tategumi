@@ -1,6 +1,6 @@
 # KOReader 縱書版
 
-[English](README.md) | [日本語](README.md#日本語) | **繁體中文**
+[English](README.md) | [日本語](README.md#日本語) | **繁體中文** | [更新紀錄](CHANGELOG.zh-TW.md)
 
 這個 KOReader 衍生版提供台灣繁體中文介面，支援中文與日文 EPUB 電子書直排，也能從右往左讀漫畫。
 
