@@ -114,6 +114,19 @@ function ZhuyinComposition:addChar(key)
     return false
 end
 
+function ZhuyinComposition:bindScriptKey(key)
+    key.skiptap = true
+    key.label_widget:setText(self.simplified and "简" or "繁")
+    key.callback = function()
+        G_reader_settings:saveSetting(SIMPLIFIED_SETTING, not self.simplified)
+        self:updateCandidates(0)
+        key.label_widget:setText(self.simplified and "简" or "繁")
+        if self.keyboard:isVisible() then
+            UIManager:setDirty(self.keyboard, "ui", key.dimen)
+        end
+    end
+end
+
 function ZhuyinComposition:makePanel(VirtualKey, width, height, key_padding)
     local group = HorizontalGroup:new{ allow_mirroring = false }
     local padding = HorizontalSpan:new{ width = key_padding }
@@ -122,11 +135,10 @@ function ZhuyinComposition:makePanel(VirtualKey, width, height, key_padding)
     local arrow_width = math.floor(available * 0.08)
     local preedit_width = math.floor(available * 0.25)
     local candidate_width = math.floor((available - 2 * arrow_width - preedit_width) / PAGE_SIZE)
-    local script_width = math.floor(available * 0.11)
 
-    local function addKey(key_width, callback, label)
+    local function addKey(key_width, callback)
         local key = VirtualKey:new{
-            label = label or "",
+            label = "",
             keyboard = self.keyboard,
             width = key_width,
             height = height,
@@ -143,7 +155,7 @@ function ZhuyinComposition:makePanel(VirtualKey, width, height, key_padding)
         return key.label_widget
     end
 
-    self.preedit_label = addKey(preedit_width - script_width - key_padding)
+    self.preedit_label = addKey(preedit_width)
     self.preedit_label.truncate_left = true
     self.previous_label = addKey(arrow_width, function()
         if self.offset > 0 then self:updateCandidates(self.offset - PAGE_SIZE) end
@@ -155,10 +167,6 @@ function ZhuyinComposition:makePanel(VirtualKey, width, height, key_padding)
     self.next_label = addKey(arrow_width, function()
         if self.candidates[PAGE_SIZE + 1] then self:updateCandidates(self.offset + PAGE_SIZE) end
     end)
-    self.script_label = addKey(script_width, function()
-        G_reader_settings:saveSetting(SIMPLIFIED_SETTING, not self.simplified)
-        self:updateCandidates(0)
-    end, self.simplified and "简" or "繁")
     self.panel = row
     self:refreshPanel(true)
     return group, row
@@ -170,7 +178,6 @@ function ZhuyinComposition:refreshPanel(skip_repaint)
     self.preedit_label:setText(code)
     self.previous_label:setText(self.offset > 0 and "‹" or "")
     self.next_label:setText(self.candidates[PAGE_SIZE + 1] and "›" or "")
-    self.script_label:setText(self.simplified and "简" or "繁")
     local lang = self.simplified and "zh-cn" or "zh-tw"
     for i, label in ipairs(self.candidate_labels) do
         if label.lang ~= lang then
