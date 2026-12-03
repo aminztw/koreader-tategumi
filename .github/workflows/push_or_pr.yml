@@ -10,6 +10,7 @@ on:
     # NOTE: ignore tags.
     branches:
       - "*"
+      - koreader-tw/product
   pull_request:
 
 concurrency:

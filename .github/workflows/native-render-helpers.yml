@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [master]
+    branches: [master, koreader-tw/product]
     paths:
       - 'base'
       - '.github/workflows/native-render-helpers.yml'

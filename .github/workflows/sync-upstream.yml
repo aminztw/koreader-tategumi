@@ -1,4 +1,4 @@
-name: Sync from upstream koreader
+name: Sync from upstream tategumi
 
 on:
   schedule:
@@ -8,6 +8,10 @@ on:
 concurrency:
   group: sync-upstream
   cancel-in-progress: false
+
+env:
+  PRODUCT_BRANCH: koreader-tw/product
+  SYNC_BRANCH: upstream-sync/koreader-tw-product
 
 jobs:
   sync:
@@ -30,20 +34,17 @@ jobs:
           git config user.name "github-actions[bot]"
 
       - name: Fetch upstream and create a candidate branch
-        env:
-          BRANCH: upstream-sync/master
         run: |
-          git remote add upstream https://github.com/koreader/koreader.git
+          git remote add upstream https://github.com/m-tky/koreader-tategumi.git
           git fetch upstream master
-          git fetch origin master
-          git fetch origin "$BRANCH" || true
-          git switch --create "$BRANCH" origin/master
+          git fetch origin "$PRODUCT_BRANCH"
+          git fetch origin "$SYNC_BRANCH" || true
+          git switch --create "$SYNC_BRANCH" "origin/$PRODUCT_BRANCH"
 
       - name: Merge upstream while retaining fork-owned pins
         id: merge
-        env:
-          BRANCH_BASE: origin/master
         run: |
+          BRANCH_BASE="origin/$PRODUCT_BRANCH"
           set +e
           git merge upstream/master --no-edit
           merge_status=$?
@@ -95,25 +96,24 @@ jobs:
           # checkout persists the sync PAT for git push. The PAT has no Pull
           # requests scope, so use the explicitly permitted job token here.
           GH_TOKEN: ${{ github.token }}
-          BRANCH: upstream-sync/master
         run: |
-          if git merge-base --is-ancestor HEAD origin/master; then
+          if git merge-base --is-ancestor HEAD "origin/$PRODUCT_BRANCH"; then
             echo "Already up to date with upstream."
             exit 0
           fi
-          git push --force-with-lease origin "$BRANCH"
+          git push --force-with-lease origin "$SYNC_BRANCH"
           existing="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
             -f state=open \
-            -f base=master \
-            -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" \
+            -f base="$PRODUCT_BRANCH" \
+            -f head="$GITHUB_REPOSITORY_OWNER:$SYNC_BRANCH" \
             --jq '.[0].html_url // empty')"
           if [ -n "$existing" ]; then
             echo "Updating existing pull request: $existing"
           else
             gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
-              -f base=master \
-              -f head="$BRANCH" \
-              -f title="Upstream sync: koreader/koreader" \
+              -f base="$PRODUCT_BRANCH" \
+              -f head="$SYNC_BRANCH" \
+              -f title="Upstream sync: m-tky/koreader-tategumi" \
               -f body="Automated candidate merge from upstream. Fork-owned submodule pins are retained; merge this PR only after CI and review pass." \
               --jq .html_url
           fi
