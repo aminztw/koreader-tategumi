@@ -67,7 +67,8 @@ describe("Zhuyin virtual keyboard", function()
         inputbox = InputText:new{ text = "詩" }
         local keyboard = inputbox.keyboard
         local panel = keyboard.layout[1]
-        assert.equals("繁", panel[8].label_widget.text)
+        local script_key = keyboard.layout[6][4]
+        assert.equals("繁", script_key.label_widget.text)
         for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ" } do
             press(keyboard, symbol)
         end
@@ -75,8 +76,8 @@ describe("Zhuyin virtual keyboard", function()
         panel[7]:onTapSelect(true)
         assert.equals("‹", panel[2].label_widget.text)
 
-        panel[8]:onTapSelect(true)
-        assert.equals("简", panel[8].label_widget.text)
+        script_key:onTapSelect(true)
+        assert.equals("简", script_key.label_widget.text)
         assert.equals("ㄋㄧˇ", panel[1].label_widget.text)
         assert.equals("", panel[2].label_widget.text)
         assert.equals("拟", panel[5].label_widget.text)
@@ -86,10 +87,10 @@ describe("Zhuyin virtual keyboard", function()
         assert.equals("詩拟", inputbox:getText())
 
         inputbox:initKeyboard()
-        panel = inputbox.keyboard.layout[1]
-        assert.equals("简", panel[8].label_widget.text)
-        panel[8]:onTapSelect(true)
-        assert.equals("繁", panel[8].label_widget.text)
+        script_key = inputbox.keyboard.layout[6][4]
+        assert.equals("简", script_key.label_widget.text)
+        script_key:onTapSelect(true)
+        assert.equals("繁", script_key.label_widget.text)
         for _, symbol in ipairs{ "ㄕ", "ˉ", " " } do
             press(inputbox.keyboard, symbol)
         end
