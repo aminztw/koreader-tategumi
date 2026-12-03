@@ -926,12 +926,13 @@ function VirtualKeyboard:_isTextKeyWithoutModifier(seq)
 end
 
 function VirtualKeyboard:getKeyboardLayout()
+    local default = G_reader_settings:readSetting("keyboard_layout_default")
+    local lang = G_reader_settings:readSetting("keyboard_layout") or default or "zh_TW_zhuyin"
     if G_reader_settings:isFalse("keyboard_remember_layout") and not keyboard_state.force_current_layout then
-        local lang = G_reader_settings:readSetting("keyboard_layout_default")
-            or G_reader_settings:readSetting("keyboard_layout", "en")
+        lang = default or lang
         G_reader_settings:saveSetting("keyboard_layout", lang)
     end
-    return G_reader_settings:readSetting("keyboard_layout") or G_reader_settings:readSetting("language")
+    return lang
 end
 
 function VirtualKeyboard:setKeyboardLayout(layout)
