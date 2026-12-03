@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: '僅在啟用發布時填寫（格式：release-preview-YYYY.MM.DD-N）'
+        description: 'KOReader-TW 預覽版標籤（僅在啟用發布時填寫，格式：release-preview-YYYY.MM.DD-N）'
         type: string
       publish_release:
         description: '編譯完成後自動發布至 GitHub Releases'
