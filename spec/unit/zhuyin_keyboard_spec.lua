@@ -3,11 +3,13 @@ describe("Zhuyin virtual keyboard", function()
     local settings
     local previous_layout
     local previous_remember
+    local previous_simplified
     local previous_dictionary
     local inputbox
 
     local dictionary_module = "ui/data/keyboardlayouts/zhuyin_dictionary"
     local layout = "zh_TW_zhuyin"
+    local simplified_setting = "keyboard_zhuyin_simplified"
 
     local function press(keyboard, name)
         for _, row in ipairs(keyboard.layout) do
@@ -30,15 +32,18 @@ describe("Zhuyin virtual keyboard", function()
     before_each(function()
         previous_layout = settings:readSetting("keyboard_layout")
         previous_remember = settings:readSetting("keyboard_remember_layout")
+        previous_simplified = settings:readSetting(simplified_setting)
         settings:saveSetting("keyboard_layout", layout)
         settings:saveSetting("keyboard_remember_layout", true)
+        settings:delSetting(simplified_setting)
         previous_dictionary = package.loaded[dictionary_module]
         package.loaded[dictionary_module] = {
-            lookup = function(code, limit, offset)
+            lookup = function(code, limit, offset, simplified)
                 local entries = ({
-                    ["ㄋㄧˇ"] = { "你", "妳", "擬", "倪", "旎" },
+                    ["ㄋㄧˇ"] = simplified and { "你", "妳", "拟", "倪", "旎" }
+                        or { "你", "妳", "擬", "倪", "旎" },
                     ["ㄋㄧˇㄏㄠˇ"] = { "你好" },
-                    ["ㄕˉ"] = { "詩" },
+                    ["ㄕˉ"] = { simplified and "诗" or "詩" },
                 })[code] or {}
                 local result = {}
                 for i = offset + 1, math.min(#entries, offset + limit) do
@@ -55,6 +60,40 @@ describe("Zhuyin virtual keyboard", function()
         package.loaded[dictionary_module] = previous_dictionary
         settings:saveSetting("keyboard_layout", previous_layout)
         settings:saveSetting("keyboard_remember_layout", previous_remember)
+        settings:saveSetting(simplified_setting, previous_simplified)
+    end)
+
+    it("switches candidate script in place and remembers it for new keyboards", function()
+        inputbox = InputText:new{ text = "詩" }
+        local keyboard = inputbox.keyboard
+        local panel = keyboard.layout[1]
+        assert.equals("繁", panel[8].label_widget.text)
+        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ" } do
+            press(keyboard, symbol)
+        end
+        assert.equals("擬", panel[5].label_widget.text)
+        panel[7]:onTapSelect(true)
+        assert.equals("‹", panel[2].label_widget.text)
+
+        panel[8]:onTapSelect(true)
+        assert.equals("简", panel[8].label_widget.text)
+        assert.equals("ㄋㄧˇ", panel[1].label_widget.text)
+        assert.equals("", panel[2].label_widget.text)
+        assert.equals("拟", panel[5].label_widget.text)
+        assert.equals("zh-cn", panel[5].label_widget.lang)
+        assert.equals("詩", inputbox:getText())
+        panel[5]:onTapSelect(true)
+        assert.equals("詩拟", inputbox:getText())
+
+        inputbox:initKeyboard()
+        panel = inputbox.keyboard.layout[1]
+        assert.equals("简", panel[8].label_widget.text)
+        panel[8]:onTapSelect(true)
+        assert.equals("繁", panel[8].label_widget.text)
+        for _, symbol in ipairs{ "ㄕ", "ˉ", " " } do
+            press(inputbox.keyboard, symbol)
+        end
+        assert.equals("詩拟詩", inputbox:getText())
     end)
 
     it("commits a candidate from a later page without inserting preedit", function()

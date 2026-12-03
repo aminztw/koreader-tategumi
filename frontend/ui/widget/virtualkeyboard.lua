@@ -985,6 +985,7 @@ function VirtualKeyboard:_refresh(want_flash, fullscreen)
 end
 
 function VirtualKeyboard:onShow()
+    if self.composition then self.composition:updateCandidates(0) end
     self:_refresh(true)
     self.visible = true
     return true
