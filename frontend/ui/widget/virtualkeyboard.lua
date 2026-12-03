@@ -1109,6 +1109,9 @@ function VirtualKeyboard:addKeys()
             if not virtual_key.key_chars and label ~= "" then
                 virtual_key.swipe_callback = nil
             end
+            if self.KEYS[i][j].configure then
+                self.KEYS[i][j].configure(virtual_key)
+            end
             table.insert(horizontal_group, virtual_key)
             table.insert(layout_horizontal, virtual_key)
             if j ~= #self.KEYS[i] then
