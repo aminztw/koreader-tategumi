@@ -89,7 +89,8 @@ end
 
 -- `code` is the displayed Bopomofo input with syllables concatenated.
 -- Offset is zero-based, matching the keyboard's candidate paging.
-function M.lookup(code, limit, offset)
+-- Simplified candidates retain the order of their original Taiwan spellings.
+function M.lookup(code, limit, offset, simplified)
     local plain, tones, tone_count = parseCode(code)
     if not plain then return {} end
     limit = tonumber(limit) or 9
@@ -104,12 +105,14 @@ function M.lookup(code, limit, offset)
 
     local ok, result = pcall(function()
         local results, seen = {}, {}
+        local selection = simplified and "SELECT COALESCE(simplified, candidate), code" or "SELECT candidate, code"
+        local order = " ORDER BY frequency DESC, candidate COLLATE BINARY"
         appendRows(database,
-            "SELECT candidate, code FROM candidates WHERE toneless = ? ORDER BY frequency DESC, candidate COLLATE BINARY",
+            selection .. " FROM candidates WHERE toneless = ?" .. order,
             plain, nil, wanted, results, seen, tones, tone_count)
         if #results < wanted then
             appendRows(database,
-                "SELECT candidate, code FROM candidates WHERE toneless > ? AND toneless < ? ORDER BY frequency DESC, candidate COLLATE BINARY",
+                selection .. " FROM candidates WHERE toneless > ? AND toneless < ?" .. order,
                 plain, plain .. "\255", wanted, results, seen, tones, tone_count)
         end
         local page = {}
