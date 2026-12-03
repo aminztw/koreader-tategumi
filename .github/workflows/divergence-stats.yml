@@ -7,10 +7,10 @@ on:
   schedule:
     - cron: '15 0 * * 0'  # Weekly (Sunday), after sync-upstream
   workflow_run:
-    workflows: ["Sync from upstream koreader"]
+    workflows: ["Sync from upstream tategumi"]
     types: [completed]
   push:
-    branches: [master]
+    branches: [koreader-tw/product]
   workflow_dispatch:
   pull_request:
     paths:
@@ -27,7 +27,7 @@ jobs:
 
       - name: Fetch upstream
         run: |
-          git remote add upstream https://github.com/koreader/koreader.git || true
+          git remote add upstream https://github.com/m-tky/koreader-tategumi.git || true
           git fetch upstream master
 
       - name: Report divergence
