@@ -755,6 +755,9 @@ function InputText:initTextBox(text, char_added)
 end
 
 function InputText:initKeyboard()
+    if self.keyboard and self.keyboard.detachComposition then
+        self.keyboard:detachComposition()
+    end
     self.key_events = {}
     self.keyboard = Keyboard:new{
         keyboard_layer = self.input_type == "number" and 4 or 2,
