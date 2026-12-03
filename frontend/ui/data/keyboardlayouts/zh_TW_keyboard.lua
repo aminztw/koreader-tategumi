@@ -30,7 +30,10 @@ keys[5] = {
     { "符", "符", "返回", "返回", "符", "符", "返回", "返回" },
     { "ABC", "ABC", "，", "，", "注音", "注音", "，", "，" },
     { label = "🌐" },
-    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 3.6 },
+    { label = "繁", configure = function(key)
+        key.keyboard.composition:bindScriptKey(key)
+    end },
+    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 2.6 },
     { label = "←", width = 0.7 },
     { label = "→", width = 0.7 },
     { "，", "，", "。", "。", "", "", "。", "。", width = 0.9 },
