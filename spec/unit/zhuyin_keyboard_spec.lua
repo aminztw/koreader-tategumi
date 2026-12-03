@@ -128,7 +128,7 @@ describe("Zhuyin virtual keyboard", function()
     end)
 
     it("uses the standard keyboard for passwords and numeric input", function()
-        inputbox = InputText:new{ text_type = "password" }
+        inputbox = InputText:new{ text_type = "password", show_password_toggle = false }
         assert.is_nil(inputbox.keyboard.composition)
         press(inputbox.keyboard, "a")
         assert.equals("a", inputbox:getText())
