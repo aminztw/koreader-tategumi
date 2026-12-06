@@ -6465,6 +6465,10 @@ msgstr "自動偵測 TXT 檔案的版面配置"
 msgid "Vertical reading"
 msgstr "直排閱讀"
 
+#: frontend/dispatcher.lua:243
+msgid "Toggle vertical reading"
+msgstr "切換直排閱讀"
+
 #: frontend/apps/reader/modules/readertypeset.lua:503
 msgid "Read vertically from right to left. Books styled for horizontal reading may not lay out as expected."
 msgstr "由右至左直排閱讀。專為橫排設計樣式的書籍版面配置可能不符預期。"

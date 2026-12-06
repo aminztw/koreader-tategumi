@@ -240,6 +240,7 @@ local settingsList = {
     export_annotations = {category="none", event="ExportAnnotations", title=_("Export annotations"), reader=true},
 
     -- Reflowable documents
+    toggle_vertical_reading = {category="none", event="ToggleVerticalReading", title=_("Toggle vertical reading"), rolling=true},
     set_typography_lang = {category="string", event="SetTypographyLanguage", title=_("Set typography language"), args_func=ReaderTypography.getLangTags, rolling=true},
     toggle_hanging_punctuation = {category="none", event="ToggleFloatingPunctuation", title=_("Toggle hanging punctuation"), rolling=true, separator=true},
     set_font = {category="string", event="SetFont", title=_("Font"), rolling=true, args_func=require("fontlist").getFontArgFunc,},
@@ -503,6 +504,7 @@ local dispatcher_menu_order = {
     "export_annotations",
 
     -- Reflowable documents
+    "toggle_vertical_reading",
     "set_typography_lang",
     "toggle_hanging_punctuation",
     ----
