@@ -876,6 +876,7 @@ function VirtualKeyboard:init()
         self.selected = { x = 1, y = self.composition and 2 or 1 }
     end
     self.KEYS = keyboard.keys or {}
+    self.other_keys = keyboard.other_keys
     self.shiftmode_keys = keyboard.shiftmode_keys or {}
     self.symbolmode_keys = keyboard.symbolmode_keys or {}
     self.utf8mode_keys = keyboard.utf8mode_keys or {}
@@ -985,16 +986,16 @@ function VirtualKeyboard:_refresh(want_flash, fullscreen)
 end
 
 function VirtualKeyboard:onShow()
+    self.visible = true
     if self.composition then self.composition:updateCandidates(0) end
     self:_refresh(true)
-    self.visible = true
     return true
 end
 
 function VirtualKeyboard:onCloseWidget()
     self:_refresh(true)
     self.visible = false
-    if self.composition then self.composition:reset(true) end
+    if self.composition then self.composition:onKeyboardHidden() end
 end
 
 function VirtualKeyboard:lockVisibility(toggle)
@@ -1056,24 +1057,23 @@ end
 function VirtualKeyboard:addKeys()
     self:free() -- free previous keys' TextWidgets
     self.layout = {}
-    local base_key_width = math.floor((self.width - (#self.KEYS[1] + 1)*self.key_padding - 2*self.padding)/#self.KEYS[1])
+    local keys = self.keyboard_layer > 2 and self.other_keys or self.KEYS
+    local base_key_width = math.floor((self.width - (#keys[1] + 1)*self.key_padding - 2*self.padding)/#keys[1])
     local base_key_height = math.floor((self.height - (self.key_rows + 1)*self.key_padding - 2*self.padding)/self.key_rows)
     local h_key_padding = HorizontalSpan:new{width = self.key_padding}
     local v_key_padding = VerticalSpan:new{width = self.key_padding}
     local vertical_group = VerticalGroup:new{ allow_mirroring = false }
     if self.composition then
-        local panel, panel_keys = self.composition:makePanel(
-            VirtualKey, self.width - 2*self.padding - 2*self.key_padding, base_key_height, self.key_padding)
-        table.insert(vertical_group, panel)
-        table.insert(vertical_group, v_key_padding)
-        table.insert(self.layout, panel_keys)
+        self.composition:attachPanel(VirtualKey, vertical_group, self.layout,
+            self.width - 2*self.padding - 2*self.key_padding, base_key_height, self.key_padding)
     end
-    for i = 1, #self.KEYS do
+    local key_row_count = self.composition and self.composition.expanded and 0 or #keys
+    for i = 1, key_row_count do
         local horizontal_group = HorizontalGroup:new{ allow_mirroring = false }
         local layout_horizontal = {}
-        for j = 1, #self.KEYS[i] do
+        for j = 1, #keys[i] do
             local key
-            local key_chars = self.KEYS[i][j][self.keyboard_layer]
+            local key_chars = keys[i][j][self.keyboard_layer]
             local label
             local alt_label
             local width_factor
@@ -1086,11 +1086,11 @@ function VirtualKeyboard:addKeys()
                 key = key_chars
                 key_chars = nil
             end
-            width_factor = width_factor or self.KEYS[i][j].width or self.KEYS[i].width or 1.0
+            width_factor = width_factor or keys[i][j].width or keys[i].width or 1.0
             local key_width = math.floor((base_key_width + self.key_padding) * width_factor)
                             - self.key_padding
             local key_height = base_key_height
-            label = label or self.KEYS[i][j].label or key
+            label = label or keys[i][j].label or key
             if label == "" and self.shiftmode and (not self.release_shift or self.symbolmode) then
                 key = label
                 label = "" -- capslock symbol
@@ -1098,10 +1098,10 @@ function VirtualKeyboard:addKeys()
             local virtual_key = VirtualKey:new{
                 key = key,
                 key_chars = key_chars,
-                icon = self.KEYS[i][j].icon,
+                icon = keys[i][j].icon,
                 label = label,
                 alt_label = alt_label,
-                bold = self.KEYS[i][j].bold,
+                bold = keys[i][j].bold,
                 keyboard = self,
                 width = key_width,
                 height = key_height,
@@ -1109,18 +1109,18 @@ function VirtualKeyboard:addKeys()
             if not virtual_key.key_chars and label ~= "" then
                 virtual_key.swipe_callback = nil
             end
-            if self.KEYS[i][j].configure then
-                self.KEYS[i][j].configure(virtual_key)
+            if keys[i][j].configure then
+                keys[i][j].configure(virtual_key)
             end
             table.insert(horizontal_group, virtual_key)
             table.insert(layout_horizontal, virtual_key)
-            if j ~= #self.KEYS[i] then
+            if j ~= #keys[i] then
                 table.insert(horizontal_group, h_key_padding)
             end
         end
         table.insert(vertical_group, horizontal_group)
         table.insert(self.layout, layout_horizontal)
-        if i ~= #self.KEYS then
+        if i ~= #keys then
             table.insert(vertical_group, v_key_padding)
         end
     end

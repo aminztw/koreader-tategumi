@@ -26916,3 +26916,12 @@ msgstr "找不到當機堆疊記錄\n\n注意：本功能依據記錄的特徵�
 #: plugins/vocabbuilder.koplugin/main.lua:2090
 msgid "Vocabulary builder database is busy"
 msgstr "生字本資料庫忙碌中"
+
+msgid "Hide keyboard"
+msgstr "收起鍵盤"
+
+msgid "First tone"
+msgstr "一聲"
+
+msgid "Zhuyin"
+msgstr "注音"

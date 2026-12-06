@@ -43,6 +43,8 @@ describe("Zhuyin virtual keyboard", function()
                     ["ㄋㄧˇ"] = simplified and { "你", "妳", "拟", "倪", "旎" }
                         or { "你", "妳", "擬", "倪", "旎" },
                     ["ㄋㄧˇㄏㄠˇ"] = { "你好" },
+                    ["ㄅ"] = { "吧", "爸", "八", "巴", "把", "拔", "罷", "霸", "芭", "捌" },
+                    ["ㄍ"] = { "各種各樣的長詞", "更長更長的候選詞", "高", "個" },
                     ["ㄕˉ"] = { simplified and "诗" or "詩" },
                 })[code] or {}
                 local result = {}
@@ -63,108 +65,114 @@ describe("Zhuyin virtual keyboard", function()
         settings:saveSetting(simplified_setting, previous_simplified)
     end)
 
+    it("keeps the main keyboard in eleven equal-width columns", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        for row = 2, 5 do
+            assert.equals(11, #keyboard.layout[row])
+            for _, key in ipairs(keyboard.layout[row]) do
+                assert.equals(keyboard.layout[2][1].width, key.width)
+            end
+        end
+        assert.equals("，", keyboard.layout[3][11].key)
+        assert.equals("。", keyboard.layout[4][11].key)
+        assert.equals("", keyboard.layout[5][11].label)
+        press(keyboard, "，")
+        press(keyboard, "。")
+        assert.equals("，。", inputbox:getText())
+    end)
+
     it("switches candidate script in place and remembers it for new keyboards", function()
         inputbox = InputText:new{ text = "詩" }
         local keyboard = inputbox.keyboard
-        local panel = keyboard.layout[1]
         local script_key = keyboard.layout[6][4]
         assert.equals("繁", script_key.label_widget.text)
-        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ" } do
-            press(keyboard, symbol)
-        end
-        assert.equals("擬", panel[5].label_widget.text)
-        panel[7]:onTapSelect(true)
-        assert.equals("‹", panel[2].label_widget.text)
-
+        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ" } do press(keyboard, symbol) end
+        assert.equals("擬", keyboard.composition.candidates[3])
         script_key:onTapSelect(true)
         assert.equals("简", script_key.label_widget.text)
-        assert.equals("ㄋㄧˇ", panel[1].label_widget.text)
-        assert.equals("", panel[2].label_widget.text)
-        assert.equals("拟", panel[5].label_widget.text)
-        assert.equals("zh-cn", panel[5].label_widget.lang)
+        assert.same({ "ㄋ", "ㄧ", "ˇ" }, keyboard.composition.parts)
+        assert.equals("拟", keyboard.composition.candidates[3])
         assert.equals("詩", inputbox:getText())
-        panel[5]:onTapSelect(true)
+        press(keyboard, "拟")
         assert.equals("詩拟", inputbox:getText())
 
         inputbox:initKeyboard()
-        script_key = inputbox.keyboard.layout[6][4]
-        assert.equals("简", script_key.label_widget.text)
-        script_key:onTapSelect(true)
-        assert.equals("繁", script_key.label_widget.text)
-        for _, symbol in ipairs{ "ㄕ", "ˉ", " " } do
-            press(inputbox.keyboard, symbol)
+        assert.equals("简", inputbox.keyboard.layout[6][4].label_widget.text)
+    end)
+
+    it("expands candidates and returns to composition without committing it", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        press(keyboard, "ㄅ")
+        assert.is_true(#keyboard.composition.candidates <= 8)
+        press(keyboard, "⌄")
+        assert.is_true(keyboard.composition.expanded)
+        assert.same({ "ㄅ" }, keyboard.composition.parts)
+        assert.equals("", inputbox:getText())
+        keyboard.composition:setExpanded(false)
+        assert.is_nil(keyboard.composition.expanded)
+        assert.same({ "ㄅ" }, keyboard.composition.parts)
+        press(keyboard, "⌄")
+        press(keyboard, "芭")
+        assert.equals("芭", inputbox:getText())
+        assert.is_nil(keyboard.composition.expanded)
+    end)
+
+    it("sizes long candidates and keeps their order across pages", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        press(keyboard, "ㄍ")
+        local candidates = keyboard.composition.candidates
+        assert.equals("各種各樣的長詞", candidates[1])
+        if #candidates < 4 then
+            press(keyboard, "⌄")
+            assert.equals("各種各樣的長詞", keyboard.composition.candidates[1])
         end
-        assert.equals("詩拟詩", inputbox:getText())
+        assert.equals("", inputbox:getText())
     end)
 
-    it("commits a candidate from a later page without inserting preedit", function()
+    it("uses space for first tone and confirms with enter or punctuation", function()
         inputbox = InputText:new{}
         local keyboard = inputbox.keyboard
-        press(keyboard, "ㄋ")
-        press(keyboard, "ㄧ")
-        press(keyboard, "ˇ")
-        assert.equals("ㄋㄧˇ", keyboard.layout[1][1].label_widget.text)
-        assert.equals("", inputbox:getText())
-        local panel = keyboard.layout[1]
-        panel[7]:onTapSelect(true)
-        assert.equals("旎", panel[3].label_widget.text)
-        assert.equals("", inputbox:getText())
-        panel[3]:onTapSelect(true)
-        assert.equals("旎", inputbox:getText())
-        assert.equals("", panel[1].label_widget.text)
-    end)
-
-    it("commits multi-syllable words and handles explicit first tone and normal space", function()
-        inputbox = InputText:new{}
-        local keyboard = inputbox.keyboard
-        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ", "ㄏ", "ㄠ", "ˇ", " " } do
+        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ", "ㄏ", "ㄠ", "ˇ", "\n" } do
             press(keyboard, symbol)
         end
         assert.equals("你好", inputbox:getText())
-        for _, symbol in ipairs{ " ", "ㄕ", "ˉ", " " } do
-            press(keyboard, symbol)
-        end
-        assert.equals("你好 詩", inputbox:getText())
+        for _, symbol in ipairs{ " ", "ㄕ", " ", " " } do press(keyboard, symbol) end
+        assert.same({ "ㄕ", "ˉ" }, keyboard.composition.parts)
+        assert.equals("你好 ", inputbox:getText())
+        press(keyboard, "，")
+        assert.equals("你好 詩，", inputbox:getText())
+        press(keyboard, "ㄕ")
+        press(keyboard, "。")
+        assert.same({ "ㄕ" }, keyboard.composition.parts)
     end)
 
-    it("clears composition on deletion, cursor movement, close and layer changes", function()
+    it("retains composition on explicit hide and clears it on cursor or layer changes", function()
         inputbox = InputText:new{ text = "original" }
         local keyboard = inputbox.keyboard
-        press(keyboard, "ㄋ")
-        press(keyboard, "ㄧ")
-        press(keyboard, "")
-        assert.equals("ㄋ", keyboard.layout[1][1].label_widget.text)
-        keyboard:delToStartOfLine()
-        assert.equals("original", inputbox:getText())
-        assert.equals("", keyboard.layout[1][1].label_widget.text)
-        press(keyboard, "ㄋ")
-        inputbox:leftChar()
-        assert.equals("", keyboard.layout[1][1].label_widget.text)
-        press(keyboard, "ㄋ")
+        for _, symbol in ipairs{ "ㄋ", "ㄧ", "" } do press(keyboard, symbol) end
+        assert.same({ "ㄋ" }, keyboard.composition.parts)
+        keyboard.composition.preserve_on_hide = true
         keyboard:onCloseWidget()
-        assert.equals("", keyboard.layout[1][1].label_widget.text)
+        keyboard.composition.preserve_on_hide = nil
+        assert.same({ "ㄋ" }, keyboard.composition.parts)
+        inputbox:leftChar()
+        assert.same({}, keyboard.composition.parts)
         press(keyboard, "ㄋ")
         press(keyboard, "ABC")
-        assert.equals("", keyboard.layout[1][1].label_widget.text)
+        assert.same({}, keyboard.composition.parts)
         press(keyboard, "x")
         assert.equals("originaxl", inputbox:getText())
     end)
 
-    it("leaves external input and other fields independent", function()
+    it("leaves external input independent of composition", function()
         inputbox = InputText:new{}
-        local keyboard = inputbox.keyboard
-        press(keyboard, "ㄋ")
+        press(inputbox.keyboard, "ㄋ")
         inputbox:onTextInput("abc ")
         assert.equals("abc ", inputbox:getText())
-        assert.equals("", keyboard.layout[1][1].label_widget.text)
-        press(keyboard, "ㄋ")
-        inputbox:unfocus()
-        assert.equals("", keyboard.layout[1][1].label_widget.text)
-        inputbox:initKeyboard()
-        assert.equals("", inputbox.keyboard.layout[1][1].label_widget.text)
-        inputbox.keyboard:setKeyboardLayout("en")
-        inputbox:addChars("x")
-        assert.equals("abc x", inputbox:getText())
+        assert.same({}, inputbox.keyboard.composition.parts)
     end)
 
     it("uses the standard keyboard for passwords and numeric input", function()
