@@ -101,6 +101,31 @@ describe("Zhuyin virtual keyboard", function()
         assert.equals("简", inputbox.keyboard.layout[6][4].label_widget.text)
     end)
 
+    it("reserves the same strip geometry before and after the first lookup", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        local panel
+        local attach_panel = keyboard.composition.attachPanel
+        keyboard.composition.attachPanel = function(composition, VirtualKey, group, ...)
+            attach_panel(composition, VirtualKey, group, ...)
+            panel = group[1]
+        end
+        keyboard:addKeys()
+        local initial = panel:getSize()
+        assert.equals(keyboard.layout[2][1].height + keyboard.key_padding, initial.h)
+        press(keyboard, "ㄕ")
+        assert.equals("ㄕ", keyboard.layout[1][1].label)
+        assert.same({}, keyboard.composition.candidates)
+        assert.same(initial, panel:getSize())
+        press(keyboard, "")
+        press(keyboard, "ㄅ")
+        assert.equals("ㄅ", keyboard.layout[1][1].label)
+        assert.is_true(#keyboard.composition.candidates > 0)
+        assert.same(initial, panel:getSize())
+        press(keyboard, "")
+        assert.same(initial, panel:getSize())
+    end)
+
     it("expands candidates and returns to composition without committing it", function()
         inputbox = InputText:new{}
         local keyboard = inputbox.keyboard

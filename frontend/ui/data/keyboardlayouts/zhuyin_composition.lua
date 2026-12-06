@@ -1,5 +1,4 @@
 local _ = require("gettext")
-local Blitbuffer = require("ffi/blitbuffer")
 local Font = require("ui/font")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -33,10 +32,6 @@ end
 function ZhuyinComposition:bindInputBox()
     local inputbox = self.keyboard.inputbox
     self.wrappers = {}
-    table.insert(self.wrappers, util.wrapMethod(inputbox, "paintTo", function(box, bb, x, y)
-        box.paintTo:raw_method_call(bb, x, y)
-        self:paintPreedit(box, bb)
-    end))
     for _, method in ipairs{
         "addChars", "delNextChar", "delSelection",
         "delAll", "undoLastDeletion", "setText",
@@ -80,42 +75,6 @@ function ZhuyinComposition:detach()
     self.wrappers = {}
 end
 
-function ZhuyinComposition:paintPreedit(box, bb)
-    if not self.preedit or not self.keyboard:isVisible() then return end
-    local widget = box.text_widget
-    if not widget then return end
-    if box.scroll then widget = widget.text_widget end
-    local x, y = widget:_getXYForCharPos(box.charpos)
-    if not x or not y or y < 0 or y + self.preedit:getSize().h > widget:getSize().h then return end
-    local width = widget:getSize().w - x
-    if width <= 0 then return end
-    self.preedit:setMaxWidth(width)
-    local size = self.preedit:getSize()
-    x, y = widget.dimen.x + x, widget.dimen.y + y
-    bb:paintRect(x, y, size.w, size.h, Blitbuffer.COLOR_WHITE)
-    self.preedit:paintTo(bb, x, y)
-    bb:paintRect(x, y + size.h - 1, size.w, 1, Blitbuffer.COLOR_BLACK)
-end
-
-function ZhuyinComposition:refreshPreedit(repaint)
-    if self.preedit then
-        self.preedit:free()
-        self.preedit = nil
-    end
-    if #self.parts > 0 then
-        self.preedit = TextWidget:new{
-            text = table.concat(self.parts),
-            face = self.keyboard.inputbox.face or Font:getFace("infont"),
-            lang = "zh-tw",
-            truncate_left = true,
-        }
-    end
-    local box = self.keyboard.inputbox
-    if repaint and self.keyboard:isVisible() and box.dimen then
-        UIManager:setDirty(box.parent or "all", "ui", box.dimen)
-    end
-end
-
 function ZhuyinComposition:reset(skip_repaint)
     if #self.parts == 0 and not self.expanded then return end
     self.parts = {}
@@ -150,7 +109,6 @@ function ZhuyinComposition:updateCandidates(offset, skip_repaint)
     self.simplified = G_reader_settings:isTrue(SIMPLIFIED_SETTING)
     self.offset = offset
     self.candidates = {}
-    self:refreshPreedit(not skip_repaint)
     if self.keyboard.dimen then
         if self.replacePanel and self.panel_expanded == self.expanded then
             self.replacePanel(not skip_repaint)
@@ -204,8 +162,6 @@ function ZhuyinComposition:onKeyboardHidden()
     if self.preserve_on_hide then
         self.expanded = nil
         self.page_offsets = {}
-        local box = self.keyboard.inputbox
-        if box.dimen then UIManager:setDirty(box.parent or "all", "ui", box.dimen) end
     else
         self:reset(true)
     end
@@ -273,38 +229,42 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
     local row_limit = self.expanded and math.max(1, math.min(3,
         math.floor((self.keyboard.height - height - gap) / (height + gap)))) or 1
     local control_width = math.floor(width / 11)
+    local code = table.concat(self.parts)
+    local preview_width = code ~= "" and not self.expanded and 2 * control_width or 0
     local usable_width = width - (self.expanded and 0 or control_width + gap)
+    if preview_width > 0 then usable_width = usable_width - preview_width - gap end
     local columns = math.min(MAX_CANDIDATES, math.floor((usable_width + gap) / (control_width + gap)))
     local entries = {}
-    if #self.parts > 0 then
+    if code ~= "" then
         local Dictionary = require("ui/data/keyboardlayouts/zhuyin_dictionary")
-        entries = Dictionary.lookup(table.concat(self.parts), row_limit * columns + 1,
+        entries = Dictionary.lookup(code, row_limit * columns + 1,
             self.offset, self.simplified)
     end
 
     local padding = HorizontalSpan:new{ width = gap }
     local spacing = VerticalSpan:new{ width = gap }
+    local row_height = VerticalSpan:new{ width = height }
     local row, keys
     local function startRow()
-        row = HorizontalGroup:new{ allow_mirroring = false }
+        -- The parent caches row offsets. Reserve the same height before the
+        -- first lookup and after clearing composition, even with no keys.
+        row = HorizontalGroup:new{ allow_mirroring = false, row_height }
         keys = {}
         if #group > 0 then group[#group + 1] = spacing end
         group[#group + 1] = row
         layout[#layout + 1] = keys
     end
-    local function addKey(label, key_width, callback, icon)
+    local function addKey(label, key_width, callback)
         local key = VirtualKey:new{
-            label = label, icon = icon, keyboard = self.keyboard,
+            label = label, keyboard = self.keyboard,
             width = key_width, height = height,
         }
-        if not icon then
-            key.label_widget.lang = self.simplified and "zh-cn" or "zh-tw"
-            key.label_widget.para_direction_rtl = false
-        end
+        key.label_widget.lang = self.simplified and "zh-cn" or "zh-tw"
+        key.label_widget.para_direction_rtl = false
         key.callback = callback
         key.swipe_callback = nil
         key.skiptap = true
-        if #row > 0 then row[#row + 1] = padding end
+        if #row > 1 then row[#row + 1] = padding end
         row[#row + 1] = key
         keys[#keys + 1] = key
         return key
@@ -316,7 +276,12 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
     for _ = 1, row_limit do
         startRow()
         local available = usable_width
-        while entries[index] and #keys < columns do
+        local row_start = index
+        if preview_width > 0 then
+            local preview = addKey(code, preview_width)
+            preview.label_widget.truncate_left = true
+        end
+        while entries[index] and index - row_start < columns do
             local label = entries[index]
             local measure = TextWidget:new{ text = label, face = face }
             local key_width = math.min(usable_width, math.max(control_width,
@@ -331,7 +296,11 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         end
         if not self.expanded then
             -- Keep the expander at the right edge regardless of candidate widths.
-            local remainder = available
+            -- The first key does not carry a leading gap. An empty row
+            -- therefore reserves the whole strip explicitly.
+            local remainder = index > row_start and available + gap or usable_width
+            -- Without a candidate, reserve the gap after the preview here.
+            if preview_width > 0 and index == row_start then remainder = remainder + gap end
             if remainder > 0 then row[#row + 1] = HorizontalSpan:new{ width = remainder } end
             if entries[index] then
                 addKey("⌄", control_width, function() self:setExpanded(true) end)
@@ -348,7 +317,8 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
             group[#group + 1] = VerticalSpan:new{ width = empty_rows * (height + gap) }
         end
         startRow()
-        addKey("⌨ " .. _("Zhuyin"), math.floor(width / 3), function() self:setExpanded(false) end)
+        addKey(_("Return to Zhuyin"), math.floor(width / 3), function() self:setExpanded(false) end)
+        if code ~= "" then addKey(code, 2 * control_width) end
         addKey(self.offset > 0 and "‹" or "", control_width, function()
             local previous = table.remove(self.page_offsets)
             if previous then self:updateCandidates(previous) end
@@ -361,9 +331,10 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
             end
         end)
         row[#row + 1] = HorizontalSpan:new{
-            width = width - math.floor(width / 3) - 3 * control_width - 4 * gap,
+            width = width - math.floor(width / 3) - (code ~= "" and 6 or 4) * control_width
+                - (code ~= "" and 5 or 4) * gap,
         }
-        addKey(_("Hide keyboard"), control_width, function() self:hideKeyboard() end, "resources/icons/mdlight/keyboard.hide.svg")
+        addKey("↓⌨", 2 * control_width, function() self:hideKeyboard() end)
     else
         group[#group + 1] = spacing
     end

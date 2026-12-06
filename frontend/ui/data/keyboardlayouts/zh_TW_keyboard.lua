@@ -1,4 +1,3 @@
-local _ = require("gettext")
 local ZhuyinComposition = require("ui/data/keyboardlayouts/zhuyin_composition")
 
 local rows = {
@@ -37,10 +36,10 @@ keys[5] = {
     { label = "繁", configure = function(key)
         key.keyboard.composition:bindScriptKey(key)
     end },
-    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 5,
+    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 4.6,
         configure = function(key) key.keyboard.composition:bindSpaceKey(key) end },
     { label = "⮠", "\n", "\n", "\n", "\n", "\n", "\n", "\n", "\n" },
-    { label = _("Hide keyboard"), icon = "resources/icons/mdlight/keyboard.hide.svg", configure = function(key)
+    { label = "↓⌨", width = 1.4, configure = function(key)
         key.skiptap = true
         key.callback = function() key.keyboard.composition:hideKeyboard() end
     end },
