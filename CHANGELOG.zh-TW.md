@@ -2,6 +2,20 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。Nightly 建置可在 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases) 查詢。
 
+## v2026.12.6-zh_TW（2026-12-06）
+
+- 繁體中文注音鍵盤改為四排等寬鍵。組字時可用空白鍵標一聲，底列右側新增收起鍵盤按鈕。
+- 候選每排最多 8 個，有更多候選時可展開多排選字，再回到注音鍵盤繼續輸入。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.6-zh_TW)
+
+## v2026.12.5-zh_TW（2026-12-06）
+
+- 新增「切換直排閱讀」，可在可重排文件的快捷鍵總目錄綁定鍵盤快捷鍵或手勢。
+- 調整開啟檔案與書籍中繼資料動作的繁中用字。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.5-zh_TW)
+
 ## v2026.12.4-zh_TW（2026-12-04）
 
 - 鍵盤配置選單中的注音鍵盤改名為「繁體中文」。
