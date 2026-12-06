@@ -77,9 +77,33 @@ describe("Zhuyin virtual keyboard", function()
         assert.equals("，", keyboard.layout[3][11].key)
         assert.equals("。", keyboard.layout[4][11].key)
         assert.equals("", keyboard.layout[5][11].label)
+        local enter_key = keyboard.layout[6][6]
+        assert.equals("\n", enter_key.key)
+        assert.equals(2 * keyboard.layout[2][1].width + keyboard.key_padding, enter_key.width)
         press(keyboard, "，")
         press(keyboard, "。")
         assert.equals("，。", inputbox:getText())
+    end)
+
+    it("shows the script toggle only in the Zhuyin layer", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        press(keyboard, "繁")
+        for _, modes in ipairs{ { "ABC", "注音" }, { "符", "返回" } } do
+            press(keyboard, modes[1])
+            for _, key in ipairs(keyboard.layout[6]) do
+                assert.is_not.equal("繁", key.label)
+                assert.is_not.equal("←", key.label)
+                assert.is_not.equal("→", key.label)
+            end
+            local bottom_row = keyboard.layout[6]
+            assert.equals("↓⌨", bottom_row[#bottom_row].label)
+            local enter_key = bottom_row[#bottom_row - 1]
+            assert.equals("\n", enter_key.key)
+            assert.equals(2 * keyboard.layout[2][1].width + keyboard.key_padding, enter_key.width)
+            press(keyboard, modes[2])
+            assert.equals("简", keyboard.layout[6][4].label_widget.text)
+        end
     end)
 
     it("switches candidate script in place and remembers it for new keyboards", function()

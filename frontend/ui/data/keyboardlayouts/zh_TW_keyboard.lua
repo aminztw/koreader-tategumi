@@ -36,9 +36,9 @@ keys[5] = {
     { label = "繁", configure = function(key)
         key.keyboard.composition:bindScriptKey(key)
     end },
-    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 4.6,
+    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 3.6,
         configure = function(key) key.keyboard.composition:bindSpaceKey(key) end },
-    { label = "⮠", "\n", "\n", "\n", "\n", "\n", "\n", "\n", "\n" },
+    { label = "⮠", "\n", "\n", "\n", "\n", "\n", "\n", "\n", "\n", width = 2 },
     { label = "↓⌨", width = 1.4, configure = function(key)
         key.skiptap = true
         key.callback = function() key.keyboard.composition:hideKeyboard() end
@@ -55,11 +55,11 @@ for i = 2, 3 do
 end
 other_keys[4][11] = { nil, nil, "_", "_", "=", "=", "_", "_" }
 other_keys[5] = {
-    keys[5][1], keys[5][2], keys[5][3], keys[5][4],
+    keys[5][1], keys[5][2], keys[5][3],
     { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 2.6 },
-    { label = "←", width = 0.7 }, { label = "→", width = 0.7 },
     { "，", "，", "。", "。", "", "", "。", "。", width = 0.9 },
-    { label = "", width = 1.1 }, keys[5][6],
+    { label = "", width = 1.1 },
+    keys[5][6], keys[5][7],
 }
 
 return {
