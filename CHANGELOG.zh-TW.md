@@ -2,6 +2,13 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。Nightly 建置可在 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases) 查詢。
 
+## v2026.12.9-zh_TW（2026-12-06）
+
+- 每排候選鍵平分剩餘寬度，增加觸控空間。
+- 展開候選面板時最多顯示五排，每排最多八個，最下方保留返回、翻頁與收起鍵盤的控制鍵。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.9-zh_TW)
+
 ## v2026.12.8-zh_TW（2026-12-06）
 
 - 繁中鍵盤的注音、英文與符號層都將換行鍵加寬為兩格，右側保留 `↓⌨` 收起鍵盤。
