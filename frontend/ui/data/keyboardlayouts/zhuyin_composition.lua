@@ -226,7 +226,7 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         return
     end
 
-    local row_limit = self.expanded and math.max(1, math.min(3,
+    local row_limit = self.expanded and math.max(1, math.min(self.keyboard.key_rows - 1,
         math.floor((self.keyboard.height - height - gap) / (height + gap)))) or 1
     local control_width = math.floor(width / 11)
     local code = table.concat(self.parts)
@@ -277,6 +277,7 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         startRow()
         local available = usable_width
         local row_start = index
+        local candidate_widths = {}
         if preview_width > 0 then
             local preview = addKey(code, preview_width)
             preview.label_widget.truncate_left = true
@@ -288,20 +289,30 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
                 measure:getWidth() + 2 * Size.padding.small))
             measure:free()
             if available < key_width then break end
-            local candidate_index = index
-            addKey(label, key_width, function() self:choose(candidate_index) end)
-            self.candidates[index] = label
+            candidate_widths[#candidate_widths + 1] = key_width
             available = available - key_width - gap
             index = index + 1
         end
+        local count = #candidate_widths
+        if count > 0 then
+            -- Packing accounts for one trailing gap that the final key does not need.
+            local remaining_width = available + gap
+            local extra_width = math.floor(remaining_width / count)
+            local extra_pixels = remaining_width % count
+            for i, key_width in ipairs(candidate_widths) do
+                local candidate_index = row_start + i - 1
+                local label = entries[candidate_index]
+                addKey(label, key_width + extra_width + (i <= extra_pixels and 1 or 0),
+                    function() self:choose(candidate_index) end)
+                self.candidates[candidate_index] = label
+            end
+        end
         if not self.expanded then
-            -- Keep the expander at the right edge regardless of candidate widths.
-            -- The first key does not carry a leading gap. An empty row
-            -- therefore reserves the whole strip explicitly.
-            local remainder = index > row_start and available + gap or usable_width
-            -- Without a candidate, reserve the gap after the preview here.
-            if preview_width > 0 and index == row_start then remainder = remainder + gap end
-            if remainder > 0 then row[#row + 1] = HorizontalSpan:new{ width = remainder } end
+            if count == 0 then
+                row[#row + 1] = HorizontalSpan:new{
+                    width = usable_width + (preview_width > 0 and gap or 0),
+                }
+            end
             if entries[index] then
                 addKey("⌄", control_width, function() self:setExpanded(true) end)
             else

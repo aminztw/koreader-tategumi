@@ -44,9 +44,13 @@ describe("Zhuyin virtual keyboard", function()
                         or { "你", "妳", "擬", "倪", "旎" },
                     ["ㄋㄧˇㄏㄠˇ"] = { "你好" },
                     ["ㄅ"] = { "吧", "爸", "八", "巴", "把", "拔", "罷", "霸", "芭", "捌" },
+                    ["ㄉ"] = {},
                     ["ㄍ"] = { "各種各樣的長詞", "更長更長的候選詞", "高", "個" },
                     ["ㄕˉ"] = { simplified and "诗" or "詩" },
                 })[code] or {}
+                if code == "ㄉ" then
+                    for i = 1, 50 do entries[i] = "字" end
+                end
                 local result = {}
                 for i = offset + 1, math.min(#entries, offset + limit) do
                     table.insert(result, entries[i])
@@ -150,6 +154,17 @@ describe("Zhuyin virtual keyboard", function()
         assert.same(initial, panel:getSize())
     end)
 
+    it("distributes the spare strip width among the visible candidates", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        press(keyboard, "ㄅ")
+        local strip = keyboard.layout[1]
+        assert.equals("⌄", strip[#strip].label)
+        local occupied = (#strip - 1) * keyboard.key_padding
+        for _, key in ipairs(strip) do occupied = occupied + key.width end
+        assert.equals(keyboard.width - 2 * keyboard.padding - 2 * keyboard.key_padding, occupied)
+    end)
+
     it("expands candidates and returns to composition without committing it", function()
         inputbox = InputText:new{}
         local keyboard = inputbox.keyboard
@@ -166,6 +181,19 @@ describe("Zhuyin virtual keyboard", function()
         press(keyboard, "芭")
         assert.equals("芭", inputbox:getText())
         assert.is_nil(keyboard.composition.expanded)
+    end)
+
+    it("fills the five candidate rows above the expanded controls", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        press(keyboard, "ㄉ")
+        press(keyboard, "⌄")
+        assert.equals(6, #keyboard.layout)
+        for row = 1, 5 do
+            assert.is_true(#keyboard.layout[row] > 0)
+            assert.is_true(#keyboard.layout[row] <= 8)
+        end
+        assert.equals("↓⌨", keyboard.layout[6][#keyboard.layout[6]].label)
     end)
 
     it("sizes long candidates and keeps their order across pages", function()
