@@ -156,7 +156,7 @@ msgstr "複製"
 #: frontend/apps/filemanager/filemanager.lua:298
 #: frontend/apps/filemanager/filemanagerfilesearcher.lua:494
 msgid "Open with…"
-msgstr "用什麼開啟……"
+msgstr "開啟方式…"
 
 #: frontend/apps/filemanager/filemanager.lua:316
 #: frontend/apps/filemanager/filemanager.lua:693
@@ -625,7 +625,7 @@ msgstr "總是"
 
 #: frontend/apps/filemanager/filemanager.lua:1591
 msgid "Always open %2 files with %1?"
-msgstr "總是用 %1 來開啟 %2 檔案嗎？"
+msgstr "一律用 %1 開啟 %2 格式的檔案嗎？"
 
 #: frontend/apps/filemanager/filemanager.lua:1609
 msgid "Open %1 with:"
@@ -642,11 +642,11 @@ msgstr "無法開啟上一個文件"
 
 #: frontend/apps/filemanager/filemanager.lua:1729
 msgid "Last book is the first file in the folder. No previous file to open."
-msgstr "這是目前資料夾中的第一個檔案。沒有上一個檔案可以開啟。"
+msgstr "上次開啟的書已是該資料夾中的第一個檔案。沒有上一個檔案可以開啟。"
 
 #: frontend/apps/filemanager/filemanager.lua:1730
 msgid "Last book is the last file in the folder. No next file to open."
-msgstr "這是目前資料夾中的最後一個檔案。沒有下個檔案可開啟。"
+msgstr "上次開啟的書已是該資料夾中的最後一個檔案。沒有下一個檔案可以開啟。"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:33
 #: frontend/apps/filemanager/filemanagerutil.lua:293
@@ -984,7 +984,7 @@ msgstr "編輯"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:991
 msgid "Scan books in current folder and subfolders for their metadata location?"
-msgstr "掃描目前資料夾及子資料夾裡的書籍，尋找書籍資訊位置？"
+msgstr "要掃描目前資料夾及其子資料夾，檢查書籍詮釋資料的儲存位置嗎？"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:992
 #: plugins/calibre.koplugin/search.lua:515
@@ -993,16 +993,16 @@ msgstr "掃描"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:998
 msgid "No books with metadata not in your preferred location found."
-msgstr "沒有在您偏好的位置找到相關的書籍資訊。"
+msgstr "沒有找到需要移動詮釋資料的書籍。"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:1002
 msgid "1 book with metadata not in your preferred location found."
 msgid_plural "%1 books with metadata not in your preferred location found."
-msgstr[0] "發現 %1 本書的書籍資訊不在您設定的偏好位置。"
+msgstr[0] "有 %1 本書的詮釋資料不在你設定的位置。"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:1005
 msgid "Move book metadata to your preferred location?"
-msgstr "將書籍資料移動到您偏好的位置？"
+msgstr "要將書籍詮釋資料移到你設定的位置嗎？"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:1021
 msgid "Hash-based metadata has been saved in %1 for the following documents. Hash-based storage may slow down file browser navigation in large directories. Thus, if not using hash-based metadata storage, it is recommended to open the associated documents in KOReader to automatically migrate their metadata to the preferred storage location, or to delete %1, which will speed up file browser navigation."
@@ -1019,7 +1019,7 @@ msgstr ""
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:1040
 msgid "1 document with hash-based metadata"
 msgid_plural "%1 documents with hash-based metadata"
-msgstr[0] "%1 個文件使用雜湊方式資料屬性"
+msgstr[0] "%1 份文件使用雜湊方式儲存詮釋資料"
 
 #: frontend/apps/filemanager/filemanagerbookinfo.lua:1053
 msgid "Current/last book"
@@ -2281,11 +2281,11 @@ msgstr "在第一個搜尋結果處開啟"
 
 #: frontend/apps/filemanager/filemanagerutil.lua:475
 msgid "Open and search forward"
-msgstr "開啟並向後搜尋"
+msgstr "開啟並往書末搜尋"
 
 #: frontend/apps/filemanager/filemanagerutil.lua:485
 msgid "Open and search all results"
-msgstr "開啟並搜尋全部結果"
+msgstr "開啟並列出搜尋結果"
 
 #: frontend/apps/filemanager/filemanagerutil.lua:526
 msgid "Open this file?"
@@ -3366,7 +3366,7 @@ msgstr "字型粗細已設為：%1。"
 
 #: frontend/apps/reader/modules/readerfont.lua:312
 msgid "Font hinting set to: %1"
-msgstr "Font hinting 已設為：%1"
+msgstr "字型微調已設為：%1"
 
 #: frontend/apps/reader/modules/readerfont.lua:320
 msgid "Font kerning set to: %1"
@@ -4630,11 +4630,11 @@ msgstr[0] "%1 個劃線標記已寫入 PDF 檔案"
 
 #: frontend/apps/reader/modules/readerhighlight.lua:728
 msgid "Delete all highlights from PDF file"
-msgstr "刪除所有PDF 中的劃線標記"
+msgstr "移除 PDF 中所有 KOReader 劃線"
 
 #: frontend/apps/reader/modules/readerhighlight.lua:734
 msgid "Are you sure you want to delete all KOReader highlights from PDF file?"
-msgstr "你確定要刪除所有PDF 中的劃線標記嗎？"
+msgstr "確定要刪除此 PDF 中所有由 KOReader 加入的劃線嗎？"
 
 #: frontend/apps/reader/modules/readerhighlight.lua:745
 msgid "1 highlight deleted from PDF file"
@@ -5484,7 +5484,7 @@ msgstr "允許慣性捲動 (inertial scrolling)"
 
 #: frontend/apps/reader/modules/readersearch.lua:74
 msgid "Ignore diacritics and accents"
-msgstr "忽略變音符號與重音"
+msgstr "忽略變音符號"
 
 #: frontend/apps/reader/modules/readersearch.lua:77
 msgid "Regular expression (long-press for help)"
@@ -5694,7 +5694,7 @@ msgstr "標示為正在閱讀"
 
 #: frontend/apps/reader/modules/readerstatus.lua:66
 msgid "Mark as finished"
-msgstr "標示為已讀"
+msgstr "標記為已讀完"
 
 #: frontend/apps/reader/modules/readerstatus.lua:84
 #: frontend/apps/reader/modules/readerstatus.lua:236
@@ -5755,7 +5755,7 @@ msgstr "回到檔案瀏覽器"
 
 #: frontend/apps/reader/modules/readerstatus.lua:238
 msgid "Mark book as finished"
-msgstr "標示為已閱讀"
+msgstr "標記此書為已讀完"
 
 #: frontend/apps/reader/modules/readerstatus.lua:239
 msgid "Book status and return to file browser"
@@ -5863,11 +5863,11 @@ msgstr "啟用：%1"
 
 #: frontend/apps/reader/modules/readerstyletweak.lua:792
 msgid "Enabled style tweaks."
-msgstr "已啟用的樣式微調。"
+msgstr "已啟用樣式微調。"
 
 #: frontend/apps/reader/modules/readerstyletweak.lua:794
 msgid "Disabled style tweaks."
-msgstr "已停用的樣式微調。"
+msgstr "已停用樣式微調。"
 
 #: frontend/apps/reader/modules/readerstyletweak.lua:848
 msgid "You can add CSS snippets which will be applied only to this book."
@@ -8380,43 +8380,43 @@ msgstr "設定夜間模式"
 
 #: frontend/dispatcher.lua:142
 msgid "Full screen refresh"
-msgstr "全螢幕刷新"
+msgstr "全畫面更新"
 
 #: frontend/dispatcher.lua:143
 msgid "Full refresh rate (always)"
-msgstr "全刷新率（永遠）"
+msgstr "全畫面更新間隔（所有模式）"
 
 #: frontend/dispatcher.lua:144
 msgid "Full refresh rate (not in night mode)"
-msgstr "全刷新率（非夜間模式）"
+msgstr "全畫面更新間隔（一般模式）"
 
 #: frontend/dispatcher.lua:145
 msgid "Full refresh rate (in night mode)"
-msgstr "全刷新率（夜間模式）"
+msgstr "全畫面更新間隔（夜間模式）"
 
 #: frontend/dispatcher.lua:146 frontend/ui/elements/refresh_menu_table.lua:109
 msgid "Always flash on chapter boundaries"
-msgstr "總是在章節分界閃爍"
+msgstr "章節交界時一律全畫面更新"
 
 #: frontend/dispatcher.lua:147
 msgid "Toggle flashing on chapter boundaries"
-msgstr "切換在章節分界閃爍"
+msgstr "切換章節交界的全畫面更新"
 
 #: frontend/dispatcher.lua:148
 msgid "Never flash on chapter's 2nd page"
-msgstr "永不在章節第二頁閃爍"
+msgstr "新章節第二頁不做全畫面更新"
 
 #: frontend/dispatcher.lua:149
 msgid "Toggle flashing on chapter's 2nd page"
-msgstr "切換在章節第二頁閃爍"
+msgstr "切換新章節第二頁的全畫面更新"
 
 #: frontend/dispatcher.lua:150 frontend/ui/elements/refresh_menu_table.lua:120
 msgid "Always flash on pages with images"
-msgstr "含有圖片的頁面一律全螢幕刷新"
+msgstr "含圖片的頁面一律全畫面更新"
 
 #: frontend/dispatcher.lua:151
 msgid "Toggle flashing on pages with images"
-msgstr "切換圖片頁面刷新功能"
+msgstr "切換含圖片頁面的全畫面更新"
 
 #: frontend/dispatcher.lua:155
 msgid "Set display mode"
@@ -9283,7 +9283,7 @@ msgstr ", "
 
 #: frontend/ui/data/creoptions.lua:631
 msgid "Font Hinting"
-msgstr "字體微調"
+msgstr "字型微調"
 
 #: frontend/ui/data/creoptions.lua:632
 msgctxt "Font hinting"
@@ -9308,9 +9308,9 @@ msgid ""
 "- native: use the font internal hinting instructions.\n"
 "- auto: use FreeType's hinting algorithm, ignoring font instructions."
 msgstr ""
-"字體微調是一種將字型於螢幕像素網格中，盡可能最佳化其可讀性的處理程序。\n"
+"字型微調會依螢幕的像素格調整字形，讓文字更容易辨認。\n"
 "\n"
-"- 關閉：無 Font Hinting。\n"
+"- 關閉：不使用字型微調。\n"
 "- 原生：遵循字型內部的微調指示。\n"
 "- 自動：使用 FreeType 的字型微調演算法，忽略字型內建的微調指示。"
 
@@ -12220,7 +12220,7 @@ msgstr "已封存書籍清單"
 
 #: frontend/ui/elements/common_settings_menu_table.lua:770
 msgid "Always mark as finished"
-msgstr "總是標示為已閱讀"
+msgstr "一律標記為已讀完"
 
 #: frontend/ui/elements/common_settings_menu_table.lua:802
 msgid "Keyboard"
@@ -12634,11 +12634,11 @@ msgstr "設定重新整理"
 
 #: frontend/ui/elements/refresh_menu_table.lua:41
 msgid "Set custom refresh rate"
-msgstr "設定自訂重新整理頻率"
+msgstr "自訂全畫面更新間隔"
 
 #: frontend/ui/elements/refresh_menu_table.lua:54
 msgid "Full refresh rate"
-msgstr "完整重新整理頻率"
+msgstr "全畫面更新間隔"
 
 #: frontend/ui/elements/refresh_menu_table.lua:58
 #: frontend/ui/elements/screensaver_menu.lua:143
@@ -12673,7 +12673,7 @@ msgstr "每個章節"
 
 #: frontend/ui/elements/refresh_menu_table.lua:114
 msgid "except on the second page of a new chapter"
-msgstr "除了在新章節的第二頁"
+msgstr "略過新章節的第二頁"
 
 #: frontend/ui/elements/screen_color_menu_table.lua:10
 msgid "Color rendering"
@@ -13223,7 +13223,7 @@ msgstr "關閉"
 
 #: frontend/ui/network/manager.lua:491
 msgid "Wi-Fi is enabled, but you're currently not connected to a network."
-msgstr "Wi-Fi 已啟用，但你目前未連線到網際網路。"
+msgstr "Wi-Fi 已開啟，但目前尚未連上 Wi-Fi 網路。"
 
 #: frontend/ui/network/manager.lua:495
 msgid "Please note that a connection attempt is currently in progress!"
@@ -15062,12 +15062,12 @@ msgstr "閱讀中"
 #: frontend/ui/widget/booklist.lua:486
 msgctxt "Status of group of books"
 msgid "On hold"
-msgstr "暫停"
+msgstr "暫停閱讀"
 
 #: frontend/ui/widget/booklist.lua:487
 msgctxt "Status of group of books"
 msgid "Finished"
-msgstr "已完成"
+msgstr "已讀完"
 
 #: frontend/ui/widget/booklist.lua:491
 msgctxt "Status of single book"
@@ -15077,12 +15077,12 @@ msgstr "正在閱讀"
 #: frontend/ui/widget/booklist.lua:492
 msgctxt "Status of single book"
 msgid "On hold"
-msgstr "暫停"
+msgstr "暫停閱讀"
 
 #: frontend/ui/widget/booklist.lua:493
 msgctxt "Status of single book"
 msgid "Finished"
-msgstr "已讀"
+msgstr "已讀完"
 
 #: frontend/ui/widget/booklist.lua:498
 msgid "Status: %1"
@@ -15380,12 +15380,12 @@ msgstr "正在閱讀"
 #: frontend/ui/widget/bookstatuswidget.lua:500
 #: plugins/coverbrowser.koplugin/listmenu.lua:361
 msgid "On hold"
-msgstr "等候中"
+msgstr "暫停閱讀"
 
 #: frontend/ui/widget/bookstatuswidget.lua:500
 #: plugins/coverbrowser.koplugin/listmenu.lua:361
 msgid "Finished"
-msgstr "已完成"
+msgstr "已讀完"
 
 #: frontend/ui/widget/buttonselector.lua:85
 msgid "All"
@@ -15541,7 +15541,7 @@ msgstr "設定"
 
 #: frontend/ui/widget/htmlboxwidget.lua:266
 msgid "Failed to render this content."
-msgstr "轉譯此內容失敗。"
+msgstr "無法顯示此內容。"
 
 #: frontend/ui/widget/imageviewer.lua:51
 msgid "Viewing image"
@@ -18109,21 +18109,21 @@ msgstr ""
 #: plugins/coverbrowser.koplugin/listmenu.lua:356
 msgid "Finished – 1 page"
 msgid_plural "Finished – %1 pages"
-msgstr[0] "已完成 – %1 頁"
+msgstr[0] "已讀完 – %1 頁"
 
 #: plugins/coverbrowser.koplugin/listmenu.lua:358
 msgid "On hold – 1 page"
 msgid_plural "On hold – %1 pages"
-msgstr[0] "等候中 – %1 頁"
+msgstr[0] "暫停閱讀 – %1 頁"
 
 #: plugins/coverbrowser.koplugin/listmenu.lua:368
 msgid "%1 % of 1 page"
 msgid_plural "%1 % of %2 pages"
-msgstr[0] "%1 / %2 頁"
+msgstr[0] "%1%／%2 頁"
 
 #: plugins/coverbrowser.koplugin/listmenu.lua:371
 msgid "%1, %2 to read"
-msgstr "%1，尚有 %2 頁未讀"
+msgstr "%1，剩 %2 頁"
 
 #: plugins/coverbrowser.koplugin/listmenu.lua:378
 msgid "1 page"
@@ -20409,15 +20409,15 @@ msgstr "OPDS"
 
 #: plugins/opds.koplugin/_meta.lua:4
 msgid "OPDS allows you to download books from online catalogs."
-msgstr "OPDS 允許你從線上編目下載書籍。"
+msgstr "可透過 OPDS 從線上書目下載書籍。"
 
 #: plugins/opds.koplugin/main.lua:69
 msgid "OPDS Catalog"
-msgstr "OPDS 目錄"
+msgstr "OPDS 書目"
 
 #: plugins/opds.koplugin/main.lua:76 plugins/opds.koplugin/main.lua:91
 msgid "OPDS catalog"
-msgstr "OPDS 目錄"
+msgstr "OPDS 書目"
 
 #: plugins/opds.koplugin/main.lua:123
 msgid ""
@@ -20436,15 +20436,15 @@ msgstr "現在閱讀"
 #: plugins/opds.koplugin/opdsbrowser.lua:108
 #: plugins/opds.koplugin/opdsbrowser.lua:173
 msgid "Add catalog"
-msgstr "加入 OPDS 編目"
+msgstr "新增 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:117
 msgid "Sync all catalogs"
-msgstr "同步全部 OPDS 編目"
+msgstr "同步所有 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:128
 msgid "Force sync all catalogs"
-msgstr "強制同步所有目錄"
+msgstr "強制同步所有 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:139
 msgid "Set max number of files to sync"
@@ -20468,11 +20468,11 @@ msgstr "下載"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:293
 msgid "Catalog name"
-msgstr "編目名稱"
+msgstr "書目名稱"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:296
 msgid "Catalog URL"
-msgstr "編目 URL"
+msgstr "書目網址"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:299
 msgid "Username (optional)"
@@ -20484,12 +20484,12 @@ msgstr "密碼（可選）"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:308
 msgid "Edit OPDS catalog"
-msgstr "編輯 OPDS 編目"
+msgstr "編輯 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:314
 #: plugins/opds.koplugin/opdsbrowser.lua:363
 msgid "Add OPDS catalog"
-msgstr "加入 OPDS 編目"
+msgstr "新增 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:344
 msgid "Use server filenames"
@@ -20497,11 +20497,11 @@ msgstr "使用伺服器檔案名稱"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:349
 msgid "Sync catalog"
-msgstr "同步 OPDS 編目"
+msgstr "同步 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:497
 msgid "The catalog has been permanently moved. Please update catalog URL to '%1'."
-msgstr "這個編目已被永久移動。請將編目 URL 更新為「%1」。"
+msgstr "此書目已永久移至新網址。請將書目網址更新為「%1」。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:501
 #: plugins/opds.koplugin/opdsbrowser.lua:1402
@@ -20528,19 +20528,19 @@ msgstr ""
 
 #: plugins/opds.koplugin/opdsbrowser.lua:506
 msgid "Authentication required for catalog. Please add a username and password."
-msgstr "編目需要認證。請加入使用者名稱和密碼。"
+msgstr "此書目需要驗證。請在書目設定中填寫使用者名稱和密碼。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:507
 msgid "Failed to authenticate. Please check your username and password."
-msgstr "無法認證。請檢查您的使用者名稱和密碼。"
+msgstr "驗證失敗。請檢查你的使用者名稱和密碼。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:508
 msgid "Catalog not found."
-msgstr "找不到編目。"
+msgstr "找不到書目。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:509
 msgid "Cannot get catalog. Server refuses to serve uncompressed content."
-msgstr "無法取得編目。伺服器拒絕提供未壓縮的內容。"
+msgstr "無法取得書目。伺服器拒絕提供未壓縮的內容。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:513
 msgid "Cannot get catalog."
@@ -20548,15 +20548,15 @@ msgstr "無法取得書目。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:515
 msgid "Cannot get catalog. Server response status: %1."
-msgstr "無法取得編目。伺服器回應狀態：%1。"
+msgstr "無法取得書目。伺服器回應狀態：%1。"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:618
 msgid "Cannot get catalog info from %1"
-msgstr "無法從 %1 取得編目資訊"
+msgstr "無法從 %1 取得書目資訊"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1091
 msgid "Search OPDS catalog"
-msgstr "搜尋 OPDS 編目"
+msgstr "搜尋 OPDS 書目"
 
 #. @translators: This is an input hint for something to search for in an OPDS catalog, namely a famous author everyone knows. It probably doesn't need to be localized, but this is just here in case another name or book title would be more appropriate outside of a European context.
 #: plugins/opds.koplugin/opdsbrowser.lua:1093
@@ -21568,11 +21568,11 @@ msgstr[0] "（%1 天後）%2"
 
 #: plugins/statistics.koplugin/main.lua:1607
 msgid "finished"
-msgstr "已完成"
+msgstr "已讀完"
 
 #: plugins/statistics.koplugin/main.lua:1609
 msgid "Book marked as finished"
-msgstr "書籍已標記為完成"
+msgstr "標記為已讀完的日期"
 
 #: plugins/statistics.koplugin/main.lua:1618
 msgid "Time spent reading this session"
@@ -22387,7 +22387,7 @@ msgstr "時間已同步。"
 
 #: plugins/timesync.koplugin/main.lua:80
 msgid "Synchronizing time. This may take several seconds."
-msgstr "時間同步中。這可能會花上幾分鐘。"
+msgstr "正在同步時間，可能需要數秒。"
 
 #: plugins/timesync.koplugin/main.lua:86
 msgid "Failed to retrieve time from server. Please check your network configuration."
@@ -26835,11 +26835,11 @@ msgstr "已移動至："
 
 #: plugins/opds.koplugin/main.lua:75
 msgid "Sync all OPDS catalogs"
-msgstr "同步所有 OPDS 目錄"
+msgstr "同步所有 OPDS 書目"
 
 #: plugins/opds.koplugin/main.lua:77
 msgid "Force sync all OPDS catalogs"
-msgstr "強制同步所有 OPDS 目錄"
+msgstr "強制同步所有 OPDS 書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:124
 msgid "Loading…"
@@ -26859,7 +26859,7 @@ msgstr "預設下載資料夾："
 
 #: plugins/opds.koplugin/opdsbrowser.lua:489
 msgid "Catalog download folder:"
-msgstr "目錄的下載資料夾："
+msgstr "書目下載資料夾："
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1429
 msgid "Download filename"
@@ -26867,15 +26867,15 @@ msgstr "下載檔名"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1650
 msgid "Remove catalog"
-msgstr "移除目錄"
+msgstr "移除書目"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1653
 msgid "Remove OPDS catalog?"
-msgstr "要移除 OPDS 目錄嗎？"
+msgstr "要移除 OPDS 書目嗎？"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1663
 msgid "Catalog settings"
-msgstr "目錄設定"
+msgstr "書目設定"
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1735
 msgid "Default sync folder:"
@@ -26883,7 +26883,7 @@ msgstr "預設同步資料夾："
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1748
 msgid "Catalog sync folder:"
-msgstr "目錄的同步資料夾："
+msgstr "書目同步資料夾："
 
 #: plugins/opds.koplugin/opdsbrowser.lua:1796
 msgid "Max number of files"
