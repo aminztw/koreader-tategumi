@@ -2,6 +2,15 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。Nightly 建置可在 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases) 查詢。
 
+## v2026.12.10-zh_TW（2026-12-07）
+
+- 釐清檔案開啟與搜尋選項，以及書籍詮釋資料的掃描、儲存位置和搬移結果。
+- 統一「已讀完」、「暫停閱讀」、「全畫面更新」、「字型微調」和「OPDS 書目」等介面用語。
+- 修正時間同步提示的單位，說明可能需要數秒。全文搜尋選項簡化為「忽略變音符號」。
+- 釐清 PDF 批次移除劃線的範圍，以及 Wi-Fi 連線與 OPDS 驗證提示。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.10-zh_TW)
+
 ## v2026.12.9-zh_TW（2026-12-06）
 
 - 每排候選鍵平分剩餘寬度，增加觸控空間。
