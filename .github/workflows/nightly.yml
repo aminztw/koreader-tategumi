@@ -1,13 +1,11 @@
 name: Nightly builds
 
 on:
-  schedule:
-    - cron: '0 20 * * *'   # 05:00 JST daily
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 defaults:
   run:
@@ -17,56 +15,24 @@ env:
   MAKEFLAGS: "PARALLEL_JOBS=3 OUTPUT_DIR=build"
   # OTA base URL for nightly zsync — points to the 'nightly' tagged release.
   # (Cannot use /releases/latest because nightly is a prerelease.)
-  OTA_BASE_URL: "https://github.com/m-tky/koreader-tategumi/releases/download/nightly"
+  OTA_BASE_URL: "${{ github.server_url }}/${{ github.repository }}/releases/download/nightly"
 
 jobs:
 
-  check-changes:
-    name: Check for source changes
+  version:
+    name: Compute Development version
     runs-on: ubuntu-latest
     outputs:
-      should_build: ${{ steps.check.outputs.should_build }}
       nightly_version: ${{ steps.version.outputs.nightly_version }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Check changes since last nightly
-        id: check
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "Manual trigger — building unconditionally."
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git fetch origin --tags --quiet
-          LAST=$(git rev-list -1 nightly 2>/dev/null || echo "")
-          if [ -z "$LAST" ]; then
-            echo "No previous nightly tag — building."
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          CHANGED=$(git diff --name-only "$LAST" HEAD | \
-            grep -E '^(frontend/|plugins/|base$|test$|resources/|reader\.lua$|Makefile$|CMakeLists\.txt$|kodev$|.*\.lua$)' || true)
-          if [ -n "$CHANGED" ]; then
-            echo "Source changes detected:"
-            echo "$CHANGED"
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No source changes since last nightly — skipping build."
-            echo "should_build=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Compute nightly version
         id: version
-        # Shared across all build/publish jobs so the embedded git-rev and the
-        # OTA zsync Filename header agree. Otherwise OTAManager parses two
-        # different version strings and offers an update on every check.
+        # Build jobs and the OTA indexes use the same version.
         run: echo "nightly_version=v$(date -u +%Y.%m.%d)-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
   ffi-cdefs:
     name: LuaJIT FFI declarations
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,15 +51,14 @@ jobs:
 
   kindle:
     name: Kindle
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kokindle:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: kindle
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,15 +80,14 @@ jobs:
 
   kindlehf:
     name: Kindle (HF)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kokindle:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: kindlehf
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -145,15 +109,14 @@ jobs:
 
   kindlepw2:
     name: Kindle (PW2/non-HF)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kokindle:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: kindlepw2
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -175,15 +138,14 @@ jobs:
 
   kobo:
     name: Kobo
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kokobo:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: kobo
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -205,15 +167,14 @@ jobs:
 
   pocketbook:
     name: PocketBook
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kopb:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: pocketbook
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -235,15 +196,14 @@ jobs:
 
   pocketbookhf:
     name: PocketBook (HF)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kopb:2.1.0-22.04
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: pocketbookhf
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -265,15 +225,14 @@ jobs:
 
   cervantes:
     name: Cervantes
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/kocervantes:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: cervantes
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -295,15 +254,14 @@ jobs:
 
   remarkable:
     name: reMarkable (armhf)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/koremarkable:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: remarkable
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -325,15 +283,14 @@ jobs:
 
   remarkable-aarch64:
     name: reMarkable (aarch64)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/koremarkable:latest
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: remarkable-aarch64
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -355,8 +312,7 @@ jobs:
 
   android-arm:
     name: Android (ARM)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/koandroid:latest
@@ -364,7 +320,7 @@ jobs:
       BASH_ENV: /home/ko/.bashrc
       TARGET: android
       ANDROID_ARCH: arm
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -385,19 +341,19 @@ jobs:
             --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" \
             --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
             koreader-android-*.apk
+          "${APKSIGNER}" verify koreader-android-*.apk
           rm -f /tmp/release.keystore
       - name: Rename for nightly
-        run: cp koreader-android-*.apk koreader-android-latest-nightly.apk 2>/dev/null || \
-             cp koreader-android-*.zip koreader-android-latest-nightly.zip 2>/dev/null || true
+        run: cp koreader-android-*.apk koreader-android-latest-nightly.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-arm
-          path: koreader-android-latest-nightly.*
+          if-no-files-found: error
+          path: koreader-android-latest-nightly.apk
 
   android-arm64:
     name: Android (ARM64)
-    needs: check-changes
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: version
     runs-on: ubuntu-latest
     container:
       image: koreader/koandroid:latest
@@ -405,7 +361,7 @@ jobs:
       BASH_ENV: /home/ko/.bashrc
       TARGET: android
       ANDROID_ARCH: arm64
-      RELEASE_TAG: ${{ needs.check-changes.outputs.nightly_version }}
+      RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -426,18 +382,19 @@ jobs:
             --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" \
             --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
             koreader-android-arm64-*.apk
+          "${APKSIGNER}" verify koreader-android-arm64-*.apk
           rm -f /tmp/release.keystore
       - name: Rename for nightly
-        run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-nightly.apk || true
+        run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-nightly.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-arm64
+          if-no-files-found: error
           path: koreader-android-arm64-latest-nightly.apk
 
   publish:
     name: Publish Nightly
-    needs: [check-changes, ffi-cdefs, kindle, kindlehf, kindlepw2, kobo, pocketbook, pocketbookhf, cervantes, remarkable, remarkable-aarch64, android-arm, android-arm64]
-    if: needs.check-changes.outputs.should_build == 'true'
+    needs: [version, ffi-cdefs, kindle, kindlehf, kindlepw2, kobo, pocketbook, pocketbookhf, cervantes, remarkable, remarkable-aarch64, android-arm, android-arm64]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -451,20 +408,18 @@ jobs:
       - name: Fetch kotasync source
         run: git submodule update --init --recursive base
 
-      - name: Set nightly version (YYYY.MM.DD)
-        # Use the version computed in check-changes so we agree with what the
-        # build jobs embedded via RELEASE_TAG (otherwise OTA Filename and the
-        # tarball's git-rev would diverge if the build crossed UTC midnight).
-        run: echo "NIGHTLY_VERSION=${{ needs.check-changes.outputs.nightly_version }}" >> "$GITHUB_ENV"
+      - name: Use the version embedded in the packages
+        run: echo "NIGHTLY_VERSION=${{ needs.version.outputs.nightly_version }}" >> "$GITHUB_ENV"
 
       - uses: actions/download-artifact@v4
         with:
           path: artifacts/
 
-      - name: Convert ZIPs to OTA archives
+      - name: Verify packages and convert ZIPs to OTA archives
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y p7zip-full
+          python3 .github/scripts/check-release-translation.py artifacts/*/*.zip artifacts/*/*.apk
           bash .github/scripts/convert-ota-assets.sh artifacts nightly "$NIGHTLY_VERSION"
 
       - name: Create OTA aliases and versioned copies
@@ -559,7 +514,7 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            Automatic nightly build — ${{ env.NIGHTLY_VERSION }} — commit [${{ github.sha }}](https://github.com/m-tky/koreader-tategumi/commit/${{ github.sha }})
+            Development build — ${{ env.NIGHTLY_VERSION }} — commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
 
             To enable nightly OTA updates, open KOReader and go to:
             **Menu → Update → Settings → Update channel → Development**

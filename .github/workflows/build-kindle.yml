@@ -181,6 +181,10 @@ jobs:
             TAG="${GITHUB_REF#refs/tags/}"
           else
             TAG="${REQUESTED_TAG:?Enter a release tag to publish these packages}"
+            if [[ ! "$TAG" =~ ^release-preview-[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+$ ]]; then
+              echo "::error::Use a preview tag in the form release-preview-YYYY.MM.DD-N."
+              exit 1
+            fi
           fi
           if [[ "$TAG" == v* ]]; then
             echo "::error::Version tags are reserved for the full release workflow."
@@ -201,11 +205,11 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists, uploading and updating assets..."
             gh release upload "$TAG" release-assets/*.zip release-assets/*.apk --clobber
-            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+            gh release edit "$TAG" --prerelease --latest=false --title "$TITLE" --notes "$NOTES"
           else
             echo "Creating new GitHub Release $TAG..."
             gh release create "$TAG" release-assets/*.zip release-assets/*.apk \
-              --latest=false --target "${GITHUB_SHA}" \
+              --prerelease --latest=false --target "${GITHUB_SHA}" \
               --title "$TITLE" \
               --notes "$NOTES"
           fi

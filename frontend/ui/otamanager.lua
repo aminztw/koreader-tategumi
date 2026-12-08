@@ -29,7 +29,7 @@ local OTAManager = {
         -- kotasync and the legacy zsync manifests are co-published here so
         -- builds using either updater can keep updating without a migration.
         stable  = "https://github.com/aminztw/koreader-tategumi/releases/latest/download/",
-        nightly = "https://github.com/m-tky/koreader-tategumi/releases/download/nightly/",
+        nightly = "https://github.com/aminztw/koreader-tategumi/releases/download/nightly/",
     },
     ota_channels = {
         "stable",
