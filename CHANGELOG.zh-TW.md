@@ -54,7 +54,7 @@
 - 鍵盤配置選單中的注音鍵盤改名為「繁體中文」。
 - 將 `繁`／`简` 切換鍵移到地球鍵與空白鍵之間，縮短空白鍵，並增加上方注音輸入列的顯示空間。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.4-zh_TW)
+安裝包已下架。[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.4-zh_TW)
 
 ## v2026.12.3-zh_TW（2026-12-04）
 
@@ -63,14 +63,14 @@
 - 新增離線簡體詞組轉換，保留台灣詞頻排序，並在候選翻頁前移除重複字形。
 - 功能分支的 GCC 與 Clang 前端測試已通過。Kobo 和 KindleHF 測試包已建置並核對內容，發布時真機驗收尚未完成。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.3-zh_TW)
+安裝包已下架。[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.3-zh_TW)
 
 ## v2026.12.2-zh_TW（2026-12-04）
 
 - 未選過鍵盤布局時，各平台的螢幕鍵盤預設使用「繁體中文（注音）」。
 - 保留使用者已選的布局。密碼與數字欄位沿用原本的輸入行為。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.2-zh_TW)
+安裝包已下架。[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.2-zh_TW)
 
 ## v2026.12.1-zh_TW（2026-12-03）
 
