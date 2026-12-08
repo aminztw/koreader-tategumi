@@ -9,6 +9,11 @@ on:
       tag:
         description: 'Release tag (e.g. v2025.05)'
         required: true
+        type: string
+      draft_only:
+        description: 'Build and verify assets, then keep the release as a draft'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.tag || github.ref_name }}
@@ -20,8 +25,13 @@ defaults:
 
 env:
   MAKEFLAGS: "PARALLEL_JOBS=3 OUTPUT_DIR=build"
+  # Use the kernel.org mirror for FBInk's pinned i2c-tools submodule.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: url.https://kernel.googlesource.com/pub/scm/utils/i2c-tools/i2c-tools.insteadOf
+  GIT_CONFIG_VALUE_0: https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git
   OTA_BASE_URL: "${{ github.server_url }}/${{ github.repository }}/releases/latest/download"
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+  SOURCE_REF: ${{ inputs.draft_only && github.sha || inputs.tag || github.ref_name }}
 
 jobs:
 
@@ -31,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           submodules: recursive
       - name: Load every platform C definition with LuaJIT
         run: |
@@ -55,7 +65,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -83,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -113,7 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -141,7 +151,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -171,7 +181,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -199,7 +209,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -227,7 +237,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -252,14 +262,10 @@ jobs:
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: remarkable
-      # Use the kernel.org mirror for FBInk's pinned i2c-tools submodule.
-      GIT_CONFIG_COUNT: 1
-      GIT_CONFIG_KEY_0: url.https://kernel.googlesource.com/pub/scm/utils/i2c-tools/i2c-tools.insteadOf
-      GIT_CONFIG_VALUE_0: https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -284,14 +290,10 @@ jobs:
     env:
       BASH_ENV: /home/ko/.bashrc
       TARGET: remarkable-aarch64
-      # Use the kernel.org mirror for FBInk's pinned i2c-tools submodule.
-      GIT_CONFIG_COUNT: 1
-      GIT_CONFIG_KEY_0: url.https://kernel.googlesource.com/pub/scm/utils/i2c-tools/i2c-tools.insteadOf
-      GIT_CONFIG_VALUE_0: https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -341,7 +343,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -381,7 +383,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
@@ -416,19 +418,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ env.SOURCE_REF }}
           fetch-depth: 0
 
       - name: Fetch kotasync source
         run: git submodule update --init --recursive base
-
-      - name: Determine tag
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "RELEASE_TAG=${{ github.event.inputs.tag }}" >> $GITHUB_ENV
-          else
-            echo "RELEASE_TAG=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
-          fi
 
       - uses: actions/download-artifact@v4
         with:
@@ -523,18 +517,25 @@ jobs:
       - name: List artifacts
         run: find artifacts/ -type f | sort
 
-      - name: Extract tag annotation
+      - name: Prepare release notes
+        env:
+          DRAFT_ONLY: ${{ inputs.draft_only || false }}
         run: |
           git fetch --tags --force 2>/dev/null || true
           DELIM=$(openssl rand -hex 8)
           {
             echo "TAG_NOTES<<$DELIM"
-            git for-each-ref "refs/tags/$RELEASE_TAG" --format='%(contents)' 2>/dev/null || true
+            if [[ "$DRAFT_ONLY" == true ]]; then
+              awk '/^## 尚未發行$/{ printing=1; next } /^## / && printing { exit } printing' CHANGELOG.zh-TW.md
+            else
+              git for-each-ref "refs/tags/$RELEASE_TAG" --format='%(contents)' 2>/dev/null || true
+            fi
             echo "$DELIM"
           } >> $GITHUB_ENV
 
-      - name: Upload and publish GitHub Release
+      - name: Upload verified release assets
         env:
+          DRAFT_ONLY: ${{ inputs.draft_only || false }}
           GH_TOKEN: ${{ github.token }}
           RELEASE_NOTES: |
             ${{ env.TAG_NOTES }}
