@@ -262,6 +262,10 @@ jobs:
       BASH_ENV: /home/ko/.bashrc
       TARGET: remarkable
       RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
+      # Use the kernel.org mirror for FBInk's pinned i2c-tools submodule.
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: url.https://kernel.googlesource.com/pub/scm/utils/i2c-tools/i2c-tools.insteadOf
+      GIT_CONFIG_VALUE_0: https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git
     steps:
       - uses: actions/checkout@v4
         with:
@@ -291,6 +295,10 @@ jobs:
       BASH_ENV: /home/ko/.bashrc
       TARGET: remarkable-aarch64
       RELEASE_TAG: ${{ needs.version.outputs.nightly_version }}
+      # Use the kernel.org mirror for FBInk's pinned i2c-tools submodule.
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: url.https://kernel.googlesource.com/pub/scm/utils/i2c-tools/i2c-tools.insteadOf
+      GIT_CONFIG_VALUE_0: https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git
     steps:
       - uses: actions/checkout@v4
         with:
