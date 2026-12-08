@@ -7,6 +7,7 @@
 - 整合 tategumi `f52fb7f61` 和 KOReader `e2c4915a3`。實體鍵盤插拔時會調整螢幕鍵盤的顯示與輸入焦點，日文詞典中的文字選取也已修正。
 - 閱讀時若拖移方向轉成斜向，頁面會繼續捲動。Kindle 喚醒時，前光狀態在裝置恢復後才決定。
 - 繁中版的「開發版」更新頻道改用本倉庫的測試套件，由維護者手動發布。若舊版仍指向上游，請依[繁中安裝指南](README.zh-TW.md#檢查更新)先手動更新一次。
+- 模擬器的 163 組測試通過，包含注音與直排。此版略過真機 OTA 驗收。
 
 [正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.11-zh_TW)
 
@@ -29,7 +30,7 @@
 ## v2026.12.8-zh_TW（2026-12-06）
 
 - 繁中鍵盤的注音、英文與符號層都將換行鍵加寬為兩格，右側保留 `↓⌨` 收起鍵盤。
-- 英文和符號層移除繁簡與左右游標鍵。可直接點選輸入框來定位游標。
+- 英文和符號層移除繁簡與左右游標鍵，保留較寬的空白鍵。可直接點選輸入框來定位游標。
 
 [正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.8-zh_TW)
 
@@ -60,6 +61,7 @@
 - 鍵盤配置改名為「中文（注音）」，在候選欄按 `繁`／`简` 即可切換輸出字形。
 - 切換時會保留正在輸入的注音，立即更新候選字詞，並記住上次選擇。首次使用預設輸出繁體。
 - 新增離線簡體詞組轉換，保留台灣詞頻排序，並在候選翻頁前移除重複字形。
+- 功能分支的 GCC 與 Clang 前端測試已通過。Kobo 和 KindleHF 測試包已建置並核對內容，發布時真機驗收尚未完成。
 
 [正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.3-zh_TW)
 
@@ -75,14 +77,19 @@
 - 新增可在「鍵盤布局」設定啟用的「繁體中文（注音）」。
 - 支援大千鍵位、五種聲調，以及可點選與翻頁的候選字詞。
 - 內附以小麥注音 3.1.1 資料生成的繁體中文詞庫，可離線查詢。
+- GCC 與 Clang 模擬器的前端測試已通過，包含注音詞庫和鍵盤測試。KindleHF 和 Kobo 測試包已建置，發布時真機驗收尚未完成。
 
 [正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.1-zh_TW)
 
 ## v2026.11.8-zh_TW（2026-11-29）
 
 - 修正在直排 EPUB 中使用芫荽等字型時，雙破折號（——）仍橫向顯示的問題。
-- 整合先前版本的繁中介面翻譯、Kindle 書庫啟動器、直排頁內註腳、按鍵選取與翻頁方向修正。
+- 隨安裝包提供自訂繁中詞庫，涵蓋檔案排序、目錄與 OPDS 同步等介面。
+- KindleHF 和 Kindle PW2 安裝包附有 KOReaderTW 書庫啟動器，含自訂封面與快速啟動。支援 scriptlet 的 Véra 裝置可從書庫開啟，無須設定 KPM。
+- 直排 EPUB 支援頁內註腳，並修正按鍵選取跨越振假名時的行為。修正 Kindle Oasis 2／3 橫向模式下的實體翻頁鍵方向。
 - 各裝置可使用 KOReader 內的「更新 → 檢查更新」取得專案的穩定版。Android APK 使用本專案的發布金鑰簽署。
+
+手動安裝前請退出 KOReader，備份設定與閱讀進度，再依機型選擇 ZIP 或 APK。安裝詳情可參考[該版的繁中安裝指南](https://github.com/aminztw/koreader-tategumi/blob/v2026.11.8-zh_TW/README.zh-TW.md)。
 
 [正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.11.8-zh_TW)
 
