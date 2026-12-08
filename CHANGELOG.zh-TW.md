@@ -1,6 +1,6 @@
 # KOReader-TW 更新紀錄
 
-繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。Nightly 建置可在 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases) 查詢。
+繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。最新的手動測試建置可在 [Development 預覽發行](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly) 查詢。
 
 ## v2026.12.10-zh_TW（2026-12-07）
 

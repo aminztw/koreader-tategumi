@@ -130,23 +130,16 @@ Android refuses to install it over the existing app, do not uninstall the existi
 app before backing up its data. After migration, this fork's GitHub APK builds can
 check for updates in-app, download the next APK, and hand it to Android's installer.
 
-## Nightly builds
+## Development builds
 
-In addition to tagged releases, a **nightly** build is produced automatically from
-the latest `master` every day (around 05:00 JST) for all supported devices. Use it
-to get vertical-text fixes and features before they land in a numbered release —
-at the cost of less testing, so it may be less stable.
+Maintainers run **Nightly builds** manually in GitHub Actions. Successful builds
+publish to the rolling [Development pre-release](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly).
+Each build has its own version and the release notes identify its source commit.
 
-- **Download**: the rolling
-  [`nightly` pre-release](https://github.com/m-tky/koreader-tategumi/releases/tag/nightly)
-  (labelled `vYYYY.MM.DD`). It is replaced in place by each build, so the link
-  always points at the most recent one.
-- **OTA for nightly builds**: on Kindle, Kobo, PocketBook, Cervantes,
-  reMarkable, and this fork's Android APK builds, switch the update channel to
-  development if you want to receive nightly builds:
-  **Menu → Update → Settings → Update channel → Development**, then
-  **Menu → Update → Check for update**. Switch back to **Stable** to return to
-  numbered releases.
+On supported devices, choose **Menu → Update → Settings → Update channel →
+Development**, then **Check for update**. If your installed build still points
+Development to the upstream fork, first install this repository's Development
+package for your device. Keep **Stable** selected for numbered releases.
 
 ## Using vertical text
 
@@ -374,21 +367,17 @@ Android が既存アプリへの上書きを拒否する場合も、データを
 既存アプリをアンインストールしないでください。移行後は、アプリ内で更新を確認し、
 次の APK をダウンロードして Android のインストーラで更新できます。
 
-## Nightly ビルド
+## 開発版ビルド
 
-タグ付きリリースに加え、毎日（日本時間 5:00 頃）最新の `master` から **nightly**
-ビルドが全対応端末向けに自動生成されます。番号付きリリースに入る前の縦書き
-修正・機能を試せますが、テスト量が少ないため安定性は劣ります。
+メンテナーが GitHub Actions の **Nightly builds** を手動で実行します。ビルドと
+検証に成功すると、[開発版プレリリース](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly)
+が更新されます。各ビルドには個別のバージョン番号があり、リリースノートで
+ソースコミットを確認できます。
 
-- **ダウンロード**: ローリング更新の
-  [`nightly` pre-release](https://github.com/m-tky/koreader-tategumi/releases/tag/nightly)
-  （`vYYYY.MM.DD` ラベル）。各ビルドで置き換わるため、リンクは常に最新を指します。
-- **nightly ビルドの OTA**: Kindle、Kobo、PocketBook、Cervantes、reMarkable、
-  および本フォークの Android APK ビルドでは、nightly ビルドを受け取りたい場合に
-  更新チャンネルを Development に切り替えてください:
-  **メニュー → 更新 → 設定 → 更新チャンネル → Development**、続いて
-  **メニュー → 更新 → 更新を確認**。番号付きリリースに戻すには **Stable** に
-  切り替えてください。
+対応端末では **メニュー → 更新 → 設定 → 更新チャンネル → Development** を選び、
+**更新を確認**してください。現在のビルドが上流フォークの開発版を参照している
+場合は、先にこのリポジトリの開発版パッケージを手動でインストールしてください。
+番号付きリリースを使う場合は **Stable** を選んでください。
 
 ## 縦書きの利用方法
 

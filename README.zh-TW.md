@@ -54,7 +54,12 @@
 
 ### 檢查更新
 
-在支援更新的裝置上，從選單選「更新 → 檢查更新」。可在「更新 → 設定 → 更新頻道」切換頻道。**穩定版**來自 `aminztw/koreader-tategumi`，**開發版（每夜建置）**來自上游 `m-tky/koreader-tategumi`。想持續收到這裡發布的正式版本，請選「穩定版」。
+在支援更新的裝置上，從選單選「更新 → 檢查更新」。可在「更新 → 設定 → 更新頻道」切換頻道。
+
+- **穩定版**從本倉庫的[最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)取得更新，適合日常使用。
+- **開發版（每夜建置）**從本倉庫的 [Development 預覽發行](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly)取得更新。維護者手動啟動 GitHub Actions 的 **Nightly builds** 後，通過檢查的套件會更新這個下載入口。每次建置有獨立版本號，發行說明會標明來源提交。
+
+如果手上的舊版仍把「開發版」指向上游，請先從本倉庫下載對應的 Development 安裝包，依上面的備份與手動安裝步驟更新，再切到「開發版（每夜建置）」接收後續測試版。
 
 ## 繁中介面、直排與漫畫翻頁
 
