@@ -510,6 +510,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nightly
+          target_commitish: ${{ github.sha }}
           name: "koreader-tategumi nightly (${{ env.NIGHTLY_VERSION }})"
           prerelease: true
           make_latest: false
