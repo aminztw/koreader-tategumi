@@ -35,7 +35,30 @@ env:
 
 jobs:
 
+  existing-release:
+    name: Check for an already published release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+      - name: Check the published assets for this tag
+        if: github.event_name == 'push'
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python3 .github/scripts/publish-release.py --is-published "$RELEASE_TAG" "$(git rev-parse HEAD)"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "This tag already has a complete published release. Skipping the build."
+          fi
+
   ffi-cdefs:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: LuaJIT FFI declarations
     runs-on: ubuntu-latest
     steps:
@@ -55,6 +78,8 @@ jobs:
         run: python3 .github/scripts/test-ota-assets.py
 
   kindle:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: Kindle
     runs-on: ubuntu-latest
     container:
@@ -83,6 +108,8 @@ jobs:
           path: koreader-kindle-latest-stable.zip
 
   kindlehf:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: Kindle (HF)
     runs-on: ubuntu-latest
     container:
@@ -113,6 +140,8 @@ jobs:
           path: koreader-kindlehf-latest-stable.zip
 
   kindlepw2:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: Kindle (PW2/non-HF)
     runs-on: ubuntu-latest
     container:
@@ -141,6 +170,8 @@ jobs:
           path: koreader-kindlepw2-latest-stable.zip
 
   kobo:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: Kobo
     runs-on: ubuntu-latest
     container:
@@ -171,6 +202,8 @@ jobs:
           path: koreader-kobo-latest-stable.zip
 
   pocketbook:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: PocketBook
     runs-on: ubuntu-latest
     container:
@@ -199,6 +232,8 @@ jobs:
           path: koreader-pocketbook-latest-stable.zip
 
   pocketbookhf:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: PocketBook (HF)
     runs-on: ubuntu-latest
     container:
@@ -227,6 +262,8 @@ jobs:
           path: koreader-pocketbookhf-latest-stable.zip
 
   cervantes:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: Cervantes
     runs-on: ubuntu-latest
     container:
@@ -255,6 +292,8 @@ jobs:
           path: koreader-cervantes-latest-stable.zip
 
   remarkable:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: reMarkable (armhf)
     runs-on: ubuntu-latest
     container:
@@ -283,6 +322,8 @@ jobs:
           path: koreader-remarkable-latest-stable.zip
 
   remarkable-aarch64:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: reMarkable (aarch64)
     runs-on: ubuntu-latest
     container:
@@ -311,6 +352,8 @@ jobs:
           path: koreader-remarkable-aarch64-latest-stable.zip
 
   android-signing-config:
+    needs: existing-release
+    if: needs.existing-release.outputs.skip != 'true'
     name: Check Android signing configuration
     runs-on: ubuntu-latest
     steps:

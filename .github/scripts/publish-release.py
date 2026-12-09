@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resume uploads to a draft and publish only after verifying every asset."""
+"""Check or upload the assets for a stable release."""
 
 import json
 import os
@@ -24,6 +24,41 @@ def release_assets(repo, release_id):
 
 def is_uploaded(asset, size):
     return asset is not None and asset["state"] == "uploaded" and asset["size"] == size
+
+
+def stable_asset_names(tag):
+    readers = (
+        "cervantes", "kindle", "kindle-legacy", "kindlehf", "kindlepw2", "kobo", "kobov5",
+        "pocketbook", "pocketbookhf", "remarkable", "remarkable-aarch64",
+    )
+    names = {"otamanager.lua"}
+    for reader in readers:
+        stem = f"koreader-{reader}-"
+        names.update(stem + tag + suffix for suffix in (".zip", ".targz", ".tar.xz", ".zsync"))
+        names.update(stem + "latest-stable" + suffix for suffix in (".zip", ".targz", ".zsync", ".kotasync"))
+    for platform in ("android", "android-arm64"):
+        names.update((f"koreader-{platform}-{tag}.apk", f"koreader-{platform}-latest-stable.apk",
+                      f"koreader-{platform}-latest-stable"))
+    return names
+
+
+def is_published(tag, commit):
+    result = gh(
+        "release", "view", tag, "-R", os.environ["GITHUB_REPOSITORY"],
+        "--json", "tagName,isDraft,isPrerelease,targetCommitish,assets", capture_output=True,
+    )
+    if result.returncode:
+        print("Could not confirm an existing release. Continuing with the build.", flush=True)
+        return False
+
+    release = json.loads(result.stdout)
+    if (release["tagName"] != tag or release["isDraft"] or release["isPrerelease"]
+            or release["targetCommitish"] != commit):
+        return False
+
+    uploaded = {asset["name"] for asset in release["assets"]
+                if asset["state"] == "uploaded" and asset["size"] > 0}
+    return stable_asset_names(tag) <= uploaded
 
 
 def main(tag, directory):
@@ -81,4 +116,6 @@ def main(tag, directory):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--is-published":
+        sys.exit(0 if is_published(sys.argv[2], sys.argv[3]) else 1)
     main(sys.argv[1], Path(sys.argv[2]))
