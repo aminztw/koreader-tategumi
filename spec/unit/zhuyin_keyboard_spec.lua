@@ -5,11 +5,15 @@ describe("Zhuyin virtual keyboard", function()
     local previous_remember
     local previous_simplified
     local previous_dictionary
+    local previous_choice_history
+    local previous_remember_choices
     local inputbox
 
     local dictionary_module = "ui/data/keyboardlayouts/zhuyin_dictionary"
     local layout = "zh_TW_zhuyin"
     local simplified_setting = "keyboard_zhuyin_simplified"
+    local choice_history_setting = "keyboard_zhuyin_choice_history"
+    local remember_choices_setting = "keyboard_zhuyin_remember_choices"
 
     local function press(keyboard, name)
         for _, row in ipairs(keyboard.layout) do
@@ -33,6 +37,10 @@ describe("Zhuyin virtual keyboard", function()
         previous_layout = settings:readSetting("keyboard_layout")
         previous_remember = settings:readSetting("keyboard_remember_layout")
         previous_simplified = settings:readSetting(simplified_setting)
+        previous_choice_history = settings:readSetting(choice_history_setting)
+        previous_remember_choices = settings:readSetting(remember_choices_setting)
+        settings:delSetting(choice_history_setting)
+        settings:delSetting(remember_choices_setting)
         settings:saveSetting("keyboard_layout", layout)
         settings:saveSetting("keyboard_remember_layout", true)
         settings:delSetting(simplified_setting)
@@ -67,6 +75,8 @@ describe("Zhuyin virtual keyboard", function()
         settings:saveSetting("keyboard_layout", previous_layout)
         settings:saveSetting("keyboard_remember_layout", previous_remember)
         settings:saveSetting(simplified_setting, previous_simplified)
+        settings:saveSetting(choice_history_setting, previous_choice_history)
+        settings:saveSetting(remember_choices_setting, previous_remember_choices)
     end)
 
     it("keeps the main keyboard in eleven equal-width columns", function()
@@ -127,6 +137,108 @@ describe("Zhuyin virtual keyboard", function()
 
         inputbox:initKeyboard()
         assert.equals("简", inputbox.keyboard.layout[6][4].label_widget.text)
+    end)
+
+    it("prioritizes an explicitly chosen first-row candidate for the same code and script", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        local function type_ni()
+            for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ" } do press(keyboard, symbol) end
+        end
+
+        type_ni()
+        press(keyboard, "擬")
+        type_ni()
+        assert.same({ "擬", "你", "妳" }, { unpack(keyboard.composition.candidates, 1, 3) })
+        press(keyboard, "繁")
+        assert.equals("你", keyboard.composition.candidates[1])
+        press(keyboard, "拟")
+
+        settings:saveSetting(remember_choices_setting, false)
+        type_ni()
+        assert.equals("你", keyboard.composition.candidates[1])
+        press(keyboard, "妳")
+        settings:saveSetting(remember_choices_setting, true)
+        type_ni()
+        assert.equals("拟", keyboard.composition.candidates[1])
+    end)
+
+    it("records Enter but leaves implicit punctuation commits out of the history", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        local code = "ㄕˉ"
+
+        for _, symbol in ipairs{ "ㄕ", " ", "，" } do press(keyboard, symbol) end
+        assert.equals("詩，", inputbox:getText())
+        assert.is_nil(History.get(code, false))
+
+        for _, symbol in ipairs{ "ㄕ", " ", "\n" } do press(keyboard, symbol) end
+        assert.equals("詩", History.get(code, false))
+    end)
+
+    it("keeps candidate row boundaries and pagination when a choice is remembered", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        local composition = keyboard.composition
+        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        History.remember("ㄅ", false, "捌")
+        press(keyboard, "ㄅ")
+        assert.equals("吧", composition.candidates[1])
+        press(keyboard, "⌄")
+
+        local original = { unpack(composition.candidates) }
+        History.remember("ㄅ", false, original[2])
+        composition:updateCandidates(0)
+        local expected = { unpack(original) }
+        expected[1], expected[2] = expected[2], expected[1]
+        assert.same(expected, composition.candidates)
+
+        composition:updateCandidates(1)
+        local later_page = { unpack(composition.candidates) }
+        settings:saveSetting(remember_choices_setting, false)
+        composition:updateCandidates(1)
+        assert.same(later_page, composition.candidates)
+    end)
+
+    it("clears both scripts after confirming the layout menu action", function()
+        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        local UIManager = require("ui/uimanager")
+        local menu = History.genMenuItems()
+        local dialog
+        History.remember("ㄅ", false, "罷")
+        History.remember("ㄅ", true, "罢")
+        settings:saveSetting(remember_choices_setting, false)
+        settings:saveSetting(simplified_setting, true)
+
+        local show = stub(UIManager, "show", function(_, widget) dialog = widget end)
+        local flush = stub(settings, "flush")
+        menu[2].callback()
+        local saved_before_confirmation = menu[2].enabled_func()
+        dialog.ok_callback()
+        local menu_disabled_after_clearing = not menu[2].enabled_func()
+        flush:revert()
+        show:revert()
+
+        assert.is_true(saved_before_confirmation)
+        assert.is_true(menu_disabled_after_clearing)
+        assert.is_false(settings:readSetting(remember_choices_setting))
+        assert.is_true(settings:readSetting(simplified_setting))
+        settings:saveSetting(remember_choices_setting, true)
+        assert.is_nil(History.get("ㄅ", false))
+        assert.is_nil(History.get("ㄅ", true))
+    end)
+
+    it("evicts the least recently chosen code when the history reaches its limit", function()
+        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        for index = 1, 200 do History.remember(tostring(index), false, "字") end
+        History.remember("1", false, "新")
+        History.remember("201", true, "新")
+
+        assert.equals(200, settings:readSetting(choice_history_setting).count)
+        assert.equals("新", History.get("1", false))
+        assert.is_nil(History.get("2", false))
+        assert.equals("新", History.get("201", true))
     end)
 
     it("reserves the same strip geometry before and after the first lookup", function()

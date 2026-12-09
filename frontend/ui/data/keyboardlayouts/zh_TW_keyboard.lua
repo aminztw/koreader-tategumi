@@ -1,4 +1,5 @@
 local ZhuyinComposition = require("ui/data/keyboardlayouts/zhuyin_composition")
+local History = require("ui/data/keyboardlayouts/zhuyin_history")
 
 local rows = {
     { "ㄅ", "ㄉ", "ˇ", "ˋ", "ㄓ", "ˊ", "˙", "ㄚ", "ㄞ", "ㄢ", "ㄦ" },
@@ -71,6 +72,7 @@ return {
     utf8mode_keys = { ["🌐"] = true },
     keys = keys,
     other_keys = other_keys,
+    genMenuItems = History.genMenuItems,
     newComposition = function(keyboard)
         return ZhuyinComposition:new(keyboard, phonetic_keys)
     end,

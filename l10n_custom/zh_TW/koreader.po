@@ -26922,3 +26922,12 @@ msgstr "一聲"
 
 msgid "Return to Zhuyin"
 msgstr "返回注音"
+
+msgid "Remember Zhuyin choices"
+msgstr "記住注音選字"
+
+msgid "Clear Zhuyin choice history"
+msgstr "清除注音選字紀錄"
+
+msgid "Clear remembered Zhuyin choices for both Traditional and Simplified Chinese?"
+msgstr "要清除繁體和簡體模式的注音選字紀錄嗎？"

@@ -860,6 +860,7 @@ local VirtualKeyboard = FocusManager:extend{
         ja = true,
         zh = true,
         zh_CN = true,
+        zh_TW_zhuyin = true,
     },
 }
 

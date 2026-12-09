@@ -9,6 +9,7 @@ local HorizontalSpan = require("ui/widget/horizontalspan")
 local Size = require("ui/size")
 local UIManager = require("ui/uimanager")
 local util = require("util")
+local History = require("ui/data/keyboardlayouts/zhuyin_history")
 
 local MAX_CANDIDATES = 8
 local TONES = { ["ˉ"] = true, ["ˊ"] = true, ["ˇ"] = true, ["ˋ"] = true, ["˙"] = true }
@@ -119,9 +120,12 @@ function ZhuyinComposition:updateCandidates(offset, skip_repaint)
     end
 end
 
-function ZhuyinComposition:choose(index)
+function ZhuyinComposition:choose(index, remember)
     local candidate = self.candidates[index]
     if not candidate then return false end
+    if remember then
+        History.remember(table.concat(self.parts), self.simplified, candidate)
+    end
     self:reset()
     self.keyboard.inputbox:addChars(candidate)
     return true
@@ -144,7 +148,7 @@ function ZhuyinComposition:addChar(key)
         return true
     end
     if #self.parts > 0 then
-        local chosen = self:choose(1)
+        local chosen = self:choose(1, key == "\n")
         return key == "\n" or not chosen
     end
     return false
@@ -295,6 +299,22 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         end
         local count = #candidate_widths
         if count > 0 then
+            if self.offset == 0 and row_start == 1 and count > 1 then
+                local remembered = History.get(code, self.simplified)
+                -- Move only a candidate that already fits in this row.
+                for position = 2, count do
+                    if entries[position] == remembered then
+                        local remembered_width = candidate_widths[position]
+                        for i = position, 2, -1 do
+                            entries[i] = entries[i - 1]
+                            candidate_widths[i] = candidate_widths[i - 1]
+                        end
+                        entries[1] = remembered
+                        candidate_widths[1] = remembered_width
+                        break
+                    end
+                end
+            end
             -- Packing accounts for one trailing gap that the final key does not need.
             local remaining_width = available + gap
             local extra_width = math.floor(remaining_width / count)
@@ -303,7 +323,7 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
                 local candidate_index = row_start + i - 1
                 local label = entries[candidate_index]
                 addKey(label, key_width + extra_width + (i <= extra_pixels and 1 or 0),
-                    function() self:choose(candidate_index) end)
+                    function() self:choose(candidate_index, true) end)
                 self.candidates[candidate_index] = label
             end
         end
