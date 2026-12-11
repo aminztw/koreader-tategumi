@@ -6,6 +6,8 @@
 
 [下載最新版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [繁中安裝指南](README.zh-TW.md) · [更新紀錄](CHANGELOG.zh-TW.md)
 
+安裝或更新本倉庫的繁中版，請依繁中安裝指南。英日文說明中的 Kindle KPM 指令會安裝上游 `m-tky/koreader-tategumi`。
+
 # English
 
 **KOReader fork for Japanese vertical text (縦書き) and right-to-left manga.**
