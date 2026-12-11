@@ -95,6 +95,8 @@ describe("ReaderTypeset vertical reading", function()
             },
         }, { __index = ReaderTypeset })
 
+        typeset.ui.view.ui = typeset.ui
+
         UIManager.show = function(_, message) shown_message = message end
         local ok, err = pcall(function()
             assert.is_true(typeset:onToggleVerticalReading(true))
