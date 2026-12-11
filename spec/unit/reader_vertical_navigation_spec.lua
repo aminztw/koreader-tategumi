@@ -88,6 +88,56 @@ describe("Vertical reader navigation regressions", function()
         end
     end)
 
+    it("updates the registered tap zones when the document menu switches layout", function()
+        local Registry = require("document/documentregistry")
+        local ReaderUI = require("apps/reader/readerui")
+        local DocSettings = require("docsettings")
+        local Screen = require("device").screen
+        local previous = G_reader_settings:readSetting("page_turns_tap_zones")
+        G_reader_settings:saveSetting("page_turns_tap_zones", "left_right")
+        local path = os.tmpname()
+        os.remove(path)
+        path = path .. ".xhtml"
+        local reader
+        finally(function()
+            if reader then reader:onClose() end
+            UIManager:quit()
+            UIManager._exit_code = nil
+            DocSettings:open(path):purge()
+            os.remove(path)
+            G_reader_settings:saveSetting("page_turns_tap_zones", previous)
+        end)
+        local f = assert(io.open(path, "wb"))
+        f:write('<html xmlns="http://www.w3.org/1999/xhtml"><body><p>' ..
+            ("横書きの本文です。"):rep(100) .. '</p></body></html>')
+        f:close()
+        reader = ReaderUI:new{ dimen = Screen:getSize(), document = Registry:openDocument(path) }
+        UIManager:show(reader)
+        fastforward_ui_events()
+
+        -- Set the original direction without marking it as a manual override.
+        reader.view.inverse_reading_order = BD.mirroredUILayout()
+        reader.view:refreshPageTurnInput()
+        local function forwardOnRight()
+            local forward = reader._zones.tap_forward.def.screen_zone
+            local backward = reader._zones.tap_backward.def.screen_zone
+            return forward.ratio_x > backward.ratio_x
+        end
+        local menu_items = { document_settings = { sub_item_table = {} } }
+        reader.typeset:addToMainMenu(menu_items)
+        local toggle = menu_items.document_settings.sub_item_table[1].callback
+
+        assert.is_true(forwardOnRight())
+        toggle()
+        fastforward_ui_events()
+        assert.is_true(reader.document:hasVerticalContent())
+        assert.is_false(forwardOnRight())
+        toggle()
+        fastforward_ui_events()
+        assert.is_false(reader.document:hasVerticalContent())
+        assert.is_true(forwardOnRight())
+    end)
+
     local function assertDirectionPersists(choose_ltr)
         local Registry = require("document/documentregistry")
         local ReaderUI = require("apps/reader/readerui")

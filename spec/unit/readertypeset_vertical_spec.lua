@@ -56,6 +56,7 @@ describe("ReaderTypeset vertical reading", function()
         local update_event
         local set_view_mode_event
         local saved_setting
+        local rendered_vertical = false
         local typeset = setmetatable({
             vertical_reading = false,
             ui = {
@@ -70,7 +71,7 @@ describe("ReaderTypeset vertical reading", function()
                     setStyleSheet = function(_, css, tweaks_css)
                         applied_stylesheet = { css, tweaks_css }
                     end,
-                    hasVerticalContent = function() return false end,
+                    hasVerticalContent = function() return rendered_vertical end,
                 },
                 view = setmetatable({
                     inverse_reading_order = true,
@@ -113,10 +114,16 @@ describe("ReaderTypeset vertical reading", function()
             assert.are.equal(5, shown_message.timeout)
             assert.are.equal("notice-warning", shown_message.icon)
 
+            -- A shortcut batches the rerender, so switching off can still
+            -- see the previous vertical page list until DocumentRerendered.
             shown_message = nil
+            rendered_vertical = true
             assert.is_true(typeset:onToggleVerticalReading(false))
             assert.are.same({ "vertical_reading", nil }, saved_setting)
             assert.is_nil(applied_stylesheet[2]:find("writing%-mode: vertical%-rl !important;"))
+            assert.is_true(typeset.ui.view.reading_order_before_vertical)
+            rendered_vertical = false
+            typeset:onDocumentRerendered()
             assert.is_nil(typeset.ui.view.reading_order_before_vertical)
             assert.is_true(typeset.ui.view.inverse_reading_order)
             assert.is_nil(shown_message)

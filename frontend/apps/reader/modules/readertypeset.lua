@@ -139,17 +139,7 @@ function ReaderTypeset:onToggleVerticalReading(toggle)
 
     self:onApplyStyleSheet()
 
-    local view = self.ui.view
-    local is_vertical = toggle or (self.ui.document.hasVerticalContent
-        and self.ui.document:hasVerticalContent())
-    if self.ui.rolling then
-        view:updateVerticalReadingOrder(is_vertical)
-        if is_vertical and view.view_mode ~= "page" then
-            self.ui:handleEvent(Event:new("SetViewMode", "page"))
-        end
-    end
-    view:syncProgressBarDirection()
-    view:refreshPageTurnInput()
+    self:syncVerticalReadingOrder()
 
     if toggle then
         UIManager:show(InfoMessage:new{
@@ -159,6 +149,28 @@ function ReaderTypeset:onToggleVerticalReading(toggle)
         })
     end
     return true
+end
+
+function ReaderTypeset:syncVerticalReadingOrder()
+    local view = self.ui.view
+    local is_vertical = self.vertical_reading or (self.ui.document.hasVerticalContent
+        and self.ui.document:hasVerticalContent())
+    if self.ui.rolling then
+        view:updateVerticalReadingOrder(is_vertical)
+        if is_vertical and view.view_mode ~= "page" then
+            self.ui:handleEvent(Event:new("SetViewMode", "page"))
+        end
+    end
+    view:syncProgressBarDirection()
+    view:refreshPageTurnInput()
+end
+
+function ReaderTypeset:onDocumentRerendered()
+    -- A shortcut can batch UpdatePos, leaving the old writing mode in the
+    -- page list until the new layout has finished rendering.
+    if self.ui.rolling and self.ui.view.reading_order_before_vertical ~= nil then
+        self:syncVerticalReadingOrder()
+    end
 end
 
 function ReaderTypeset:onToggleEmbeddedStyleSheet(toggle)
