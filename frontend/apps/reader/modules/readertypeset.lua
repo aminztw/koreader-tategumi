@@ -137,17 +137,28 @@ function ReaderTypeset:onToggleVerticalReading(toggle)
     self.vertical_reading = toggle
     self.ui.doc_settings:saveSetting("vertical_reading", toggle or nil)
 
-    self:onApplyStyleSheet()
-
-    self:syncVerticalReadingOrder()
-
+    local warn_vertical
     if toggle then
-        UIManager:show(InfoMessage:new{
-            text = _("Vertical reading may not work well with books styled specifically for horizontal reading."),
-            timeout = 5,
-            icon = "notice-warning",
-        })
+        warn_vertical = function()
+            UIManager:show(InfoMessage:new{
+                text = _("Vertical reading may not work well with books styled specifically for horizontal reading."),
+                timeout = 5,
+                icon = "notice-warning",
+            })
+        end
     end
+
+    -- Partial rendering leaves untouched chapters in the old writing mode.
+    -- A layout change needs a consistent page list to set navigation direction.
+    if self.ui.rolling and self.ui.document.isPartialRerenderingEnabled
+            and self.ui.document:isPartialRerenderingEnabled() then
+        self.ui:reloadDocument(nil, nil, warn_vertical)
+        return true
+    end
+
+    self:onApplyStyleSheet()
+    self:syncVerticalReadingOrder()
+    if warn_vertical then warn_vertical() end
     return true
 end
 

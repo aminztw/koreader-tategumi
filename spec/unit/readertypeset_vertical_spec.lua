@@ -48,6 +48,34 @@ describe("ReaderTypeset vertical reading", function()
         assert.is_truthy(menu_items.document_settings.sub_item_table[1].help_text:find("horizontal reading", 1, true))
     end)
 
+    it("reloads the document when partial rendering is enabled", function()
+        local reloaded, saved_setting
+        local typeset = setmetatable({
+            ui = {
+                rolling = {},
+                doc_settings = {
+                    saveSetting = function(_, key, value)
+                        saved_setting = { key, value }
+                    end,
+                },
+                document = { isPartialRerenderingEnabled = function() return true end },
+                reloadDocument = function(_, _, _, callback)
+                    reloaded = { callback = callback }
+                end,
+            },
+            onApplyStyleSheet = function() error("partial rendering would retain the old page list") end,
+        }, { __index = ReaderTypeset })
+
+        assert.is_true(typeset:onToggleVerticalReading(true))
+        assert.are.same({ "vertical_reading", true }, saved_setting)
+        assert.is_function(reloaded.callback)
+        reloaded = nil
+        assert.is_true(typeset:onToggleVerticalReading(false))
+        assert.are.same({ "vertical_reading", nil }, saved_setting)
+        assert.is_table(reloaded)
+        assert.is_nil(reloaded.callback)
+    end)
+
     it("applies vertical CSS in place and warns only when enabling", function()
         local UIManager = require("ui/uimanager")
         local original_show = UIManager.show
