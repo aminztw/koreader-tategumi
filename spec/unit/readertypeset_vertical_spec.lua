@@ -48,34 +48,6 @@ describe("ReaderTypeset vertical reading", function()
         assert.is_truthy(menu_items.document_settings.sub_item_table[1].help_text:find("horizontal reading", 1, true))
     end)
 
-    it("reloads the document when partial rendering is enabled", function()
-        local reloaded, saved_setting
-        local typeset = setmetatable({
-            ui = {
-                rolling = {},
-                doc_settings = {
-                    saveSetting = function(_, key, value)
-                        saved_setting = { key, value }
-                    end,
-                },
-                document = { isPartialRerenderingEnabled = function() return true end },
-                reloadDocument = function(_, _, _, callback)
-                    reloaded = { callback = callback }
-                end,
-            },
-            onApplyStyleSheet = function() error("partial rendering would retain the old page list") end,
-        }, { __index = ReaderTypeset })
-
-        assert.is_true(typeset:onToggleVerticalReading(true))
-        assert.are.same({ "vertical_reading", true }, saved_setting)
-        assert.is_function(reloaded.callback)
-        reloaded = nil
-        assert.is_true(typeset:onToggleVerticalReading(false))
-        assert.are.same({ "vertical_reading", nil }, saved_setting)
-        assert.is_table(reloaded)
-        assert.is_nil(reloaded.callback)
-    end)
-
     it("applies vertical CSS in place and warns only when enabling", function()
         local UIManager = require("ui/uimanager")
         local original_show = UIManager.show
@@ -135,24 +107,20 @@ describe("ReaderTypeset vertical reading", function()
             assert.are.equal("onUpdatePos", update_event.handler)
             assert.are.equal("onSetViewMode", set_view_mode_event.handler)
             assert.are.equal("page", set_view_mode_event.args[1])
-            assert.is_true(typeset.ui.view.reading_order_before_vertical)
+            assert.is_true(typeset.ui.view.reading_order_before_forced_vertical)
             assert.are.equal(not require("ui/bidi").mirroredUILayout(),
                 typeset.ui.view.inverse_reading_order)
             assert.is_truthy(shown_message.text:find("horizontal reading", 1, true))
             assert.are.equal(5, shown_message.timeout)
             assert.are.equal("notice-warning", shown_message.icon)
 
-            -- A shortcut batches the rerender, so switching off can still
-            -- see the previous vertical page list until DocumentRerendered.
+            -- A partially rendered page list can still report vertical content.
             shown_message = nil
             rendered_vertical = true
             assert.is_true(typeset:onToggleVerticalReading(false))
             assert.are.same({ "vertical_reading", nil }, saved_setting)
             assert.is_nil(applied_stylesheet[2]:find("writing%-mode: vertical%-rl !important;"))
-            assert.is_true(typeset.ui.view.reading_order_before_vertical)
-            rendered_vertical = false
-            typeset:onDocumentRerendered()
-            assert.is_nil(typeset.ui.view.reading_order_before_vertical)
+            assert.is_nil(typeset.ui.view.reading_order_before_forced_vertical)
             assert.is_true(typeset.ui.view.inverse_reading_order)
             assert.is_nil(shown_message)
         end)

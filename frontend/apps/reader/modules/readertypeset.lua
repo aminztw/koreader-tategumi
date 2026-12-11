@@ -137,51 +137,26 @@ function ReaderTypeset:onToggleVerticalReading(toggle)
     self.vertical_reading = toggle
     self.ui.doc_settings:saveSetting("vertical_reading", toggle or nil)
 
-    local warn_vertical
-    if toggle then
-        warn_vertical = function()
-            UIManager:show(InfoMessage:new{
-                text = _("Vertical reading may not work well with books styled specifically for horizontal reading."),
-                timeout = 5,
-                icon = "notice-warning",
-            })
-        end
-    end
-
-    -- Partial rendering leaves untouched chapters in the old writing mode.
-    -- A layout change needs a consistent page list to set navigation direction.
-    if self.ui.rolling and self.ui.document.isPartialRerenderingEnabled
-            and self.ui.document:isPartialRerenderingEnabled() then
-        self.ui:reloadDocument(nil, nil, warn_vertical)
-        return true
-    end
-
     self:onApplyStyleSheet()
-    self:syncVerticalReadingOrder()
-    if warn_vertical then warn_vertical() end
-    return true
-end
 
-function ReaderTypeset:syncVerticalReadingOrder()
     local view = self.ui.view
-    local is_vertical = self.vertical_reading or (self.ui.document.hasVerticalContent
-        and self.ui.document:hasVerticalContent())
     if self.ui.rolling then
-        view:updateVerticalReadingOrder(is_vertical)
-        if is_vertical and view.view_mode ~= "page" then
+        view:setForcedVerticalReadingOrder(toggle)
+        if toggle and view.view_mode ~= "page" then
             self.ui:handleEvent(Event:new("SetViewMode", "page"))
         end
     end
     view:syncProgressBarDirection()
     view:refreshPageTurnInput()
-end
 
-function ReaderTypeset:onDocumentRerendered()
-    -- A shortcut can batch UpdatePos, leaving the old writing mode in the
-    -- page list until the new layout has finished rendering.
-    if self.ui.rolling and self.ui.view.reading_order_before_vertical ~= nil then
-        self:syncVerticalReadingOrder()
+    if toggle then
+        UIManager:show(InfoMessage:new{
+            text = _("Vertical reading may not work well with books styled specifically for horizontal reading."),
+            timeout = 5,
+            icon = "notice-warning",
+        })
     end
+    return true
 end
 
 function ReaderTypeset:onToggleEmbeddedStyleSheet(toggle)

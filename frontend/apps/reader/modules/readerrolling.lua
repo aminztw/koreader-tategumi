@@ -356,8 +356,13 @@ function ReaderRolling:onReaderReady()
     -- correct page-turn direction is right-to-left (first page on the right,
     -- subsequent pages to the left), unless the user chose otherwise.
     -- Always enforce page mode: scroll mode breaks vertical-rl column layout.
-    if self.ui.document:hasVerticalContent() then
-        self.view:updateVerticalReadingOrder(true)
+    local force_vertical = self.ui.typeset.vertical_reading
+    if force_vertical or self.ui.document:hasVerticalContent() then
+        if force_vertical then
+            self.view:setForcedVerticalReadingOrder(true)
+        else
+            self.view:updateVerticalReadingOrder(true)
+        end
         if self.view.view_mode ~= "page" then
             self.ui:handleEvent(Event:new("SetViewMode", "page"))
         end
