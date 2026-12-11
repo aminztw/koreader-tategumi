@@ -2,6 +2,14 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。最新的手動測試建置可在 [Development 預覽發行](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly) 查詢。
 
+## v2026.12.11-20-zh_TW（2026-12-11）
+
+- 注音鍵盤名稱改為「中文（ㄅ）」。選擇過的候選會優先顯示，繁體與簡體各自記憶。可在鍵盤配置設定中停用或清除記憶。
+- 同步 tategumi `5a8ecd788` 和 KOReader `ec89bf09b`，包含目錄長按展開與收合、KOSync 離線進度處理、閱讀紀錄刪除修正和 Kobo 韌體 6.0 的退出修正。
+- 保留繁中的直排譯文，其他語系優先使用官方譯文，再由外加譯文補缺。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.11-20-zh_TW)
+
 ## v2026.12.11-zh_TW（2026-12-09）
 
 - 整合 tategumi `f52fb7f61` 和 KOReader `e2c4915a3`。實體鍵盤插拔時會調整螢幕鍵盤的顯示與輸入焦點，日文詞典中的文字選取也已修正。
@@ -18,21 +26,21 @@
 - 修正時間同步提示的單位，說明可能需要數秒。全文搜尋選項簡化為「忽略變音符號」。
 - 釐清 PDF 批次移除劃線的範圍，以及 Wi-Fi 連線與 OPDS 驗證提示。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.10-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.10-zh_TW)
 
 ## v2026.12.9-zh_TW（2026-12-06）
 
 - 每排候選鍵平分剩餘寬度，增加觸控空間。
 - 展開候選面板時最多顯示五排，每排最多八個，最下方保留返回、翻頁與收起鍵盤的控制鍵。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.9-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.9-zh_TW)
 
 ## v2026.12.8-zh_TW（2026-12-06）
 
 - 繁中鍵盤的注音、英文與符號層都將換行鍵加寬為兩格，右側保留 `↓⌨` 收起鍵盤。
 - 英文和符號層移除繁簡與左右游標鍵，保留較寬的空白鍵。可直接點選輸入框來定位游標。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.8-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.8-zh_TW)
 
 ## v2026.12.7-zh_TW（2026-12-06）
 
@@ -40,14 +48,14 @@
 - 候選每排最多 8 個，有更多候選時可展開多排選字，再回到注音鍵盤繼續輸入。
 - 修正 v2026.12.6-zh_TW 的候選未顯示和組字預覽缺失，收起鍵盤改用 `↓⌨`。v2026.12.6-zh_TW 已撤下。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.7-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.7-zh_TW)
 
 ## v2026.12.5-zh_TW（2026-12-06）
 
 - 新增「切換直排閱讀」，可在可重排文件的快捷鍵總目錄綁定鍵盤快捷鍵或手勢。
 - 調整開啟檔案與書籍中繼資料動作的繁中用字。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.5-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.5-zh_TW)
 
 ## v2026.12.4-zh_TW（2026-12-04）
 
@@ -79,7 +87,7 @@
 - 內附以小麥注音 3.1.1 資料生成的繁體中文詞庫，可離線查詢。
 - GCC 與 Clang 模擬器的前端測試已通過，包含注音詞庫和鍵盤測試。KindleHF 和 Kobo 測試包已建置，發布時真機驗收尚未完成。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.1-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.1-zh_TW)
 
 ## v2026.11.8-zh_TW（2026-11-29）
 
@@ -91,7 +99,7 @@
 
 手動安裝前請退出 KOReader，備份設定與閱讀進度，再依機型選擇 ZIP 或 APK。安裝詳情可參考[該版的繁中安裝指南](https://github.com/aminztw/koreader-tategumi/blob/v2026.11.8-zh_TW/README.zh-TW.md)。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.11.8-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.11.8-zh_TW)
 
 ## v2026.11.7-zh_TW（2026-11-29）
 
