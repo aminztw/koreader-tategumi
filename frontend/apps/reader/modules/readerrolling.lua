@@ -357,12 +357,7 @@ function ReaderRolling:onReaderReady()
     -- subsequent pages to the left), unless the user chose otherwise.
     -- Always enforce page mode: scroll mode breaks vertical-rl column layout.
     if self.ui.document:hasVerticalContent() then
-        if not self.ui.doc_settings:isTrue("page_direction_user_override") then
-            self.view.inverse_reading_order = not BD.mirroredUILayout()
-            -- Do not persist an automatic vertical-rl default: it should not
-            -- stick if the book later renders horizontally (e.g. CSS disabled).
-            self.view.inverse_reading_order_forced = true
-        end
+        self.view:updateVerticalReadingOrder(true)
         if self.view.view_mode ~= "page" then
             self.ui:handleEvent(Event:new("SetViewMode", "page"))
         end

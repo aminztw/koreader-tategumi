@@ -1292,13 +1292,12 @@ function ReaderView:onSaveSettings()
     if G_reader_settings:nilOrFalse("lock_rotation") then
         self.document.configurable.rotation_mode = Screen:getRotationMode() -- will be saved by ReaderConfig
     end
-    -- Don't persist a vertical-rl forced reading order (see ReaderRolling:
-    -- onReaderReady): persisting RTL would stick if the book later renders
-    -- horizontal.  A forced value is re-applied on every open anyway; an explicit
-    -- user toggle clears the forced flag so their choice is saved normally.
-    if not self.inverse_reading_order_forced then
-        self.ui.doc_settings:saveSetting("inverse_reading_order", self.inverse_reading_order)
+    -- Persist the original direction while vertical layout temporarily overrides it.
+    local reading_order = self.reading_order_before_vertical
+    if reading_order == nil then
+        reading_order = self.inverse_reading_order
     end
+    self.ui.doc_settings:saveSetting("inverse_reading_order", reading_order)
     self.ui.doc_settings:saveSetting("invert_ui_layout", self.invert_ui_layout)
     self.ui.doc_settings:saveSetting("show_overlap_enable", self.page_overlap_enable)
     self.ui.doc_settings:saveSetting("page_overlap_style", self.page_overlap_style)
@@ -1424,13 +1423,27 @@ function ReaderView:refreshPageTurnInput()
     navigator:registerKeyEvents()
 end
 
+function ReaderView:updateVerticalReadingOrder(is_vertical)
+    if is_vertical then
+        if not self.ui.doc_settings:isTrue("page_direction_user_override") then
+            if self.reading_order_before_vertical == nil then
+                self.reading_order_before_vertical = not not self.inverse_reading_order
+            end
+            self.inverse_reading_order = not BD.mirroredUILayout()
+        end
+    elseif self.reading_order_before_vertical ~= nil then
+        self.inverse_reading_order = self.reading_order_before_vertical
+        self.reading_order_before_vertical = nil
+    end
+end
+
 function ReaderView:onToggleReadingOrder(toggle)
     -- Unlike inverse_reading_order itself (which is serialized for every
     -- document), this marker records an actual per-document user decision.
     -- Automatic metadata detection must never overwrite that decision.
     self.ui.doc_settings:makeTrue("page_direction_user_override")
     -- Persist explicit choices even when they match the automatic direction.
-    self.inverse_reading_order_forced = false
+    self.reading_order_before_vertical = nil
     if toggle == nil then
         toggle = not self.inverse_reading_order
     end
