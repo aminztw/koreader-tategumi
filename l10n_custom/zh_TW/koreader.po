@@ -13395,7 +13395,7 @@ msgstr "穩定版 (Stable)"
 
 #: frontend/ui/otamanager.lua:45
 msgid "Development (nightly build)"
-msgstr "開發版（每夜建置）"
+msgstr "開發測試版"
 
 #: frontend/ui/otamanager.lua:178 tools/migration/otamanager.lua:155
 msgid "Download already scheduled. You'll be notified when it's ready."
