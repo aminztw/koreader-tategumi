@@ -50,6 +50,17 @@ describe("Vertical reader navigation regressions", function()
         end
     end)
 
+    it("restores LTR after repeatedly applying the automatic vertical direction", function()
+        local view = viewFixture(false, false)
+        view.inverse_reading_order = BD.mirroredUILayout()
+        view:updateVerticalReadingOrder(true)
+        view:updateVerticalReadingOrder(true)
+        assert.equals(not BD.mirroredUILayout(), view.inverse_reading_order)
+        view:updateVerticalReadingOrder(false)
+        assert.equals(BD.mirroredUILayout(), view.inverse_reading_order)
+        assert.is_nil(view.reading_order_before_vertical)
+    end)
+
     it("preserves explicit LTR tap zones but defaults vertical books to RTL", function()
         local previous = G_reader_settings:readSetting("page_turns_tap_zones")
         G_reader_settings:saveSetting("page_turns_tap_zones", "left_right")
@@ -75,6 +86,73 @@ describe("Vertical reader navigation regressions", function()
             end
             BD.mirroredUILayout:revert()
         end
+    end)
+
+    it("updates the registered tap zones when the document menu switches layout", function()
+        local Registry = require("document/documentregistry")
+        local ReaderUI = require("apps/reader/readerui")
+        local DocSettings = require("docsettings")
+        local Screen = require("device").screen
+        local previous = G_reader_settings:readSetting("page_turns_tap_zones")
+        G_reader_settings:saveSetting("page_turns_tap_zones", "left_right")
+        local path = os.tmpname()
+        os.remove(path)
+        path = path .. ".xhtml"
+        local reader
+        finally(function()
+            if reader then reader:onClose() end
+            UIManager:quit()
+            UIManager._exit_code = nil
+            DocSettings:open(path):purge()
+            os.remove(path)
+            G_reader_settings:saveSetting("page_turns_tap_zones", previous)
+        end)
+        local f = assert(io.open(path, "wb"))
+        f:write('<html xmlns="http://www.w3.org/1999/xhtml"><body><p>' ..
+            ("横書きの本文です。"):rep(100) .. '</p></body></html>')
+        f:close()
+        reader = ReaderUI:new{ dimen = Screen:getSize(), document = Registry:openDocument(path) }
+        UIManager:show(reader)
+        fastforward_ui_events()
+
+        -- Reproduce an explicit LTR override like the setting on the Kindle.
+        reader.view:onToggleReadingOrder(BD.mirroredUILayout())
+        reader.view:refreshPageTurnInput()
+        local function forwardOnRight()
+            local forward = reader._zones.tap_forward.def.screen_zone
+            local backward = reader._zones.tap_backward.def.screen_zone
+            return forward.ratio_x > backward.ratio_x
+        end
+        local menu_items = { document_settings = { sub_item_table = {} } }
+        reader.typeset:addToMainMenu(menu_items)
+        local toggle = menu_items.document_settings.sub_item_table[1].callback
+
+        assert.is_true(forwardOnRight())
+        toggle()
+        fastforward_ui_events()
+        assert.is_true(reader.document:hasVerticalContent())
+        assert.is_false(forwardOnRight())
+        toggle()
+        fastforward_ui_events()
+        assert.is_false(reader.document:hasVerticalContent())
+        assert.is_true(forwardOnRight())
+    end)
+
+    it("restores the horizontal tap zones even while cached pages remain vertical", function()
+        local previous = G_reader_settings:readSetting("page_turns_tap_zones")
+        G_reader_settings:saveSetting("page_turns_tap_zones", "left_right")
+        finally(function() G_reader_settings:saveSetting("page_turns_tap_zones", previous) end)
+        local view = viewFixture(true, false)
+        view.inverse_reading_order = BD.mirroredUILayout()
+
+        view:setForcedVerticalReadingOrder(true)
+        local forward, backward = view:getTapZones()
+        assert.is_true(forward.ratio_x < backward.ratio_x)
+
+        view:setForcedVerticalReadingOrder(false)
+        forward, backward = view:getTapZones()
+        assert.is_true(forward.ratio_x > backward.ratio_x)
+        assert.equals(BD.mirroredUILayout(), view:shouldInvertPageProgression())
     end)
 
     local function assertDirectionPersists(choose_ltr)
@@ -109,7 +187,7 @@ describe("Vertical reader navigation regressions", function()
         reader.view:onToggleUILayoutMiroring(false)
         local chosen_inversion = (not choose_ltr) ~= BD.mirroredUILayout()
         reader.view:onToggleReadingOrder(chosen_inversion)
-        assert.is_false(reader.view.inverse_reading_order_forced)
+        assert.is_nil(reader.view.reading_order_before_vertical)
         reader:onClose()
         reader = nil
         open()

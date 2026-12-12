@@ -1055,7 +1055,8 @@ function ReaderView:shouldInvertPageProgression()
     local invert = not not self.inverse_reading_order
     local is_vertical = self.document and self.document.hasVerticalContent
                         and self.document:hasVerticalContent()
-    if is_vertical and not self.ui.doc_settings:isTrue("page_direction_user_override") then
+    if is_vertical and not self.vertical_reading_order_managed
+            and not self.ui.doc_settings:isTrue("page_direction_user_override") then
         invert = not BD.mirroredUILayout()
     end
     return invert ~= not not self.invert_ui_layout
@@ -1292,13 +1293,15 @@ function ReaderView:onSaveSettings()
     if G_reader_settings:nilOrFalse("lock_rotation") then
         self.document.configurable.rotation_mode = Screen:getRotationMode() -- will be saved by ReaderConfig
     end
-    -- Don't persist a vertical-rl forced reading order (see ReaderRolling:
-    -- onReaderReady): persisting RTL would stick if the book later renders
-    -- horizontal.  A forced value is re-applied on every open anyway; an explicit
-    -- user toggle clears the forced flag so their choice is saved normally.
-    if not self.inverse_reading_order_forced then
-        self.ui.doc_settings:saveSetting("inverse_reading_order", self.inverse_reading_order)
+    -- Persist the original direction while vertical layout temporarily overrides it.
+    local reading_order = self.reading_order_before_vertical
+    if reading_order == nil then
+        reading_order = self.reading_order_before_forced_vertical
     end
+    if reading_order == nil then
+        reading_order = self.inverse_reading_order
+    end
+    self.ui.doc_settings:saveSetting("inverse_reading_order", reading_order)
     self.ui.doc_settings:saveSetting("invert_ui_layout", self.invert_ui_layout)
     self.ui.doc_settings:saveSetting("show_overlap_enable", self.page_overlap_enable)
     self.ui.doc_settings:saveSetting("page_overlap_style", self.page_overlap_style)
@@ -1424,13 +1427,41 @@ function ReaderView:refreshPageTurnInput()
     navigator:registerKeyEvents()
 end
 
+function ReaderView:updateVerticalReadingOrder(is_vertical)
+    if is_vertical then
+        if not self.ui.doc_settings:isTrue("page_direction_user_override") then
+            if self.reading_order_before_vertical == nil then
+                self.reading_order_before_vertical = not not self.inverse_reading_order
+            end
+            self.inverse_reading_order = not BD.mirroredUILayout()
+        end
+    elseif self.reading_order_before_vertical ~= nil then
+        self.inverse_reading_order = self.reading_order_before_vertical
+        self.reading_order_before_vertical = nil
+    end
+end
+
+function ReaderView:setForcedVerticalReadingOrder(toggle)
+    -- Partial rerendering can leave some pages in the old writing mode.
+    -- Keep input and progress direction independent of that page list.
+    self.vertical_reading_order_managed = true
+    if toggle then
+        if self.reading_order_before_forced_vertical == nil then
+            self.reading_order_before_forced_vertical = not not self.inverse_reading_order
+        end
+        self.inverse_reading_order = not BD.mirroredUILayout()
+    elseif self.reading_order_before_forced_vertical ~= nil then
+        self.inverse_reading_order = self.reading_order_before_forced_vertical
+        self.reading_order_before_forced_vertical = nil
+    end
+end
+
 function ReaderView:onToggleReadingOrder(toggle)
-    -- Unlike inverse_reading_order itself (which is serialized for every
-    -- document), this marker records an actual per-document user decision.
-    -- Automatic metadata detection must never overwrite that decision.
-    self.ui.doc_settings:makeTrue("page_direction_user_override")
-    -- Persist explicit choices even when they match the automatic direction.
-    self.inverse_reading_order_forced = false
+    if self.reading_order_before_forced_vertical == nil then
+        -- Only persist per-document choices outside the temporary layout.
+        self.ui.doc_settings:makeTrue("page_direction_user_override")
+        self.reading_order_before_vertical = nil
+    end
     if toggle == nil then
         toggle = not self.inverse_reading_order
     end
@@ -1498,7 +1529,8 @@ function ReaderView:getTapZones()
     end
     -- Default vertical-rl to RTL even without EPUB progression metadata,
     -- but preserve an explicit user choice of LTR page turning.
-    if self.ui.rolling and self.document.hasVerticalContent and self.document:hasVerticalContent()
+    if not self.vertical_reading_order_managed and self.ui.rolling
+            and self.document.hasVerticalContent and self.document:hasVerticalContent()
             and not self.ui.doc_settings:isTrue("page_direction_user_override")
             and self.inverse_reading_order == BD.mirroredUILayout() then
         forward_zone.ratio_x = 1 - forward_zone.ratio_x - forward_zone.ratio_w

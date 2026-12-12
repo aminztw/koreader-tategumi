@@ -59,9 +59,9 @@
 在支援更新的裝置上，從選單選「更新 → 檢查更新」。可在「更新 → 設定 → 更新頻道」切換頻道。
 
 - **穩定版（Stable）**適合日常使用，從本倉庫的[最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)取得更新。
-- **開發版（Development）**用來試用新功能。選單顯示「開發版（每夜建置）」，由維護者按需手動建置和發佈。每次發佈的版號和來源提交可在 [Development 發佈頁](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly)查到。
+- **開發測試版（Development）**用來試用新功能，由維護者按需手動建置和發佈。舊版選單可能顯示「開發版（每夜建置）」。每次發佈的版號和來源提交可在 [Development 發佈頁](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly)查到。
 
-如果舊版的開發版頻道仍指向上游，請先從本倉庫下載對應的 Development 安裝包，依上面的備份與手動安裝步驟更新，再切到開發版頻道。
+如果舊版的開發版頻道仍指向上游，請先從本倉庫下載對應的 Development 安裝包，依上面的備份與手動安裝步驟更新，再切到開發測試版頻道。
 
 需要回退時，到[發佈列表](https://github.com/aminztw/koreader-tategumi/releases)找保留的前一個穩定版。各版本的變更與升級注意事項請查閱[繁中更新紀錄](CHANGELOG.zh-TW.md)。
 

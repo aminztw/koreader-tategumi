@@ -2,13 +2,21 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。最新的手動測試建置可在 [Development 預覽發行](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly) 查詢。
 
+## v2026.12.12-zh_TW（2026-12-12）
+
+- 手動開啟直排閱讀時，左側翻到下一頁；切回橫排時，恢復該書原本的翻頁方向。切換維持原地重排。
+- 中文更新頻道改稱「開發測試版」，由維護者按需發佈。「回報錯誤」會顯示本倉庫的 Issues 網址。
+- 開發測試版的 Kindle Basic 5 日誌已確認 OTA 安裝後的橫排、直排、橫排翻頁方向。大型 EPUB 首次直排仍可能需要較長的分頁時間。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.12-zh_TW)
+
 ## v2026.12.11-20-zh_TW（2026-12-11）
 
 - 注音鍵盤名稱改為「中文（ㄅ）」。選擇過的候選會優先顯示，繁體與簡體各自記憶。可在鍵盤配置設定中停用或清除記憶。
 - 同步 tategumi `5a8ecd788` 和 KOReader `ec89bf09b`，包含目錄長按展開與收合、KOSync 離線進度處理、閱讀紀錄刪除修正和 Kobo 韌體 6.0 的退出修正。
 - 保留繁中的直排譯文，其他語系優先使用官方譯文，再由外加譯文補缺。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.11-20-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.11-20-zh_TW)
 
 ## v2026.12.11-zh_TW（2026-12-09）
 
@@ -17,7 +25,7 @@
 - 繁中版的「開發版」更新頻道改用本倉庫的測試套件，由維護者手動發布。若舊版仍指向上游，請依[繁中安裝指南](README.zh-TW.md#檢查更新)先手動更新一次。
 - 模擬器的 163 組測試通過，包含注音與直排。此版略過真機 OTA 驗收。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.11-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.11-zh_TW)
 
 ## v2026.12.10-zh_TW（2026-12-07）
 

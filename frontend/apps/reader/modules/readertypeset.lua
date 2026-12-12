@@ -140,23 +140,11 @@ function ReaderTypeset:onToggleVerticalReading(toggle)
     self:onApplyStyleSheet()
 
     local view = self.ui.view
-    local is_vertical = toggle or (self.ui.document.hasVerticalContent
-        and self.ui.document:hasVerticalContent())
-    if self.ui.rolling and is_vertical then
-        if not self.ui.doc_settings:isTrue("page_direction_user_override") then
-            view.inverse_reading_order = not BD.mirroredUILayout()
-            view.inverse_reading_order_forced = true
-        end
-        if view.view_mode ~= "page" then
+    if self.ui.rolling then
+        view:setForcedVerticalReadingOrder(toggle)
+        if toggle and view.view_mode ~= "page" then
             self.ui:handleEvent(Event:new("SetViewMode", "page"))
         end
-    elseif self.ui.rolling and view.inverse_reading_order_forced then
-        if self.ui.doc_settings:has("inverse_reading_order") then
-            view.inverse_reading_order = self.ui.doc_settings:isTrue("inverse_reading_order")
-        else
-            view.inverse_reading_order = G_reader_settings:isTrue("inverse_reading_order")
-        end
-        view.inverse_reading_order_forced = false
     end
     view:syncProgressBarDirection()
     view:refreshPageTurnInput()

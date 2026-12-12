@@ -56,6 +56,7 @@ describe("ReaderTypeset vertical reading", function()
         local update_event
         local set_view_mode_event
         local saved_setting
+        local rendered_vertical = false
         local typeset = setmetatable({
             vertical_reading = false,
             ui = {
@@ -64,19 +65,20 @@ describe("ReaderTypeset vertical reading", function()
                         saved_setting = { key, value }
                     end,
                     isTrue = function() return false end,
-                    has = function() return false end,
+                    has = function(_, key) return key == "inverse_reading_order" end,
                 },
                 document = {
                     setStyleSheet = function(_, css, tweaks_css)
                         applied_stylesheet = { css, tweaks_css }
                     end,
-                    hasVerticalContent = function() return false end,
+                    hasVerticalContent = function() return rendered_vertical end,
                 },
-                view = {
+                view = setmetatable({
+                    inverse_reading_order = true,
                     view_mode = "scroll",
                     syncProgressBarDirection = function() end,
                     refreshPageTurnInput = function() end,
-                },
+                }, { __index = require("apps/reader/modules/readerview") }),
                 handleEvent = function(_, event)
                     if event.handler == "onUpdatePos" then
                         update_event = event
@@ -94,6 +96,8 @@ describe("ReaderTypeset vertical reading", function()
             },
         }, { __index = ReaderTypeset })
 
+        typeset.ui.view.ui = typeset.ui
+
         UIManager.show = function(_, message) shown_message = message end
         local ok, err = pcall(function()
             assert.is_true(typeset:onToggleVerticalReading(true))
@@ -103,20 +107,21 @@ describe("ReaderTypeset vertical reading", function()
             assert.are.equal("onUpdatePos", update_event.handler)
             assert.are.equal("onSetViewMode", set_view_mode_event.handler)
             assert.are.equal("page", set_view_mode_event.args[1])
-            assert.is_true(typeset.ui.view.inverse_reading_order_forced)
+            assert.is_true(typeset.ui.view.reading_order_before_forced_vertical)
             assert.are.equal(not require("ui/bidi").mirroredUILayout(),
                 typeset.ui.view.inverse_reading_order)
             assert.is_truthy(shown_message.text:find("horizontal reading", 1, true))
             assert.are.equal(5, shown_message.timeout)
             assert.are.equal("notice-warning", shown_message.icon)
 
+            -- A partially rendered page list can still report vertical content.
             shown_message = nil
+            rendered_vertical = true
             assert.is_true(typeset:onToggleVerticalReading(false))
             assert.are.same({ "vertical_reading", nil }, saved_setting)
             assert.is_nil(applied_stylesheet[2]:find("writing%-mode: vertical%-rl !important;"))
-            assert.is_false(typeset.ui.view.inverse_reading_order_forced)
-            assert.are.equal(G_reader_settings:isTrue("inverse_reading_order"),
-                typeset.ui.view.inverse_reading_order)
+            assert.is_nil(typeset.ui.view.reading_order_before_forced_vertical)
+            assert.is_true(typeset.ui.view.inverse_reading_order)
             assert.is_nil(shown_message)
         end)
         UIManager.show = original_show
