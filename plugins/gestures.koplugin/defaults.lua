@@ -70,7 +70,11 @@ return {
         rotate_ccw = nil,
     },
     gesture_reader = {
-        tap_top_left_corner = {toggle_page_flipping = true,},
+        tap_top_left_corner = {
+            toggle_page_flipping = true,
+            toggle_vertical_reading = true,
+            settings = {execute_one_by_one = true},
+        },
         tap_top_right_corner = {toggle_bookmark = true,},
         tap_right_bottom_corner = nil,
         tap_left_bottom_corner = Device:hasFrontlight() and {toggle_frontlight = true,} or nil,
