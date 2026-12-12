@@ -63,7 +63,7 @@
 
 如果舊版的開發版頻道仍指向上游，請先從本倉庫下載對應的 Development 安裝包，依上面的備份與手動安裝步驟更新，再切到開發測試版頻道。
 
-需要回退時，到[發佈列表](https://github.com/aminztw/koreader-tategumi/releases)找保留的前一個穩定版。各版本的變更與升級注意事項請查閱[繁中更新紀錄](CHANGELOG.zh-TW.md)。
+本倉庫的[發佈列表](https://github.com/aminztw/koreader-tategumi/releases)提供最新穩定版與開發測試版。歷史版本的 Git 標籤、變更與升級注意事項請查閱[繁中更新紀錄](CHANGELOG.zh-TW.md)。
 
 ## 繁中介面、直排與漫畫翻頁
 
