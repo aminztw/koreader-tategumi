@@ -78,6 +78,7 @@ jobs:
           cp koreader-kindle-*.zip koreader-kindle-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kindle
           if-no-files-found: error
           path: koreader-kindle-latest-nightly.zip
@@ -107,6 +108,7 @@ jobs:
           cp koreader-kindlehf-*.zip koreader-kindlehf-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kindlehf
           if-no-files-found: error
           path: koreader-kindlehf-latest-nightly.zip
@@ -136,6 +138,7 @@ jobs:
           cp koreader-kindlepw2-*.zip koreader-kindlepw2-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kindlepw2
           if-no-files-found: error
           path: koreader-kindlepw2-latest-nightly.zip
@@ -165,6 +168,7 @@ jobs:
           cp koreader-kobo-*.zip koreader-kobo-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kobo
           if-no-files-found: error
           path: koreader-kobo-latest-nightly.zip
@@ -194,6 +198,7 @@ jobs:
           cp koreader-pocketbook-*.zip koreader-pocketbook-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: pocketbook
           if-no-files-found: error
           path: koreader-pocketbook-latest-nightly.zip
@@ -223,6 +228,7 @@ jobs:
           cp koreader-pocketbookhf-*.zip koreader-pocketbookhf-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: pocketbookhf
           if-no-files-found: error
           path: koreader-pocketbookhf-latest-nightly.zip
@@ -252,6 +258,7 @@ jobs:
           cp koreader-cervantes-*.zip koreader-cervantes-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: cervantes
           if-no-files-found: error
           path: koreader-cervantes-latest-nightly.zip
@@ -281,6 +288,7 @@ jobs:
           cp koreader-remarkable-*.zip koreader-remarkable-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: remarkable
           if-no-files-found: error
           path: koreader-remarkable-latest-nightly.zip
@@ -310,6 +318,7 @@ jobs:
           cp koreader-remarkable-aarch64-*.zip koreader-remarkable-aarch64-latest-nightly.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: remarkable-aarch64
           if-no-files-found: error
           path: koreader-remarkable-aarch64-latest-nightly.zip
@@ -351,6 +360,7 @@ jobs:
         run: cp koreader-android-*.apk koreader-android-latest-nightly.apk
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android-arm
           if-no-files-found: error
           path: koreader-android-latest-nightly.apk
@@ -392,6 +402,7 @@ jobs:
         run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-nightly.apk
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android-arm64
           if-no-files-found: error
           path: koreader-android-arm64-latest-nightly.apk
@@ -402,6 +413,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -523,4 +535,10 @@ jobs:
 
             To enable nightly OTA updates, open KOReader and go to:
             **Menu → Update → Settings → Update channel → Development**
+          fail_on_unmatched_files: true
           files: artifacts/**/*
+
+      - name: Remove temporary build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/cleanup-release-artifacts.sh

@@ -103,6 +103,7 @@ jobs:
           cp koreader-kindle-*.zip koreader-kindle-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kindle
           if-no-files-found: error
           path: koreader-kindle-latest-stable.zip
@@ -135,6 +136,7 @@ jobs:
           cp koreader-kindlehf-*.zip koreader-kindlehf-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kindlehf
           if-no-files-found: error
           path: koreader-kindlehf-latest-stable.zip
@@ -165,6 +167,7 @@ jobs:
           cp koreader-kindlepw2-*.zip koreader-kindlepw2-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kindlepw2
           if-no-files-found: error
           path: koreader-kindlepw2-latest-stable.zip
@@ -197,6 +200,7 @@ jobs:
           cp koreader-kobo-*.zip koreader-kobo-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: kobo
           if-no-files-found: error
           path: koreader-kobo-latest-stable.zip
@@ -227,6 +231,7 @@ jobs:
           cp koreader-pocketbook-*.zip koreader-pocketbook-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: pocketbook
           if-no-files-found: error
           path: koreader-pocketbook-latest-stable.zip
@@ -257,6 +262,7 @@ jobs:
           cp koreader-pocketbookhf-*.zip koreader-pocketbookhf-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: pocketbookhf
           if-no-files-found: error
           path: koreader-pocketbookhf-latest-stable.zip
@@ -287,6 +293,7 @@ jobs:
           cp koreader-cervantes-*.zip koreader-cervantes-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: cervantes
           if-no-files-found: error
           path: koreader-cervantes-latest-stable.zip
@@ -317,6 +324,7 @@ jobs:
           cp koreader-remarkable-*.zip koreader-remarkable-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: remarkable
           if-no-files-found: error
           path: koreader-remarkable-latest-stable.zip
@@ -347,6 +355,7 @@ jobs:
           cp koreader-remarkable-aarch64-*.zip koreader-remarkable-aarch64-latest-stable.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: remarkable-aarch64
           if-no-files-found: error
           path: koreader-remarkable-aarch64-latest-stable.zip
@@ -410,6 +419,7 @@ jobs:
              cp koreader-android-*.zip koreader-android-latest-stable.zip 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android-arm
           path: koreader-android-latest-stable.*
 
@@ -449,6 +459,7 @@ jobs:
         run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-stable.apk || true
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: android-arm64
           path: koreader-android-arm64-latest-stable.apk
 
@@ -458,6 +469,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -602,3 +614,8 @@ jobs:
             | Android (ARM) | [koreader-android-${{ env.RELEASE_TAG }}.apk](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/koreader-android-${{ env.RELEASE_TAG }}.apk) |
             | Android (ARM64) | [koreader-android-arm64-${{ env.RELEASE_TAG }}.apk](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/koreader-android-arm64-${{ env.RELEASE_TAG }}.apk) |
         run: python3 .github/scripts/publish-release.py "$RELEASE_TAG" artifacts
+
+      - name: Remove temporary build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/cleanup-release-artifacts.sh
