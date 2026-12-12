@@ -2,13 +2,20 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。最新的手動測試建置可在 [Development 預覽發行](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly) 查詢。
 
+## v2026.12.12-1-zh_TW（2026-12-12）
+
+- 新安裝的預設手勢可單點閱讀畫面左上角。在 EPUB 等可重排文件中切換橫排與直排，在 PDF、CBZ 等固定版面文件中切換快速翻頁模式。已有手勢設定會沿用原先的綁定。
+- 已安裝的使用者可在「輕觸與手勢 → 手勢管理員 → 點擊角落 → 左上角」加入「切換直排閱讀」。
+
+[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.12-1-zh_TW)
+
 ## v2026.12.12-zh_TW（2026-12-12）
 
 - 手動開啟直排閱讀時，左側翻到下一頁；切回橫排時，恢復該書原本的翻頁方向。切換維持原地重排。
 - 中文更新頻道改稱「開發測試版」，由維護者按需發佈。「回報錯誤」會顯示本倉庫的 Issues 網址。
 - 開發測試版的 Kindle Basic 5 日誌已確認 OTA 安裝後的橫排、直排、橫排翻頁方向。大型 EPUB 首次直排仍可能需要較長的分頁時間。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.12-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.12-zh_TW)
 
 ## v2026.12.11-20-zh_TW（2026-12-11）
 
