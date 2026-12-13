@@ -1,18 +1,26 @@
 # KOReader-TW 更新紀錄
 
-繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。最新的手動測試建置可在 [Development 預覽發行](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly) 查詢。
+繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)。
 
-## 尚未發行
+## v2026.12.13-2-zh_TW（2026-12-13）
+
+- 改善「英數縱中橫」對英文句子的判斷。例如 `I have 3D books.` 中的 `I` 和 `3D` 會沿用英文排版，中文「支援 5G 網路」中的 `5G` 仍會合排。
+- 補上「英數縱中橫」選項與說明的日文及簡體中文翻譯。
+- 補齊取消操作及雲端上傳、下載提示的繁中翻譯。
+
+## v2026.12.13-1-zh_TW（2026-12-13）
 
 - 直排閱讀時新增「英數縱中橫」，會將一至兩個半形英數字元（例如 12、AI、3D、A1、5G）自動合排在一格，可按書籍關閉。
 - 手動切換直排時此功能預設開啟，並支援 KindleHF OTA 更新。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.13-1-zh_TW)
 
 ## v2026.12.12-1-zh_TW（2026-12-12）
 
 - 新安裝的預設手勢可單點閱讀畫面左上角。在 EPUB 等可重排文件中切換橫排與直排，在 PDF、CBZ 等固定版面文件中切換快速翻頁模式。已有手勢設定會沿用原先的綁定。
 - 已安裝的使用者可在「輕觸與手勢 → 手勢管理員 → 點擊角落 → 左上角」加入「切換直排閱讀」。
 
-[正式版下載](https://github.com/aminztw/koreader-tategumi/releases/tag/v2026.12.12-1-zh_TW)
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.12-1-zh_TW)
 
 ## v2026.12.12-zh_TW（2026-12-12）
 
