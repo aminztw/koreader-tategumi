@@ -9,5 +9,5 @@ artifact_ids=$(gh api --paginate "${repository_actions}/runs/${run_id}/artifacts
 if [[ -n "${artifact_ids}" ]]; then
     while IFS= read -r artifact_id; do
         gh api --method DELETE "${repository_actions}/artifacts/${artifact_id}"
-    done <<< "${artifact_ids}"
+    done <<<"${artifact_ids}"
 fi
