@@ -11,6 +11,7 @@ describe("Vertical text: tate-chu-yoko digit limits #tcy_digits", function()
     local DocumentRegistry, ReaderUI, Screen, UIManager
     local readerui
     local html_path = "/tmp/koreader_vertical_tcy_digits.xhtml"
+    local auto_html_path = "/tmp/koreader_vertical_auto_tcy.xhtml"
 
     setup(function()
         require("commonrequire")
@@ -60,6 +61,31 @@ p { margin: 0 1em 0 0; }
         return found
     end
 
+    local function auto_fixture()
+        local f = assert(io.open(auto_html_path, "wb"))
+        f:write([[<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><style>
+body { writing-mode: vertical-rl; font-size: 32px; margin: 0; -cr-hint: auto-tcy; }
+p { margin: 0 1em 0 0; }
+.no-tcy { text-combine-upright: none; }
+.force-tcy { text-combine-upright: all; }
+</style></head><body>
+<p>甲<span>AI</span>乙</p>
+<p>丙<span>3D</span>丁</p>
+<p>戊<span>A1</span>己</p>
+<p>庚<span>5G</span>辛</p>
+<p>壬<span>12</span>癸</p>
+<p>子<span>ABC</span>丑</p>
+<p>寅<span>123</span>卯</p>
+<p>辰<span>1.2</span>巳</p>
+<p>午<span class="no-tcy">XY</span>未</p>
+<p>申<span class="force-tcy">ZW</span>酉</p>
+<p>戌Q7亥</p>
+</body></html>]])
+        f:close()
+        return auto_html_path
+    end
+
     it("honours digits 2 and digits 3 without combining non-digits", function()
         readerui = ReaderUI:new{
             dimen = Screen:getSize(),
@@ -87,7 +113,32 @@ p { margin: 0 1em 0 0; }
         assert.is_true(letter.h > two.h, "digits must not combine non-digit text")
     end)
 
-    teardown(function()
+    it("auto-combines short ASCII alphanumeric runs and respects exclusions", function()
+        readerui = ReaderUI:new{
+            dimen = Screen:getSize(),
+            document = DocumentRegistry:openDocument(auto_fixture()),
+        }
+        UIManager:show(readerui)
+        fastforward_ui_events()
+        local doc = readerui.document
+        local function height(word)
+            return assert(find_word(doc, word)[1], word .. " was not rendered").h
+        end
+
+        local short = { "AI", "3D", "A1", "5G", "12", "Q7" }
+        local explicit_none = height("XY")
+        for _, word in ipairs(short) do
+            assert.is_true(height(word) < explicit_none, word .. " should fit in one em")
+        end
+        local two_letters = height("AI")
+        assert.is_true(height("ABC") > two_letters, "three letters must not auto-combine")
+        assert.is_true(height("123") > two_letters, "three digits must not auto-combine")
+        assert.is_true(height("1.2") > two_letters, "decimal sequences must not auto-combine")
+        assert.are.equal(two_letters, height("ZW"), "explicit text-combine-upright: all must continue to combine")
+    end)
+
+    after_each(function()
         if readerui then readerui:onClose() end
+        readerui = nil
     end)
 end)
