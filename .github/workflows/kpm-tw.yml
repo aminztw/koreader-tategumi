@@ -1,0 +1,27 @@
+name: KPM TW packages and Kindle installer
+
+on:
+  push:
+    paths:
+      - 'kpm-tw/**'
+      - 'scripts/install-kindle.sh'
+      - 'scripts/test-install-kindle.sh'
+      - '.github/workflows/kpm-tw.yml'
+  pull_request:
+    paths:
+      - 'kpm-tw/**'
+      - 'scripts/install-kindle.sh'
+      - 'scripts/test-install-kindle.sh'
+      - '.github/workflows/kpm-tw.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build KPM TW artifacts
+        run: sh kpm-tw/build-packages.sh
+      - name: Validate KPM TW package sources and artifacts
+        run: sh kpm-tw/test-packages.sh
+      - name: Test standalone Kindle installer
+        run: sh scripts/test-install-kindle.sh

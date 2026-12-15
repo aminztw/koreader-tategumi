@@ -24,7 +24,9 @@
 
 其他安裝步驟請依各平台指南操作。[Kindle 機型與安裝指南](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices#err-there-are-four-kindle-packages-to-choose-from-which-do-i-pick) · [Kobo 安裝](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices) · [Android 安裝](https://github.com/koreader/koreader/wiki/Installation-on-Android-devices)
 
-## Kindle 手動安裝與啟動
+## Kindle 手動安裝與啟動（接電腦 USB）
+
+> 以下「接電腦 USB 手動安裝」與下方的「Kindle 免電腦安裝（Véra）」**二選一即可**，不需要兩個都做；安裝結果與路徑完全相同，之後都能在 KOReader 內直接檢查更新。
 
 1. 確認越獄與必要的後續步驟已完成，再依機型與韌體下載 ZIP。已有 KOReader 時，先退出程式並備份安裝目錄、設定與閱讀進度。
 2. 在電腦解壓縮 ZIP。打開 Kindle 磁碟，停在看得到 `documents` 資料夾的畫面，把解壓後的 `koreader/` 和 ZIP 裡附帶的 `documents/` 拖到這個畫面。請複製整個 `koreader/` 資料夾，裡面的所有檔案和子資料夾都要一起帶過去。如果系統詢問如何處理同名資料夾，請合併內容並保留原有書籍。下圖只列出幾個位置供你確認：
@@ -42,7 +44,47 @@
 
 3. 安全退出 USB 連線後，依越獄環境啟動。支援書庫 scriptlet 的 Véra 裝置可在書庫點開 **KOReaderTW**。Véra 從書庫啟動時可以略過 ZIP 裡的 `extensions/`。如果用 KUAL 或相容啟動器開啟 KOReader，請一起複製 `extensions/`，它提供 KOReader 的啟動選單。
 
-較新的 KindleHF 和 Kindle PW2 ZIP 會附上書庫啟動器。解壓縮後可確認是否有 `documents/KOReader-TW.sh`。一般 Kindle 和 legacy 安裝包沿用原有啟動方式。手動複製安裝無須設定 KPM。英文與日文指南中的現有 KPM 指令則會安裝上游 `m-tky/koreader-tategumi` 的版本。
+較新的 KindleHF 和 Kindle PW2 ZIP 會附上書庫啟動器。解壓縮後可確認是否有 `documents/KOReader-TW.sh`。一般 Kindle 和 legacy 安裝包沿用原有啟動方式。手動複製安裝無須設定 KPM。英文與日文指南中的現有 `kpm/` 指令會安裝上游 `m-tky/koreader-tategumi`；若要免電腦安裝本分支的繁中版，請改看下一節。
+
+## Kindle 免電腦安裝（Véra）
+
+適用已完成 Véra 越獄（內建 KPM）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）。與上方的電腦 USB 手動安裝**二選一即可**，安裝完成後都會在書庫出現 **KOReaderTW**，後續更新直接進 KOReader 選「更新 → 檢查更新」即可。
+
+### 方法一：一鍵安裝腳本（推薦）
+
+1. 在 Kindle 首頁搜尋列依序執行以安裝終端機：
+
+   ```text
+   ;kpm update
+   ;kpm install kterm
+   ```
+
+2. 從書庫開啟 **kTerm**（或搜尋列輸入 `;kpm launch kterm`），執行：
+
+   ```sh
+   curl -fL https://aminztw.github.io/ko | sh
+   ```
+
+   腳本會自動判斷 `kindlehf` 或 `kindlepw2`、下載最新穩定版並驗證壓縮檔完整性後解壓，保留既有設定與書籍 `.sdr`。完成後回書庫點開 **KOReaderTW** 即可。
+
+- **查核原始碼**：執行內容對應本倉庫的 [scripts/install-kindle.sh](scripts/install-kindle.sh)（正式版亦附於 GitHub Releases 的 `install-kindle.sh`）。
+- **不想裝 kTerm**：可先在搜尋列執行 `;kpm install koreader` 裝原版 KOReader，在原版內建的「終端機模擬器」執行同一行指令。腳本偵測到 KOReader 執行中時不會強行覆蓋，而是自動在書庫建立 **Install KOReaderTW**，退出原版後點一下即可完成安裝並自動移除該安裝圖示。
+- **使用手機＋OTG 轉接線**：只須下載 `install-kindle.sh` 放到 Kindle 的 `documents/`，拔線後在書庫點開 **Install KOReaderTW** 連網安裝，無須在手機解壓完整 ZIP。
+
+### 方法二：使用繁中版 KPM 來源（`kpm-tw`）
+
+本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源，與上游 `kpm/` 分開。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入來源需在 **kTerm** 執行一次：
+
+```sh
+/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"
+```
+
+加入後即可在 Kindle 首頁搜尋列安裝穩定版或開發測試版：
+
+```text
+;kpm install koreader-tw
+;kpm install koreader-tw-nightly
+```
 
 ## 從原版切換與更新
 
@@ -109,4 +151,4 @@
 
 ## 英文與日文參考
 
-英文與日文說明可參考直排、漫畫翻頁等共通功能。要安裝或更新本分支的繁中版，請依本頁選擇安裝包。英日文說明中的 Kindle KPM 指令會安裝上游 `m-tky/koreader-tategumi`。[English](README.md) · [日本語](README.md#日本語)
+英文與日文說明可參考直排、漫畫翻頁等共通功能。要安裝或更新本分支的繁中版，請依本頁選擇安裝包或免電腦安裝步驟。英日文說明中的 `kpm/` 指令會安裝上游 `m-tky/koreader-tategumi`。[English](README.md) · [日本語](README.md#日本語)

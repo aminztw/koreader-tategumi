@@ -1,0 +1,10 @@
+# KPM packages intentionally use the koreader-* package ID and are published as
+# static repository artifacts.
+!source/koreader-tw/
+!source/koreader-tw/**
+!source/koreader-tw-nightly/
+!source/koreader-tw-nightly/**
+!packages/koreader-tw/
+!packages/koreader-tw/**
+!packages/koreader-tw-nightly/
+!packages/koreader-tw-nightly/**

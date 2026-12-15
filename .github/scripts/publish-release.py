@@ -31,7 +31,7 @@ def stable_asset_names(tag):
         "cervantes", "kindle", "kindle-legacy", "kindlehf", "kindlepw2", "kobo", "kobov5",
         "pocketbook", "pocketbookhf", "remarkable", "remarkable-aarch64",
     )
-    names = {"otamanager.lua"}
+    names = {"otamanager.lua", "install-kindle.sh"}
     for reader in readers:
         stem = f"koreader-{reader}-"
         names.update(stem + tag + suffix for suffix in (".zip", ".targz", ".tar.xz", ".zsync"))

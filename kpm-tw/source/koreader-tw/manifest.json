@@ -1,0 +1,17 @@
+{
+  "manifest_version": 2,
+  "id": "koreader-tw",
+  "name": "KOReader TW",
+  "author": "aminztw",
+  "description": "Install the latest stable KOReader TW release (PW2 and newer).",
+  "version": [
+    1,
+    0,
+    0
+  ],
+  "dependencies": [],
+  "supported_platforms": [
+    "kindlehf",
+    "kindlepw2"
+  ]
+}

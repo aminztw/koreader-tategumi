@@ -569,6 +569,11 @@ jobs:
           mkdir -p artifacts/migration
           cp tools/migration/otamanager.lua artifacts/migration/otamanager.lua
 
+      - name: Include Kindle installer script
+        run: |
+          mkdir -p artifacts/installer
+          cp scripts/install-kindle.sh artifacts/installer/install-kindle.sh
+
       - name: List artifacts
         run: find artifacts/ -type f | sort
 
