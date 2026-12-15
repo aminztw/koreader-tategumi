@@ -74,10 +74,12 @@
      sh /tmp/k
      ```
 
-   腳本會自動判斷 `kindlehf` 或 `kindlepw2`、下載最新穩定版並驗證壓縮檔完整性後解壓，保留既有設定與書籍 `.sdr`。完成後回書庫點開 **KOReaderTW** 即可。
+   腳本會自動判斷 `kindlehf` 或 `kindlepw2`、下載最新穩定版並驗證壓縮檔完整性後解壓，保留既有設定與書籍 `.sdr`。
+
+3. 看到安裝完成訊息後，離開 **kTerm**：輸入 `exit` 按 Enter（或**兩指輕點**終端機畫面叫出選單選 **Quit**），回到書庫點開 **KOReaderTW** 即可。
 
 - **查核原始碼**：執行內容對應本倉庫的 [scripts/install-kindle.sh](scripts/install-kindle.sh)（正式版亦附於 GitHub Releases 的 `install-kindle.sh`）。
-- **使用手機＋OTG 轉接線（免打指令）**：只須下載 `install-kindle.sh` 放到 Kindle 的 `documents/`，拔線後在書庫點開 **Install KOReaderTW** 連網安裝，無須在手機解壓完整 ZIP。
+- **不想打指令（用 USB 傳單一腳本）**：也可以先用電腦 USB 傳入單一檔案 `install-kindle.sh` 到 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，由 Kindle 自行連網下載並安裝最新版（無須在電腦解壓整個 ZIP）。
 
 ### 方法二：使用繁中版 KPM 來源（`kpm-tw`）
 
