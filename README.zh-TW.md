@@ -59,17 +59,25 @@
    ;kpm install kterm
    ```
 
-2. 從書庫開啟 **kTerm**（或搜尋列輸入 `;kpm launch kterm`），執行：
+2. 從書庫開啟 **kTerm**（或搜尋列輸入 `;kpm launch kterm`），執行以下任一種方式即可：
 
-   ```sh
-   curl -fL https://aminztw.github.io/ko | sh
-   ```
+   - **一行指令**：
+
+     ```sh
+     curl -fL https://aminztw.github.io/ko | sh
+     ```
+
+   - **兩行指令（若鍵盤不好找 `|` 符號）**：
+
+     ```sh
+     curl -fL https://aminztw.github.io/ko -o /tmp/k
+     sh /tmp/k
+     ```
 
    腳本會自動判斷 `kindlehf` 或 `kindlepw2`、下載最新穩定版並驗證壓縮檔完整性後解壓，保留既有設定與書籍 `.sdr`。完成後回書庫點開 **KOReaderTW** 即可。
 
 - **查核原始碼**：執行內容對應本倉庫的 [scripts/install-kindle.sh](scripts/install-kindle.sh)（正式版亦附於 GitHub Releases 的 `install-kindle.sh`）。
-- **不想裝 kTerm**：可先在搜尋列執行 `;kpm install koreader` 裝原版 KOReader，在原版內建的「終端機模擬器」執行同一行指令。腳本偵測到 KOReader 執行中時不會強行覆蓋，而是自動在書庫建立 **Install KOReaderTW**，退出原版後點一下即可完成安裝並自動移除該安裝圖示。
-- **使用手機＋OTG 轉接線**：只須下載 `install-kindle.sh` 放到 Kindle 的 `documents/`，拔線後在書庫點開 **Install KOReaderTW** 連網安裝，無須在手機解壓完整 ZIP。
+- **使用手機＋OTG 轉接線（免打指令）**：只須下載 `install-kindle.sh` 放到 Kindle 的 `documents/`，拔線後在書庫點開 **Install KOReaderTW** 連網安裝，無須在手機解壓完整 ZIP。
 
 ### 方法二：使用繁中版 KPM 來源（`kpm-tw`）
 
