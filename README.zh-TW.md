@@ -83,13 +83,25 @@
 
 ### 方法二：使用繁中版 KPM 來源（`kpm-tw`）
 
-本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源，與上游 `kpm/` 分開。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入來源需在 **kTerm** 執行一次：
+本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源，與上游 `kpm/` 分開。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入來源需在 **kTerm** 執行一次（以下任選一種寫法）：
 
-```sh
-/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"
-```
+- **一行指令**：
 
-加入後即可在 Kindle 首頁搜尋列安裝穩定版或開發測試版：
+  ```sh
+  curl -fL https://aminztw.github.io/kpm | sh
+  ```
+
+- **兩行指令（若鍵盤不好找 `|` 符號）**：
+
+  ```sh
+  curl -fL https://aminztw.github.io/kpm -o /tmp/a
+  sh /tmp/a
+  ```
+
+> 想直接查看或手動執行完整指令，等同於在 kTerm 執行：
+> `/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"`
+
+加入完成後輸入 `exit` 離開 kTerm，即可在 Kindle 首頁搜尋列安裝穩定版或開發測試版：
 
 ```text
 ;kpm install koreader-tw

@@ -9,6 +9,12 @@ On a Kindle with KPM, add this repository once from kTerm or a scriptlet
 [KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)):
 
 ```sh
+curl -fL https://aminztw.github.io/kpm | sh
+```
+
+Or run the full `kpm add-repo` command directly:
+
+```sh
 /var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"
 ```
 
