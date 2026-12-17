@@ -108,7 +108,7 @@ sh /tmp/a
 
 3. **安全退出與開機**：在電腦退出 `KOBOeReader` 磁碟後拔線，讓 Kobo 自動重開機。**進主畫面後請先靜置超過 30 秒再操作**，之後點右下角選單裡的 **KOReader** 即可啟動。
 
-> 若日後因系統更新導致 NickelMenu 選單消失，再跑一次上面指令加上 `--repair-only`（macOS / Linux）即可秒修。
+> 若日後因系統更新導致 NickelMenu 選單消失，再跑一次上面指令即可修復（或展開下方使用只修選單的 `--repair-only`／`-RepairOnly` 指令）。
 
 <details>
 <summary>進階：修復指令、手動安裝與防消失細節（使用一鍵腳本可略過）</summary>
@@ -232,7 +232,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 - **繁中介面**：到「設定 → 語言」選擇「繁體中文（台灣）」，依提示重啟。
 - **直排閱讀**：書籍本身為直排樣式會自動直排；想把橫排書改成直排，全新安裝可直接**單點閱讀畫面左上角**切換（或點「頁面圖示 → 文件設定 → 直排閱讀」），設定會記在該本書上。
 - **英數縱中橫**：手動開啟直排閱讀時，預設將 1–2 個連續半形英數字元（如 `12`、`AI`、`3D`、`5G`）合排在一格，3 個以上（如 `USB`、`2026`）與英文句子（如 `I have 3D books.`）保持原排版；可在「文件設定 → 英數縱中橫」依書關閉。
-- **直排字型**：建議選用支援 OpenType `vert` 與 `vrt2` 的字型（如 Noto Sans CJK JP／Noto Serif CJK JP），並將「字距調整」維持在「最佳」。
+- **直排字型**：建議選用支援 OpenType `vert` 與 `vrt2` 的字型（如 Noto Sans CJK JP／Noto Serif CJK JP），將 `.ttf`／`.otf` 放進 `koreader/fonts/`（Kobo 為 `.adds/koreader/fonts/`），並將「字距調整」維持在「最佳」。
 - **漫畫右往左翻頁**：EPUB 或 CBZ／CBR／CBT（`ComicInfo.xml`）有標明方向時會自動套用；若需調整，可到「輕觸與手勢 → 翻頁 → 切換翻頁方向」設定。
 
 <details>
