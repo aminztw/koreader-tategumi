@@ -26,9 +26,9 @@ for i, row in ipairs(rows) do
     end
 end
 
-keys[2][11] = { "，", "，", width = 1 }
-keys[3][11] = { "。", "。", width = 1 }
-keys[4][11] = { label = "", width = 1 }
+keys[2][11] = { "，", "，", width = 1 } -- unscaled_size_check: ignore
+keys[3][11] = { "。", "。", width = 1 } -- unscaled_size_check: ignore
+keys[4][11] = { label = "", width = 1 } -- unscaled_size_check: ignore
 
 keys[5] = {
     { "符", "符", "返回", "返回", "符", "符", "返回", "返回" },
@@ -37,10 +37,10 @@ keys[5] = {
     { label = "繁", configure = function(key)
         key.keyboard.composition:bindScriptKey(key)
     end },
-    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 3.6,
+    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 3.6, -- unscaled_size_check: ignore
         configure = function(key) key.keyboard.composition:bindSpaceKey(key) end },
-    { label = "⮠", "\n", "\n", "\n", "\n", "\n", "\n", "\n", "\n", width = 2 },
-    { label = "↓⌨", width = 1.4, configure = function(key)
+    { label = "⮠", "\n", "\n", "\n", "\n", "\n", "\n", "\n", "\n", width = 2 }, -- unscaled_size_check: ignore
+    { label = "↓⌨", width = 1.4, configure = function(key) -- unscaled_size_check: ignore
         key.skiptap = true
         key.callback = function() key.keyboard.composition:hideKeyboard() end
     end },
@@ -52,14 +52,14 @@ for i, row in ipairs(keys) do
 end
 for i = 2, 3 do
     other_keys[i][11] = nil
-    other_keys[i].width = 11 / 10
+    other_keys[i].width = 11 / 10 -- unscaled_size_check: ignore
 end
 other_keys[4][11] = { nil, nil, "_", "_", "=", "=", "_", "_" }
 other_keys[5] = {
     keys[5][1], keys[5][2], keys[5][3],
-    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 2.6 },
-    { "，", "，", "。", "。", "", "", "。", "。", width = 0.9 },
-    { label = "", width = 1.1 },
+    { label = "_", " ", " ", " ", " ", " ", " ", " ", " ", width = 2.6 }, -- unscaled_size_check: ignore
+    { "，", "，", "。", "。", "", "", "。", "。", width = 0.9 }, -- unscaled_size_check: ignore
+    { label = "", width = 1.1 }, -- unscaled_size_check: ignore
     keys[5][6], keys[5][7],
 }
 

@@ -57,6 +57,10 @@ local lang_locale = G_reader_settings:readSetting("language")
 if not lang_locale then
     lang_locale = "zh_TW"
     G_reader_settings:saveSetting("language", lang_locale)
+    if not G_reader_settings:readSetting("keyboard_layout")
+            and not G_reader_settings:readSetting("keyboard_layout_default") then
+        G_reader_settings:saveSetting("keyboard_layout", "zh_TW_zhuyin")
+    end
 end
 -- Allow quick switching to Arabic for testing RTL/UI mirroring
 if os.getenv("KO_RTL") then lang_locale = "ar" end

@@ -29,6 +29,7 @@ describe("Zhuyin virtual keyboard", function()
 
     setup(function()
         require("commonrequire")
+        dofile("plugins/zhuyin.koplugin/main.lua")
         InputText = require("ui/widget/inputtext")
         settings = G_reader_settings
     end)

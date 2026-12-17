@@ -229,7 +229,6 @@ function VirtualKey:init()
         end
     end
 
-    self.label_widget = label_widget
     if self.alt_label then
         local OverlapGroup = require("ui/widget/overlapgroup")
         local alt_label_widget = TextWidget:new{
@@ -353,7 +352,7 @@ function VirtualKey:genKeyboardLayoutKeyChars()
         end,
     }
     for i = 1, #keyboard_layouts do
-        key_chars[positions[i]] = self.keyboard:getLayoutShortName(keyboard_layouts[i])
+        key_chars[positions[i]] = string.sub(keyboard_layouts[i], 1, 2)
         key_chars[positions[i] .. "_func"] = function()
             UIManager:close(self.popup)
             self.keyboard:setKeyboardLayout(keyboard_layouts[i])
@@ -853,24 +852,16 @@ local VirtualKeyboard = FocusManager:extend{
         vi = "vi_keyboard",
         zh = "zh_keyboard",
         zh_CN = "zh_CN_keyboard",
-        zh_TW_zhuyin = "zh_TW_keyboard",
     },
 
     lang_has_submenu = {
         ja = true,
         zh = true,
         zh_CN = true,
-        zh_TW_zhuyin = true,
     },
 }
 
-function VirtualKeyboard:getLayoutShortName(lang)
-    return lang == "zh_TW_zhuyin" and "ㄅ" or lang:sub(1, 2)
-end
-
 function VirtualKeyboard:init()
-    local had_composition = self.composition ~= nil
-    self:detachComposition()
     if self.uwrap_func then
         self.uwrap_func()
         self.uwrap_func = nil
@@ -878,27 +869,14 @@ function VirtualKeyboard:init()
     local lang = self:getKeyboardLayout()
     local keyboard_layout = self.lang_to_keyboard_layout[lang] or self.lang_to_keyboard_layout["en"]
     local keyboard = require("ui/data/keyboardlayouts/" .. keyboard_layout)
-    if keyboard.newComposition and (self.inputbox.is_password_type
-            or self.inputbox.text_type == "password" or self.inputbox.input_type == "number") then
-        keyboard = require("ui/data/keyboardlayouts/en_keyboard")
-    end
-    if keyboard.newComposition then
-        self.composition = keyboard.newComposition(self)
-    end
-    if had_composition or self.composition then
-        self.keyboard_layer = 2
-        self.selected = { x = 1, y = self.composition and 2 or 1 }
-    end
     self.KEYS = keyboard.keys or {}
-    self.other_keys = keyboard.other_keys
     self.shiftmode_keys = keyboard.shiftmode_keys or {}
     self.symbolmode_keys = keyboard.symbolmode_keys or {}
     self.utf8mode_keys = keyboard.utf8mode_keys or {}
     self.umlautmode_keys = keyboard.umlautmode_keys or {}
     self.width = Screen:getWidth()
     local keys_height = G_reader_settings:isTrue("keyboard_key_compact") and 48 or 64
-    self.key_rows = #self.KEYS + (self.composition and 1 or 0)
-    self.height = Screen:scaleBySize(keys_height * self.key_rows)
+    self.height = Screen:scaleBySize(keys_height * #self.KEYS)
     self.min_layer = keyboard.min_layer
     self.max_layer = keyboard.max_layer
     self:initLayer(self.keyboard_layer)
@@ -926,13 +904,6 @@ function VirtualKeyboard:registerKeyEvents()
 end
 -- VirtualKeyboard.onPhysicalKeyboardConnected handled by FocusManager
 
-function VirtualKeyboard:detachComposition()
-    if self.composition then
-        self.composition:detach()
-        self.composition = nil
-    end
-end
-
 function VirtualKeyboard:_isTextKeyWithoutModifier(seq)
     for _, oneseq in ipairs(seq) do
         if #oneseq ~= 1 then -- has modifier key combination
@@ -946,13 +917,12 @@ function VirtualKeyboard:_isTextKeyWithoutModifier(seq)
 end
 
 function VirtualKeyboard:getKeyboardLayout()
-    local default = G_reader_settings:readSetting("keyboard_layout_default")
-    local lang = G_reader_settings:readSetting("keyboard_layout") or default or "zh_TW_zhuyin"
     if G_reader_settings:isFalse("keyboard_remember_layout") and not keyboard_state.force_current_layout then
-        lang = default or lang
+        local lang = G_reader_settings:readSetting("keyboard_layout_default")
+            or G_reader_settings:readSetting("keyboard_layout", "en")
         G_reader_settings:saveSetting("keyboard_layout", lang)
     end
-    return lang
+    return G_reader_settings:readSetting("keyboard_layout") or G_reader_settings:readSetting("language")
 end
 
 function VirtualKeyboard:setKeyboardLayout(layout)
@@ -1011,16 +981,14 @@ function VirtualKeyboard:_refresh(want_flash, fullscreen)
 end
 
 function VirtualKeyboard:onShow()
-    self.visible = true
-    if self.composition then self.composition:updateCandidates(0) end
     self:_refresh(true)
+    self.visible = true
     return true
 end
 
 function VirtualKeyboard:onCloseWidget()
     self:_refresh(true)
     self.visible = false
-    if self.composition then self.composition:onKeyboardHidden() end
 end
 
 function VirtualKeyboard:lockVisibility(toggle)
@@ -1082,23 +1050,17 @@ end
 function VirtualKeyboard:addKeys()
     self:free() -- free previous keys' TextWidgets
     self.layout = {}
-    local keys = self.keyboard_layer > 2 and self.other_keys or self.KEYS
-    local base_key_width = math.floor((self.width - (#keys[1] + 1)*self.key_padding - 2*self.padding)/#keys[1])
-    local base_key_height = math.floor((self.height - (self.key_rows + 1)*self.key_padding - 2*self.padding)/self.key_rows)
+    local base_key_width = math.floor((self.width - (#self.KEYS[1] + 1)*self.key_padding - 2*self.padding)/#self.KEYS[1])
+    local base_key_height = math.floor((self.height - (#self.KEYS + 1)*self.key_padding - 2*self.padding)/#self.KEYS)
     local h_key_padding = HorizontalSpan:new{width = self.key_padding}
     local v_key_padding = VerticalSpan:new{width = self.key_padding}
     local vertical_group = VerticalGroup:new{ allow_mirroring = false }
-    if self.composition then
-        self.composition:attachPanel(VirtualKey, vertical_group, self.layout,
-            self.width - 2*self.padding - 2*self.key_padding, base_key_height, self.key_padding)
-    end
-    local key_row_count = self.composition and self.composition.expanded and 0 or #keys
-    for i = 1, key_row_count do
+    for i = 1, #self.KEYS do
         local horizontal_group = HorizontalGroup:new{ allow_mirroring = false }
         local layout_horizontal = {}
-        for j = 1, #keys[i] do
+        for j = 1, #self.KEYS[i] do
             local key
-            local key_chars = keys[i][j][self.keyboard_layer]
+            local key_chars = self.KEYS[i][j][self.keyboard_layer]
             local label
             local alt_label
             local width_factor
@@ -1111,11 +1073,11 @@ function VirtualKeyboard:addKeys()
                 key = key_chars
                 key_chars = nil
             end
-            width_factor = width_factor or keys[i][j].width or keys[i].width or 1.0
+            width_factor = width_factor or self.KEYS[i][j].width or self.KEYS[i].width or 1.0
             local key_width = math.floor((base_key_width + self.key_padding) * width_factor)
                             - self.key_padding
             local key_height = base_key_height
-            label = label or keys[i][j].label or key
+            label = label or self.KEYS[i][j].label or key
             if label == "" and self.shiftmode and (not self.release_shift or self.symbolmode) then
                 key = label
                 label = "" -- capslock symbol
@@ -1123,10 +1085,10 @@ function VirtualKeyboard:addKeys()
             local virtual_key = VirtualKey:new{
                 key = key,
                 key_chars = key_chars,
-                icon = keys[i][j].icon,
+                icon = self.KEYS[i][j].icon,
                 label = label,
                 alt_label = alt_label,
-                bold = keys[i][j].bold,
+                bold = self.KEYS[i][j].bold,
                 keyboard = self,
                 width = key_width,
                 height = key_height,
@@ -1134,18 +1096,15 @@ function VirtualKeyboard:addKeys()
             if not virtual_key.key_chars and label ~= "" then
                 virtual_key.swipe_callback = nil
             end
-            if keys[i][j].configure then
-                keys[i][j].configure(virtual_key)
-            end
             table.insert(horizontal_group, virtual_key)
             table.insert(layout_horizontal, virtual_key)
-            if j ~= #keys[i] then
+            if j ~= #self.KEYS[i] then
                 table.insert(horizontal_group, h_key_padding)
             end
         end
         table.insert(vertical_group, horizontal_group)
         table.insert(self.layout, layout_horizontal)
-        if i ~= #keys then
+        if i ~= #self.KEYS then
             table.insert(vertical_group, v_key_padding)
         end
     end
@@ -1175,7 +1134,6 @@ function VirtualKeyboard:addKeys()
 end
 
 function VirtualKeyboard:setLayer(key)
-    if self.composition then self.composition:reset(true) end
     if key == "Shift" then
         self.shiftmode = not self.shiftmode
     elseif key == "Sym" or key == "ABC" then
@@ -1188,7 +1146,6 @@ function VirtualKeyboard:setLayer(key)
 end
 
 function VirtualKeyboard:addChar(key)
-    if self.composition and self.composition:addChar(key) then return end
     logger.dbg("add char", key)
     self.inputbox:addChars(key)
 end
@@ -1222,7 +1179,6 @@ end
 
 -- Some keyboard with intermediate state (ie. zh) may need to be notified
 function VirtualKeyboard:onSwitchingKeyboardLayout()
-    if self.composition then self.composition:reset() end
     if self.inputbox.onSwitchingKeyboardLayout then self.inputbox:onSwitchingKeyboardLayout() end
 end
 

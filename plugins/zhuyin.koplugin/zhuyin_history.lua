@@ -42,9 +42,10 @@ end
 
 function History.genMenuItems()
     local _ = require("gettext")
+    local L = require("ui/data/keyboardlayouts/zhuyin_l10n")
     return {
         {
-            text = _("Remember Zhuyin choices"),
+            text = L("Remember Zhuyin choices"),
             checked_func = function()
                 return G_reader_settings:nilOrTrue(ENABLED_SETTING)
             end,
@@ -53,7 +54,7 @@ function History.genMenuItems()
             end,
         },
         {
-            text = _("Clear Zhuyin choice history"),
+            text = L("Clear Zhuyin choice history"),
             enabled_func = function()
                 return G_reader_settings:has(HISTORY_SETTING)
             end,
@@ -61,7 +62,7 @@ function History.genMenuItems()
                 local ConfirmBox = require("ui/widget/confirmbox")
                 local UIManager = require("ui/uimanager")
                 UIManager:show(ConfirmBox:new{
-                    text = _("Clear remembered Zhuyin choices for both Traditional and Simplified Chinese?"),
+                    text = L("Clear remembered Zhuyin choices for both Traditional and Simplified Chinese?"),
                     ok_text = _("Clear"),
                     ok_callback = function()
                         G_reader_settings:delSetting(HISTORY_SETTING):flush()

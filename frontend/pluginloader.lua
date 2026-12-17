@@ -61,6 +61,7 @@ local BUILTIN_PLUGINS = {
     ["timesync"] = true,
     ["vocabbuilder"] = true,
     ["wallabag"] = true,
+    ["zhuyin"] = true,
 }
 
 local DEPRECATION_MESSAGES = {

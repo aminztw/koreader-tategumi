@@ -22,7 +22,7 @@ OPENCC_REPOSITORY = "https://github.com/BYVoid/OpenCC.git"
 OPENCC_REVISION = "556ed22496d650bd0b13b6c163be9814637970ae"  # ver.1.1.9
 TONE_MARKS = "ˉˊˇˋ˙"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "frontend/ui/data/keyboardlayouts/zhuyin_dictionary.sqlite3"
+OUTPUT = ROOT / "plugins/zhuyin.koplugin/zhuyin_dictionary.sqlite3"
 
 
 def source_directory(repo: pathlib.Path, revision: str, directory: str, files: tuple[str, ...]) -> pathlib.Path:

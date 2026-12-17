@@ -3,6 +3,7 @@ describe("Zhuyin dictionary", function()
 
     setup(function()
         require("commonrequire")
+        dofile("plugins/zhuyin.koplugin/main.lua")
         Dictionary = require("ui/data/keyboardlayouts/zhuyin_dictionary")
     end)
 

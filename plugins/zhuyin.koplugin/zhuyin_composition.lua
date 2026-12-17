@@ -1,4 +1,3 @@
-local _ = require("gettext")
 local Font = require("ui/font")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -10,12 +9,24 @@ local Size = require("ui/size")
 local UIManager = require("ui/uimanager")
 local util = require("util")
 local History = require("ui/data/keyboardlayouts/zhuyin_history")
+local L = require("ui/data/keyboardlayouts/zhuyin_l10n")
 
 local MAX_CANDIDATES = 8
 local TONES = { ["ˉ"] = true, ["ˊ"] = true, ["ˇ"] = true, ["ˋ"] = true, ["˙"] = true }
 local MAX_SYMBOLS = 24
 local SIMPLIFIED_SETTING = "keyboard_zhuyin_simplified"
 local ZhuyinComposition = {}
+
+local function getLabelWidget(key)
+    if key.label_widget then return key.label_widget end
+    local center = key[1] and key[1][1]
+    if not center then return nil end
+    local content = center[1]
+    if key.alt_label and content and content[1] then
+        return content[1][1]
+    end
+    return content
+end
 
 function ZhuyinComposition:new(keyboard, phonetic_keys)
     local composition = setmetatable({
@@ -98,10 +109,12 @@ end
 function ZhuyinComposition:refreshSpaceKey(repaint)
     local key = self.space_key
     if not key then return end
+    local label_widget = getLabelWidget(key)
+    if not label_widget then return end
     local label = "_"
-    if #self.parts > 0 then label = self:canMarkFirstTone() and _("First tone") or "" end
-    if label ~= key.label_widget.text then
-        key.label_widget:setText(label)
+    if #self.parts > 0 then label = self:canMarkFirstTone() and L("First tone") or "" end
+    if label ~= label_widget.text then
+        label_widget:setText(label)
         if repaint and key.dimen.x then UIManager:setDirty(self.keyboard, "ui", key.dimen) end
     end
 end
@@ -180,12 +193,17 @@ function ZhuyinComposition:setExpanded(expanded)
 end
 
 function ZhuyinComposition:bindScriptKey(key)
+    local label_widget = getLabelWidget(key)
     key.skiptap = true
-    key.label_widget:setText(self.simplified and "简" or "繁")
+    if label_widget then
+        label_widget:setText(self.simplified and "简" or "繁")
+    end
     key.callback = function()
         G_reader_settings:saveSetting(SIMPLIFIED_SETTING, not self.simplified)
         self:updateCandidates(0)
-        key.label_widget:setText(self.simplified and "简" or "繁")
+        if label_widget then
+            label_widget:setText(self.simplified and "简" or "繁")
+        end
         if self.keyboard:isVisible() and key.dimen.x then
             UIManager:setDirty(self.keyboard, "ui", key.dimen)
         end
@@ -263,8 +281,11 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
             label = label, keyboard = self.keyboard,
             width = key_width, height = height,
         }
-        key.label_widget.lang = self.simplified and "zh-cn" or "zh-tw"
-        key.label_widget.para_direction_rtl = false
+        local label_widget = getLabelWidget(key)
+        if label_widget then
+            label_widget.lang = self.simplified and "zh-cn" or "zh-tw"
+            label_widget.para_direction_rtl = false
+        end
         key.callback = callback
         key.swipe_callback = nil
         key.skiptap = true
@@ -284,7 +305,10 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         local candidate_widths = {}
         if preview_width > 0 then
             local preview = addKey(code, preview_width)
-            preview.label_widget.truncate_left = true
+            local preview_label = getLabelWidget(preview)
+            if preview_label then
+                preview_label.truncate_left = true
+            end
         end
         while entries[index] and index - row_start < columns do
             local label = entries[index]
@@ -348,7 +372,7 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
             group[#group + 1] = VerticalSpan:new{ width = empty_rows * (height + gap) }
         end
         startRow()
-        addKey(_("Return to Zhuyin"), math.floor(width / 3), function() self:setExpanded(false) end)
+        addKey(L("Return to Zhuyin"), math.floor(width / 3), function() self:setExpanded(false) end)
         if code ~= "" then addKey(code, 2 * control_width) end
         addKey(self.offset > 0 and "‹" or "", control_width, function()
             local previous = table.remove(self.page_offsets)
