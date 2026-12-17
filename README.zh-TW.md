@@ -2,18 +2,90 @@
 
 台灣繁體中文介面與離線注音輸入，支援中文與日文 EPUB 直排，以及漫畫從右往左翻頁。
 
-[下載穩定版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [Kobo 安裝](#kobo-安裝) · [Kindle 安裝](#kindle-安裝) · [Android 與其他裝置](#android-與其他裝置) · [檢查更新](#檢查更新) · [使用重點](#使用重點) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md)
+[下載穩定版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [Kindle 安裝](#kindle-安裝) · [Kobo 安裝](#kobo-安裝) · [Android 與其他裝置](#android-與其他裝置) · [檢查更新](#檢查更新) · [使用重點](#使用重點) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md)
 
 ## 先選你的裝置
 
 | 裝置 | 安裝方式 | 備註 |
 | --- | --- | --- |
-| **Kobo** | [接電腦 USB 一行指令](#kobo-安裝) | 不用越獄，支援 macOS / Linux / Windows |
 | **Kindle** | [免電腦一鍵安裝](#kindle-安裝) | 需已完成 Véra 越獄；或用折疊區內的 USB 手動複製 |
+| **Kobo** | [接電腦 USB 一行指令](#kobo-安裝) | 不用越獄，支援 macOS / Linux / Windows |
 | **Android / BOOX** | [下載 APK 直接安裝](#android-與其他裝置) | 到 [Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 選 `arm64` 或 32 位元版 |
 | **其他閱讀器** | [對照機型下載 ZIP](#android-與其他裝置) | PocketBook、Cervantes、reMarkable |
 
 > 已在使用本分支者，直接從閱讀器選單「**更新 → 檢查更新**」升級即可，不用重裝。
+
+## Kindle 安裝
+
+適用已完成 Véra 越獄（內建 KPM）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）；會自動判斷機型並保留原有書籍與設定：
+
+1. 在 Kindle 首頁搜尋列依序執行以安裝終端機：
+
+   ```text
+   ;kpm update
+   ;kpm install kterm
+   ```
+
+2. 從書庫開啟 **kTerm**（或搜尋列輸入 `;kpm launch kterm`），執行：
+
+   ```sh
+   curl -fL https://aminztw.github.io/ko | sh
+   ```
+
+   *(若螢幕鍵盤找不到 `|` 符號，改分兩行輸入：`curl -fL https://aminztw.github.io/ko -o /tmp/k` → `sh /tmp/k`。)*
+
+3. 看到安裝完成訊息後，輸入 `exit` 按 Enter（或兩指輕點畫面選 **Quit**）離開 kTerm，回到書庫點開 **KOReaderTW** 即可。
+
+<details>
+<summary>其他 Kindle 安裝方式：USB 單檔免打指令、kpm-tw 套件來源、離線 USB 手動安裝</summary>
+
+### 方式 A：USB 傳單一腳本（免打指令、免解壓 ZIP）
+
+先用電腦 USB 將 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 附帶的 `install-kindle.sh` 傳入 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，即會自動下載並安裝最新版（原始碼可查核 [scripts/install-kindle.sh](scripts/install-kindle.sh)）。
+
+### 方式 B：使用繁中版 KPM 來源（`kpm-tw`）
+
+本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源（與上游 `kpm/` 分開）。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入需在 **kTerm** 執行一次：
+
+```sh
+curl -fL https://aminztw.github.io/kpm | sh
+```
+
+若鍵盤不好找 `|` 符號，改用兩行指令：
+
+```sh
+curl -fL https://aminztw.github.io/kpm -o /tmp/a
+sh /tmp/a
+```
+
+> 完整指令等同於：`/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"`
+
+離開 kTerm 後，即可在首頁搜尋列安裝穩定版或開發測試版：
+
+```text
+;kpm install koreader-tw
+;kpm install koreader-tw-nightly
+```
+
+### 方式 C：離線 USB 手動解壓複製（適合無 Wi-Fi、KUAL 或 PW1／K4／K5 舊機型）
+
+1. 確認越獄已完成，依機型與韌體下載對應 ZIP（`kindlehf` 適用 5.16.3 以上；`kindlepw2` 適用 PW2 起且 5.16.3 以前）。已有 KOReader 時，先退出程式並備份目錄與設定。
+2. 在電腦解壓縮 ZIP，將 `koreader/` 和附帶的 `documents/`（若使用 KUAL 才需一併複製 `extensions/`）拖到 Kindle 磁碟根目錄，合併同名資料夾並保留原有書籍：
+
+   ```text
+   Kindle 磁碟
+   ├── documents/
+   │   ├── KOReader-TW.sh（ZIP 有附才會出現）
+   │   └── …（原有書籍和其他檔案）
+   ├── extensions/（使用 KUAL 或相容啟動器時才需複製）
+   └── koreader/
+       ├── koreader.sh
+       └── …（其餘程式檔案與子資料夾，全部保留）
+   ```
+
+3. 安全退出 USB 後，在書庫點開 **KOReaderTW**（或透過 KUAL）啟動。
+
+</details>
 
 ## Kobo 安裝
 
@@ -119,84 +191,6 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-## Kindle 安裝
-
-適用已完成 Véra 越獄（內建 KPM）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）：
-
-1. 在 Kindle 首頁搜尋列依序執行以安裝終端機：
-
-   ```text
-   ;kpm update
-   ;kpm install kterm
-   ```
-
-2. 從書庫開啟 **kTerm**（或搜尋列輸入 `;kpm launch kterm`），執行：
-
-   ```sh
-   curl -fL https://aminztw.github.io/ko | sh
-   ```
-
-3. 看到安裝完成訊息後，輸入 `exit` 按 Enter（或兩指輕點畫面選 **Quit**）離開 kTerm，回到書庫點開 **KOReaderTW** 即可。
-
-<details>
-<summary>其他 Kindle 安裝方式：兩行備用指令、USB 手動複製、kpm-tw 套件來源</summary>
-
-### kTerm 備用方式與腳本說明
-
-- **兩行指令（若鍵盤不好找 `|` 符號）**：
-
-  ```sh
-  curl -fL https://aminztw.github.io/ko -o /tmp/k
-  sh /tmp/k
-  ```
-
-- **不想打指令（用 USB 傳單一腳本）**：先用電腦 USB 將 GitHub Releases 附帶的 `install-kindle.sh` 傳入 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，即會自動下載並安裝最新版。
-- **查核原始碼**：[scripts/install-kindle.sh](scripts/install-kindle.sh)。
-
-### 接電腦 USB 手動安裝（與免電腦安裝二選一）
-
-1. 確認越獄已完成，依機型與韌體下載對應 ZIP（`kindlehf` 適用 5.16.3 以上；`kindlepw2` 適用 PW2 起且 5.16.3 以前）。已有 KOReader 時，先退出程式並備份目錄與設定。
-2. 在電腦解壓縮 ZIP，將 `koreader/` 和附帶的 `documents/`（若使用 KUAL 才需一併複製 `extensions/`）拖到 Kindle 磁碟根目錄，合併同名資料夾並保留原有書籍：
-
-   ```text
-   Kindle 磁碟
-   ├── documents/
-   │   ├── KOReader-TW.sh（ZIP 有附才會出現）
-   │   └── …（原有書籍和其他檔案）
-   ├── extensions/（使用 KUAL 或相容啟動器時才需複製）
-   └── koreader/
-       ├── koreader.sh
-       └── …（其餘程式檔案與子資料夾，全部保留）
-   ```
-
-3. 安全退出 USB 後，在書庫點開 **KOReaderTW**（或透過 KUAL）啟動。
-
-### 使用繁中版 KPM 來源（`kpm-tw`）
-
-本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源（與上游 `kpm/` 分開）。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入需在 **kTerm** 執行一次：
-
-```sh
-curl -fL https://aminztw.github.io/kpm | sh
-```
-
-若鍵盤不好找 `|` 符號，改用兩行指令：
-
-```sh
-curl -fL https://aminztw.github.io/kpm -o /tmp/a
-sh /tmp/a
-```
-
-> 完整指令等同於：`/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"`
-
-離開 kTerm 後，即可在首頁搜尋列安裝穩定版或開發測試版：
-
-```text
-;kpm install koreader-tw
-;kpm install koreader-tw-nightly
-```
-
-</details>
-
 ## Android 與其他裝置
 
 - **Android（含 BOOX）**：到 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 展開 **Assets**，依裝置處理器下載 `koreader-android-arm64-` 或 `koreader-android-`（32 位元 ARM）的 APK 直接安裝。若曾裝過原版而因簽章不同無法覆蓋，請先備份資料、解除安裝舊版再安裝。
@@ -269,8 +263,8 @@ sh /tmp/a
 
 | 現象 | 先檢查 |
 | --- | --- |
-| Kobo 的 NickelMenu 選單消失 | 是否剛自動更新韌體，或開藍牙直接點 Exit 觸發 failsafe；執行一鍵修復（`--repair-only`／`-RepairOnly`）即可恢復（詳見[Kobo 安裝](#kobo-安裝)） |
 | Kindle 書庫沒有 **KOReaderTW** | ZIP 是否附啟動器、`KOReader-TW.sh` 是否在 `documents/`、越獄環境是否支援書庫 scriptlet |
+| Kobo 的 NickelMenu 選單消失 | 是否剛自動更新韌體，或開藍牙直接點 Exit 觸發 failsafe；執行一鍵修復（`--repair-only`／`-RepairOnly`）即可恢復（詳見[Kobo 安裝](#kobo-安裝)） |
 | 點開後立即退出 | 安裝包是否對應機型與韌體，以及 `koreader/koreader.sh` 路徑是否正確（勿多包一層資料夾） |
 | 直排標點仍是橫向 | 選用支援 `vert` 和 `vrt2` 的中日文字型，並將「字距調整」設為「最佳」 |
 | 升級後沒看到注音或左上角直排手勢 | 升級會保留舊設定；請在「裝置 → 鍵盤 → 鍵盤配置」設「中文（ㄅ）」為預設，或在「輕觸與手勢」綁定左上角「切換直排閱讀」 |
