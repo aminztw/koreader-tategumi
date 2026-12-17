@@ -569,10 +569,12 @@ jobs:
           mkdir -p artifacts/migration
           cp tools/migration/otamanager.lua artifacts/migration/otamanager.lua
 
-      - name: Include Kindle installer script
+      - name: Include installer scripts
         run: |
           mkdir -p artifacts/installer
           cp scripts/install-kindle.sh artifacts/installer/install-kindle.sh
+          cp scripts/install-kobo.sh artifacts/installer/install-kobo.sh
+          cp scripts/install-kobo.ps1 artifacts/installer/install-kobo.ps1
 
       - name: List artifacts
         run: find artifacts/ -type f | sort

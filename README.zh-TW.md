@@ -112,7 +112,33 @@
 
 建議直接使用 **NickelMenu** 啟動 KOReader，避免依賴容易隨韌體更新失效的 KFMon。
 
-### 安裝與設定重點
+### 一鍵安裝與修復腳本（macOS / Linux / Windows，推薦）
+
+將 Kobo 接上電腦 USB 並點選連線後，執行對應系統的一行指令即可完成全新安裝或修復（保留既有書籍、設定與閱讀進度）：
+
+- **macOS / Linux（終端機）**：
+
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.sh | sh
+  ```
+
+  若只想重裝／修復 NickelMenu 與設定（不重抓 KOReader）：
+
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.sh | sh -s -- --repair-only
+  ```
+
+- **Windows（PowerShell）**：
+
+  ```powershell
+  irm https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.ps1 | iex
+  ```
+
+  若只想重裝／修復 NickelMenu 與設定，可先下載該腳本再執行 `.\install-kobo.ps1 -RepairOnly`。
+
+腳本會自動偵測 Kobo 磁碟與韌體版本（4.x 與 5.x／6.x 分流對應 `kobo`／`kobov5` 及對應版本 NickelMenu）、安裝 KOReaderTW 與 NickelMenu、建立或遷移 `.adds/nm/config`、修正 `ExcludeSyncFolders`、加入防藍牙退出補丁 `9-exit-to-reboot.lua`，並在 macOS 自動清除 `._*` 殘留檔。執行內容可查核 [scripts/install-kobo.sh](scripts/install-kobo.sh) 與 [scripts/install-kobo.ps1](scripts/install-kobo.ps1)。執行完成後，請安全退出 USB、讓 Kobo 自動重開機，並在進主畫面後等待超過 30 秒。
+
+### 手動安裝與設定重點
 
 1. 依韌體版本下載對應安裝包（一般 4.x 韌體選 `koreader-kobo-`，5.x / 6.x 選 `koreader-kobov5-`），解壓後將整個 `koreader/` 放到 Kobo 磁碟的 `.adds/koreader/`（確認內含 `.adds/koreader/koreader.sh`）。
 2. 4.x 韌體請從 [NickelMenu Releases](https://github.com/pgaskin/NickelMenu/releases) 下載最新版 `KoboRoot.tgz` 放入 `.kobo/`；若裝置使用 5.x / 6.x（Qt6）韌體，請改用支援 Qt6 的社群分支（如 [nicoverbruggen/NickelMenu](https://github.com/nicoverbruggen/NickelMenu/releases) 的 `Kobo.tgz`）。使用 macOS Safari 下載時，請確認沒有被自動解壓成 `.tar`，檔名必須維持 `.tgz`。

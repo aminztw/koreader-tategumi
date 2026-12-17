@@ -6,12 +6,18 @@ on:
       - 'kpm-tw/**'
       - 'scripts/install-kindle.sh'
       - 'scripts/test-install-kindle.sh'
+      - 'scripts/install-kobo.sh'
+      - 'scripts/install-kobo.ps1'
+      - 'scripts/test-install-kobo.sh'
       - '.github/workflows/kpm-tw.yml'
   pull_request:
     paths:
       - 'kpm-tw/**'
       - 'scripts/install-kindle.sh'
       - 'scripts/test-install-kindle.sh'
+      - 'scripts/install-kobo.sh'
+      - 'scripts/install-kobo.ps1'
+      - 'scripts/test-install-kobo.sh'
       - '.github/workflows/kpm-tw.yml'
 
 jobs:
@@ -25,3 +31,5 @@ jobs:
         run: sh kpm-tw/test-packages.sh
       - name: Test standalone Kindle installer
         run: sh scripts/test-install-kindle.sh
+      - name: Test standalone Kobo installer
+        run: sh scripts/test-install-kobo.sh
