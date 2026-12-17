@@ -227,6 +227,10 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 ## 使用重點
 
+| 繁中直排與英數縱中橫 | 離線注音鍵盤（中文（ㄅ）） |
+| :---: | :---: |
+| ![繁中直排與英數縱中橫](doc/screenshots/zh-tw-vertical.png) | ![離線注音鍵盤](doc/screenshots/zh-tw-zhuyin.png) |
+
 ### 直排、英數縱中橫與漫畫
 
 - **繁中介面**：到「設定 → 語言」選擇「繁體中文（台灣）」，依提示重啟。
