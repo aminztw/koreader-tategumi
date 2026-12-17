@@ -2,7 +2,7 @@
 
 這個 KOReader 衍生版提供台灣繁體中文介面，支援中文與日文 EPUB 電子書直排，也能從右往左讀漫畫。
 
-[下載穩定版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [依機型選安裝包](#下載適合你裝置的安裝包) · [檢查更新](#檢查更新) · [注音鍵盤](#注音輸入與繁簡切換) · [更新紀錄](CHANGELOG.zh-TW.md)
+[下載穩定版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [依機型選安裝包](#下載適合你裝置的安裝包) · [Kobo 安裝注意](#kobo-安裝與注意事項) · [檢查更新](#檢查更新) · [注音鍵盤](#注音輸入與繁簡切換) · [更新紀錄](CHANGELOG.zh-TW.md)
 
 ## 下載適合你裝置的安裝包
 
@@ -16,7 +16,7 @@
 | Kindle PW2 | `koreader-kindlepw2-` | 第二代 Paperwhite（PW2）起的觸控機型，使用 5.16.3 以前的韌體 |
 | 一般 Kindle | `koreader-kindle-` | Kindle 4、Kindle Touch（K5）、第一代 Paperwhite（PW1） |
 | Kindle legacy | `koreader-kindle-legacy-` | 這個檔案目前和一般 Kindle 安裝包相同，使用更舊的 K2、DX 或 K3 時，請先核對上游相容性及安裝包 |
-| Kobo | `koreader-kobo-`、`koreader-kobov5-` | Kobo 韌體 5.x 選 `kobov5` |
+| Kobo | `koreader-kobo-`、`koreader-kobov5-` | Kobo 韌體 5.x / 6.x 選 `kobov5` |
 | Android（含 BOOX） | `koreader-android-arm64-`、`koreader-android-` | 分別對應 ARM64 和 32 位元 ARM |
 | PocketBook | `koreader-pocketbook-`、`koreader-pocketbookhf-` | 依機型選擇一般版或 HF 版 |
 | Cervantes | `koreader-cervantes-` | 使用對應 ZIP |
@@ -108,6 +108,66 @@
 ;kpm install koreader-tw-nightly
 ```
 
+## Kobo 安裝與注意事項
+
+建議直接使用 **NickelMenu** 啟動 KOReader，避免依賴容易隨韌體更新失效的 KFMon。
+
+### 安裝與設定重點
+
+1. 依韌體版本下載對應安裝包（一般 4.x 韌體選 `koreader-kobo-`，5.x / 6.x 選 `koreader-kobov5-`），解壓後將整個 `koreader/` 放到 Kobo 磁碟的 `.adds/koreader/`（確認內含 `.adds/koreader/koreader.sh`）。
+2. 4.x 韌體請從 [NickelMenu Releases](https://github.com/pgaskin/NickelMenu/releases) 下載最新版 `KoboRoot.tgz` 放入 `.kobo/`；若裝置使用 5.x / 6.x（Qt6）韌體，請改用支援 Qt6 的社群分支（如 [nicoverbruggen/NickelMenu](https://github.com/nicoverbruggen/NickelMenu/releases) 的 `Kobo.tgz`）。使用 macOS Safari 下載時，請確認沒有被自動解壓成 `.tar`，檔名必須維持 `.tgz`。
+3. 設定檔必須放在 **`.adds/nm/`** 內（例如 `.adds/nm/config`，純文字、無副檔名），不可放在 `.adds/` 外層：
+
+   ```text
+   menu_item : main : 啟動 KOReader : cmd_spawn : quiet : exec /mnt/onboard/.adds/koreader/koreader.sh
+   ```
+
+   若有設定自訂圖示（`experimental :menu_main_15505_icon`），請確認指定的圖片檔確實存在，否則請省略該行。
+4. 安全退出 USB 後裝置會自動重開機並安裝 NickelMenu。**進主畫面後請先等待超過 30 秒再操作或重新開機**，避免誤觸 NickelMenu 的 failsafe 自我保護機制而自動卸載。
+
+### 排除隱藏資料夾掃描（`ExcludeSyncFolders`）
+
+編輯 `.kobo/Kobo/Kobo eReader.conf`，在 `[FeatureSettings]` 底下加入設定，避免原生書庫把 `.adds/` 內的系統圖片與檔案掃進書架：
+
+```ini
+[FeatureSettings]
+ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
+```
+
+注意兩個 `\\.` 反斜線不可遺漏；若少了開頭的 `\\.`，會連一般放書的資料夾也一併排除。
+
+### 新版韌體（4.45 / 4.46+）開藍牙離開導致 NickelMenu 消失
+
+在支援藍牙的機型（如 Clara Colour、Clara BW、Libra Colour）上，開啟藍牙後若從 KOReader 直接點選「離開（Exit）」切回原生介面，容易觸發系統重載異常，連帶觸發 NickelMenu 的 failsafe 而讓選單消失（`.adds/koreader/` 與閱讀紀錄通常仍在）。
+
+- **操作避開**：離開 KOReader 時改選「**重新啟動裝置**」，或離開前先關閉藍牙。
+- **補丁避開（推薦）**：在 `.adds/koreader/patches/` 新增 `9-exit-to-reboot.lua`，於所有結束回原生系統的路徑（包含一般「離開」、OTA 更新啟動腳本後點「Quit」等）自動改為安全重新開機，同時保留「重新啟動 KOReader」與線上更新流程：
+
+  ```lua
+  local Device = require("device")
+  local UIManager = require("ui/uimanager")
+  local logger = require("logger")
+
+  if Device:isKobo() and Device:canReboot() then
+      local rc = UIManager._exit_code
+      if rc == nil or rc == 0 then
+          logger.info("9-exit-to-reboot: converting exit code", rc, "to clean reboot")
+          Device:reboot()
+          os.exit(88, true)
+      end
+  end
+  ```
+
+### 官方韌體自動更新與 macOS 殘留檔
+
+- **韌體自動更新**：Kobo 連上 Wi-Fi 同步時若自動更新韌體，會覆寫系統分區並清除 NickelMenu。遇到選單消失時，只要將最新版 `KoboRoot.tgz` 重新放進 `.kobo/` 並安全退出 USB 即可恢復，原有的 KOReader 設定與閱讀進度不會遺失。
+- **macOS `._*` 隱藏檔**：在 macOS 複製或編輯 Kobo 檔案時，會在 `.adds/nm/` 等目錄留下 `._*` AppleDouble 檔案，可能造成 NickelMenu 設定解析錯誤。安全退出 USB 前，建議在終端機清理：
+
+  ```sh
+  dot_clean -m /Volumes/KOBOeReader
+  find /Volumes/KOBOeReader/.adds /Volumes/KOBOeReader/.kobo -name '._*' -delete
+  ```
+
 ## 從原版切換與更新
 
 ### 切換前先備份
@@ -168,6 +228,7 @@
 | 點開後立即退出 | 安裝包是否對應機型與韌體，以及程式是否位於 `koreader/koreader.sh`，有沒有多包一層解壓資料夾 |
 | 直排標點仍是橫向 | 選用支援 `vert` 和 `vrt2` 的中日文字型，將「字距調整」設為「最佳」 |
 | Android 無法覆蓋安裝 | 先核對 APK 架構。若系統提示簽章不同，按上面的備份與切換步驟處理 |
+| Kobo 的 NickelMenu 選單消失 | 確認是否剛自動更新韌體、開藍牙時直接點 Exit 觸發 failsafe、設定檔是否放進 `.adds/nm/`，以及 macOS 是否留下 `._*` 檔；修正後重放 `KoboRoot.tgz` 到 `.kobo/` 即可恢復（詳見[Kobo 安裝與注意事項](#kobo-安裝與注意事項)） |
 
 回報時請附上裝置型號、韌體、KOReader 版本、安裝包檔名和重現步驟。若是 Kindle 啟動問題，也請註明使用的是書庫、KUAL 或 KPM。[回報問題](https://github.com/aminztw/koreader-tategumi/issues)
 
