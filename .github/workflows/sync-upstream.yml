@@ -2,7 +2,7 @@ name: Sync from upstream tategumi
 
 on:
   schedule:
-    - cron: '0 9 * * 5' # Friday at 09:00 UTC (18:00 JST)
+    - cron: '0 1 * * 1' # Monday at 01:00 UTC (09:00 Asia/Taipei)
   workflow_dispatch:
 
 concurrency:
@@ -45,6 +45,24 @@ jobs:
         id: merge
         run: |
           BRANCH_BASE="origin/$PRODUCT_BRANCH"
+          MERGE_BASE="$(git merge-base "$BRANCH_BASE" upstream/master)"
+          PREV_UPSTREAM_BASE="$(git rev-parse "${MERGE_BASE}:base" 2>/dev/null || true)"
+          NEXT_UPSTREAM_BASE="$(git rev-parse "upstream/master:base" 2>/dev/null || true)"
+          FORK_BASE="$(git rev-parse "${BRANCH_BASE}:base" 2>/dev/null || true)"
+          PREV_UPSTREAM_TEST="$(git rev-parse "${MERGE_BASE}:test" 2>/dev/null || true)"
+          NEXT_UPSTREAM_TEST="$(git rev-parse "upstream/master:test" 2>/dev/null || true)"
+          FORK_TEST="$(git rev-parse "${BRANCH_BASE}:test" 2>/dev/null || true)"
+
+          {
+            echo "merge_base=$MERGE_BASE"
+            echo "prev_upstream_base=$PREV_UPSTREAM_BASE"
+            echo "next_upstream_base=$NEXT_UPSTREAM_BASE"
+            echo "fork_base=$FORK_BASE"
+            echo "prev_upstream_test=$PREV_UPSTREAM_TEST"
+            echo "next_upstream_test=$NEXT_UPSTREAM_TEST"
+            echo "fork_test=$FORK_TEST"
+          } >> "$GITHUB_OUTPUT"
+
           set +e
           git merge upstream/master --no-edit
           merge_status=$?
@@ -77,6 +95,12 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "sync: retain tategumi submodule pins"
           fi
+
+          if git diff --quiet "$BRANCH_BASE" HEAD; then
+            echo 'tree_changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'tree_changed=true' >> "$GITHUB_OUTPUT"
+          fi
           echo 'unresolved=' >> "$GITHUB_OUTPUT"
 
       - name: Report unresolved conflicts
@@ -86,39 +110,111 @@ jobs:
           # upstream workflow changes. Use the job token for Issues API calls.
           GH_TOKEN: ${{ github.token }}
           UNRESOLVED: ${{ steps.merge.outputs.unresolved }}
+          PREV_UPSTREAM_BASE: ${{ steps.merge.outputs.prev_upstream_base }}
+          NEXT_UPSTREAM_BASE: ${{ steps.merge.outputs.next_upstream_base }}
+          FORK_BASE: ${{ steps.merge.outputs.fork_base }}
         run: |
           title="Upstream sync requires resolution ($(date -u +%F))"
           body="$(printf '%s\n\n```text\n%s\n```\n' \
             'The automatic candidate could not resolve these conflicts after retaining the fork-owned pins:' \
             "$UNRESOLVED")"
+          if [ -n "$PREV_UPSTREAM_BASE" ] && [ -n "$NEXT_UPSTREAM_BASE" ] && [ "$PREV_UPSTREAM_BASE" != "$NEXT_UPSTREAM_BASE" ]; then
+            body="${body}"$'\n'"$(printf '> [!WARNING]\n> Upstream `base` submodule pin changed: `%s` → `%s` ([compare](https://github.com/m-tky/koreader-base/compare/%s...%s)). Fork retained `%s`.\n' \
+              "${PREV_UPSTREAM_BASE:0:9}" "${NEXT_UPSTREAM_BASE:0:9}" \
+              "${PREV_UPSTREAM_BASE:0:12}" "${NEXT_UPSTREAM_BASE:0:12}" \
+              "${FORK_BASE:0:9}")"
+          fi
           printf '## %s\n\n%s\n' "$title" "$body" >> "$GITHUB_STEP_SUMMARY"
-          gh api --method POST "repos/$GITHUB_REPOSITORY/issues" \
-            -f title="$title" -f body="$body" --jq .html_url
+          existing_issue="$(gh api --method GET "repos/$GITHUB_REPOSITORY/issues" \
+            -f state=open -f per_page=100 \
+            --jq '[.[] | select(.pull_request == null and (.title | startswith("Upstream sync requires resolution")))][0].number // empty')"
+          if [ -n "$existing_issue" ]; then
+            echo "Updating existing conflict issue #$existing_issue"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$existing_issue" \
+              -f title="$title" -f body="$body" --jq .html_url
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues" \
+              -f title="$title" -f body="$body" --jq .html_url
+          fi
 
       - name: Push candidate and create or update pull request
         if: steps.merge.outputs.unresolved == ''
         env:
-          # checkout persists the sync PAT for git push. The PAT has no Pull
-          # requests scope, so use the explicitly permitted job token here.
+          # Prefer UPSTREAM_SYNC_TOKEN when it has Pull requests write permission
+          # so PR creation/updates trigger CI; otherwise fall back to github.token.
           GH_TOKEN: ${{ github.token }}
+          SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
+          MERGE_BASE: ${{ steps.merge.outputs.merge_base }}
+          PREV_UPSTREAM_BASE: ${{ steps.merge.outputs.prev_upstream_base }}
+          NEXT_UPSTREAM_BASE: ${{ steps.merge.outputs.next_upstream_base }}
+          FORK_BASE: ${{ steps.merge.outputs.fork_base }}
+          PREV_UPSTREAM_TEST: ${{ steps.merge.outputs.prev_upstream_test }}
+          NEXT_UPSTREAM_TEST: ${{ steps.merge.outputs.next_upstream_test }}
+          FORK_TEST: ${{ steps.merge.outputs.fork_test }}
+          TREE_CHANGED: ${{ steps.merge.outputs.tree_changed }}
         run: |
           if git merge-base --is-ancestor HEAD "origin/$PRODUCT_BRANCH"; then
             echo "Already up to date with upstream."
             exit 0
           fi
+
+          body="Automated candidate merge from upstream (\`m-tky/koreader-tategumi\`). Fork-owned submodule pins (\`.gitmodules\`, \`base\`, \`test\`) are retained; merge this PR only after CI and review pass."
+
+          if [ -n "$PREV_UPSTREAM_BASE" ] && [ -n "$NEXT_UPSTREAM_BASE" ] && [ "$PREV_UPSTREAM_BASE" != "$NEXT_UPSTREAM_BASE" ]; then
+            body="${body}"$'\n\n'"$(printf '> [!WARNING]\n> Upstream `base` submodule pin changed: `%s` → `%s` ([compare](https://github.com/m-tky/koreader-base/compare/%s...%s)).\n> This fork retained `base` at `%s`; check whether `aminztw/koreader-base` (and `crengine`) needs to be synced and re-pinned.\n' \
+              "${PREV_UPSTREAM_BASE:0:9}" "${NEXT_UPSTREAM_BASE:0:9}" \
+              "${PREV_UPSTREAM_BASE:0:12}" "${NEXT_UPSTREAM_BASE:0:12}" \
+              "${FORK_BASE:0:9}")"
+          fi
+
+          if [ -n "$PREV_UPSTREAM_TEST" ] && [ -n "$NEXT_UPSTREAM_TEST" ] && [ "$PREV_UPSTREAM_TEST" != "$NEXT_UPSTREAM_TEST" ]; then
+            body="${body}"$'\n\n'"$(printf '> [!NOTE]\n> Upstream `test` submodule pin changed: `%s` → `%s`. Fork retained `%s`.\n' \
+              "${PREV_UPSTREAM_TEST:0:9}" "${NEXT_UPSTREAM_TEST:0:9}" \
+              "${FORK_TEST:0:9}")"
+          fi
+
+          if [ "$TREE_CHANGED" = "false" ]; then
+            body="${body}"$'\n\n'"$(printf '> [!NOTE]\n> After retaining fork-owned submodule pins, this merge introduces no file changes on its own.\n')"
+          fi
+
+          commit_count="$(git rev-list --count "${MERGE_BASE}..upstream/master")"
+          commits="$(git log --oneline -n 30 "${MERGE_BASE}..upstream/master")"
+          if [ -n "$commits" ]; then
+            body="${body}"$'\n\n'"$(printf '### Upstream commits\n\n```text\n%s\n```\n' "$commits")"
+            if [ "$commit_count" -gt 30 ]; then
+              body="${body}"$'\n'"... and $((commit_count - 30)) more commits"
+            fi
+          fi
+
+          printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+
+          gh_pr_api() {
+            if [ -n "$SYNC_TOKEN" ]; then
+              if GH_TOKEN="$SYNC_TOKEN" gh api "$@"; then
+                return 0
+              fi
+              echo "UPSTREAM_SYNC_TOKEN could not manage pull requests; falling back to github.token." >&2
+            fi
+            GH_TOKEN="$DEFAULT_TOKEN" gh api "$@"
+          }
+
           git push --force-with-lease origin "$SYNC_BRANCH"
-          existing="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+          existing_number="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
             -f state=open \
             -f base="$PRODUCT_BRANCH" \
             -f head="$GITHUB_REPOSITORY_OWNER:$SYNC_BRANCH" \
-            --jq '.[0].html_url // empty')"
-          if [ -n "$existing" ]; then
-            echo "Updating existing pull request: $existing"
+            --jq '.[0].number // empty')"
+          if [ -n "$existing_number" ]; then
+            echo "Updating existing pull request #$existing_number"
+            gh_pr_api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$existing_number" \
+              -f body="$body" \
+              --jq .html_url
           else
-            gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
+            gh_pr_api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
               -f base="$PRODUCT_BRANCH" \
               -f head="$SYNC_BRANCH" \
               -f title="Upstream sync: m-tky/koreader-tategumi" \
-              -f body="Automated candidate merge from upstream. Fork-owned submodule pins are retained; merge this PR only after CI and review pass." \
+              -f body="$body" \
               --jq .html_url
           fi
