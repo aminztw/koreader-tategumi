@@ -24,7 +24,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Build KPM TW artifacts
         run: sh kpm-tw/build-packages.sh
       - name: Validate KPM TW package sources and artifacts

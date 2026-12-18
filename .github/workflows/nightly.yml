@@ -76,7 +76,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-kindle-*.zip koreader-kindle-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: kindle
@@ -106,7 +106,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-kindlehf-*.zip koreader-kindlehf-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: kindlehf
@@ -136,7 +136,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-kindlepw2-*.zip koreader-kindlepw2-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: kindlepw2
@@ -166,7 +166,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-kobo-*.zip koreader-kobo-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: kobo
@@ -196,7 +196,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-pocketbook-*.zip koreader-pocketbook-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: pocketbook
@@ -226,7 +226,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-pocketbookhf-*.zip koreader-pocketbookhf-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: pocketbookhf
@@ -256,7 +256,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-cervantes-*.zip koreader-cervantes-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: cervantes
@@ -286,7 +286,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-remarkable-*.zip koreader-remarkable-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: remarkable
@@ -316,7 +316,7 @@ jobs:
       - name: Rename for nightly
         run: |
           cp koreader-remarkable-aarch64-*.zip koreader-remarkable-aarch64-latest-nightly.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: remarkable-aarch64
@@ -358,7 +358,7 @@ jobs:
           rm -f /tmp/release.keystore
       - name: Rename for nightly
         run: cp koreader-android-*.apk koreader-android-latest-nightly.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: android-arm
@@ -400,7 +400,7 @@ jobs:
           rm -f /tmp/release.keystore
       - name: Rename for nightly
         run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-nightly.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: android-arm64
@@ -427,7 +427,7 @@ jobs:
       - name: Use the version embedded in the packages
         run: echo "NIGHTLY_VERSION=${{ needs.version.outputs.nightly_version }}" >> "$GITHUB_ENV"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           path: artifacts/
 
@@ -523,7 +523,7 @@ jobs:
           sleep 3
 
       - name: Create nightly release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: nightly
           target_commitish: ${{ github.sha }}
