@@ -1,4 +1,4 @@
-# Zhuyin dictionary data
+# Bopomofo dictionary data
 
 The bundled SQLite dictionary is generated from the source data in
 [openvanilla/McBopomofo](https://github.com/openvanilla/McBopomofo), release
@@ -27,6 +27,6 @@ falls back to individual character mappings. The generated spellings retain the
 Taiwan vocabulary, readings, and ranking from McBopomofo. The license for the
 OpenCC mappings is retained in `licenses/OPENCC-APACHE-2.0.txt`.
 
-Run `python3 tools/build_zhuyin_dictionary.py` to regenerate the SQLite file,
+Run `python3 tools/build_bopomofo_dictionary.py` to regenerate the SQLite file,
 or supply pinned local checkouts with `--source` and `--opencc-source` to
 rebuild offline.

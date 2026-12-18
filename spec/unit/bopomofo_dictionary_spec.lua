@@ -1,10 +1,10 @@
-describe("Zhuyin dictionary", function()
+describe("Bopomofo dictionary", function()
     local Dictionary
 
     setup(function()
         require("commonrequire")
-        dofile("plugins/zhuyin.koplugin/main.lua")
-        Dictionary = require("ui/data/keyboardlayouts/zhuyin_dictionary")
+        dofile("plugins/bopomofo.koplugin/main.lua")
+        Dictionary = require("ui/data/keyboardlayouts/bopomofo_dictionary")
     end)
 
     it("finds common Taiwanese phrases with and without tone marks", function()
@@ -65,5 +65,12 @@ describe("Zhuyin dictionary", function()
         assert.are.same({ "台湾", "台湾人" }, Dictionary.lookup(code, 2, 0, true))
         assert.are.same({ "台湾省", "台湾鲑" }, Dictionary.lookup(code, 2, 2, true))
         assert.are.same({ "台湾", "台湾人", "台湾省", "台湾鲑" }, Dictionary.lookup(code, 4, 0, true))
+    end)
+
+    it("supports fast exact existence checks and exact-only lookup", function()
+        assert.is_true(Dictionary.hasExact("ㄕˉ"))
+        assert.is_false(Dictionary.hasExact("ㄋㄧˉ"))
+        assert.is_false(Dictionary.hasExact("ㄖㄣˉ"))
+        assert.are.same({ "你好" }, Dictionary.lookup("ㄋㄧˇㄏㄠˇ", 9, 0, false, true))
     end)
 end)

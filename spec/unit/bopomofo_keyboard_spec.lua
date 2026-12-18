@@ -1,4 +1,4 @@
-describe("Zhuyin virtual keyboard", function()
+describe("Bopomofo virtual keyboard", function()
     local InputText
     local settings
     local previous_layout
@@ -8,12 +8,14 @@ describe("Zhuyin virtual keyboard", function()
     local previous_choice_history
     local previous_remember_choices
     local inputbox
+    local plugin
 
-    local dictionary_module = "ui/data/keyboardlayouts/zhuyin_dictionary"
-    local layout = "zh_TW_zhuyin"
-    local simplified_setting = "keyboard_zhuyin_simplified"
-    local choice_history_setting = "keyboard_zhuyin_choice_history"
-    local remember_choices_setting = "keyboard_zhuyin_remember_choices"
+    local dictionary_module = "ui/data/keyboardlayouts/bopomofo_dictionary"
+    local history_module = "ui/data/keyboardlayouts/bopomofo_history"
+    local layout = "zh_TW_bopomofo"
+    local simplified_setting = "keyboard_bopomofo_simplified"
+    local choice_history_setting = "keyboard_bopomofo_choice_history"
+    local remember_choices_setting = "keyboard_bopomofo_remember_choices"
 
     local function press(keyboard, name)
         for _, row in ipairs(keyboard.layout) do
@@ -29,7 +31,7 @@ describe("Zhuyin virtual keyboard", function()
 
     setup(function()
         require("commonrequire")
-        dofile("plugins/zhuyin.koplugin/main.lua")
+        plugin = dofile("plugins/bopomofo.koplugin/main.lua")
         InputText = require("ui/widget/inputtext")
         settings = G_reader_settings
     end)
@@ -78,6 +80,40 @@ describe("Zhuyin virtual keyboard", function()
         settings:saveSetting(simplified_setting, previous_simplified)
         settings:saveSetting(choice_history_setting, previous_choice_history)
         settings:saveSetting(remember_choices_setting, previous_remember_choices)
+    end)
+
+    it("migrates legacy zh_TW_zhuyin and keyboard_zhuyin_* settings seamlessly", function()
+        local prev_default = settings:readSetting("keyboard_layout_default")
+        local prev_layouts = settings:readSetting("keyboard_layouts")
+        local legacy_history = { entries = { ["t:ㄋㄧˇ"] = { candidate = "妳", sequence = 1 } }, count = 1, sequence = 1 }
+
+        settings:delSetting(simplified_setting)
+        settings:delSetting(remember_choices_setting)
+        settings:delSetting(choice_history_setting)
+        settings:saveSetting("keyboard_layout", "zh_TW_zhuyin")
+        settings:saveSetting("keyboard_layout_default", "zh_TW_zhuyin")
+        settings:saveSetting("keyboard_layouts", { "zh_TW_zhuyin", "en", "zh_TW_bopomofo" })
+        settings:saveSetting("keyboard_zhuyin_simplified", true)
+        settings:saveSetting("keyboard_zhuyin_remember_choices", false)
+        settings:saveSetting("keyboard_zhuyin_choice_history", legacy_history)
+
+        plugin.migrateLegacySettings(settings)
+
+        assert.equals("zh_TW_bopomofo", settings:readSetting("keyboard_layout"))
+        assert.equals("zh_TW_bopomofo", settings:readSetting("keyboard_layout_default"))
+        assert.same({ "zh_TW_bopomofo", "en" }, settings:readSetting("keyboard_layouts"))
+        assert.is_true(settings:readSetting(simplified_setting))
+        assert.is_false(settings:readSetting(remember_choices_setting))
+        assert.same(legacy_history, settings:readSetting(choice_history_setting))
+        assert.is_false(settings:has("keyboard_zhuyin_simplified"))
+        assert.is_false(settings:has("keyboard_zhuyin_remember_choices"))
+        assert.is_false(settings:has("keyboard_zhuyin_choice_history"))
+
+        settings:delSetting("keyboard_zhuyin_simplified")
+        settings:delSetting("keyboard_zhuyin_remember_choices")
+        settings:delSetting("keyboard_zhuyin_choice_history")
+        settings:saveSetting("keyboard_layout_default", prev_default)
+        settings:saveSetting("keyboard_layouts", prev_layouts)
     end)
 
     it("keeps the main keyboard in eleven equal-width columns", function()
@@ -167,7 +203,7 @@ describe("Zhuyin virtual keyboard", function()
     it("records Enter but leaves implicit punctuation commits out of the history", function()
         inputbox = InputText:new{}
         local keyboard = inputbox.keyboard
-        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        local History = require(history_module)
         local code = "ㄕˉ"
 
         for _, symbol in ipairs{ "ㄕ", " ", "，" } do press(keyboard, symbol) end
@@ -182,7 +218,7 @@ describe("Zhuyin virtual keyboard", function()
         inputbox = InputText:new{}
         local keyboard = inputbox.keyboard
         local composition = keyboard.composition
-        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        local History = require(history_module)
         History.remember("ㄅ", false, "捌")
         press(keyboard, "ㄅ")
         assert.equals("吧", composition.candidates[1])
@@ -203,7 +239,7 @@ describe("Zhuyin virtual keyboard", function()
     end)
 
     it("clears both scripts after confirming the layout menu action", function()
-        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        local History = require(history_module)
         local UIManager = require("ui/uimanager")
         local menu = History.genMenuItems()
         local dialog
@@ -231,7 +267,7 @@ describe("Zhuyin virtual keyboard", function()
     end)
 
     it("evicts the least recently chosen code when the history reaches its limit", function()
-        local History = require("ui/data/keyboardlayouts/zhuyin_history")
+        local History = require(history_module)
         for index = 1, 200 do History.remember(tostring(index), false, "字") end
         History.remember("1", false, "新")
         History.remember("201", true, "新")
@@ -322,21 +358,122 @@ describe("Zhuyin virtual keyboard", function()
         assert.equals("", inputbox:getText())
     end)
 
-    it("uses space for first tone and confirms with enter or punctuation", function()
+    it("uses smart space for first tone and commits on second space, toned, no-first-tone, enter, or punctuation", function()
         inputbox = InputText:new{}
         local keyboard = inputbox.keyboard
         for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ", "ㄏ", "ㄠ", "ˇ", "\n" } do
             press(keyboard, symbol)
         end
         assert.equals("你好", inputbox:getText())
-        for _, symbol in ipairs{ " ", "ㄕ", " ", " " } do press(keyboard, symbol) end
-        assert.same({ "ㄕ", "ˉ" }, keyboard.composition.parts)
+
+        press(keyboard, " ")
         assert.equals("你好 ", inputbox:getText())
-        press(keyboard, "，")
-        assert.equals("你好 詩，", inputbox:getText())
+
+        press(keyboard, "ㄕ")
+        press(keyboard, " ")
+        assert.same({ "ㄕ", "ˉ" }, keyboard.composition.parts)
+        press(keyboard, " ")
+        assert.equals("你好 詩", inputbox:getText())
+
+        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ", " " } do press(keyboard, symbol) end
+        assert.equals("你好 詩你", inputbox:getText())
+
+        press(keyboard, "ㄅ")
+        press(keyboard, " ")
+        assert.equals("你好 詩你吧", inputbox:getText())
+
+        for _, symbol in ipairs{ "ㄕ", " ", "，" } do press(keyboard, symbol) end
+        assert.equals("你好 詩你吧詩，", inputbox:getText())
+
         press(keyboard, "ㄕ")
         press(keyboard, "。")
         assert.same({ "ㄕ" }, keyboard.composition.parts)
+    end)
+
+    it("supports Row 1 north-swipe digits and swipe punctuation", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        local expected_digits = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-" }
+        for col, digit in ipairs(expected_digits) do
+            local key = keyboard.layout[2][col]
+            assert.is_nil(key.alt_label)
+            assert.equals(digit, key.key_chars.north)
+            key:swipe_callback({ direction = "north" })
+        end
+        local comma = keyboard.layout[3][11]
+        local period = keyboard.layout[4][11]
+        assert.is_nil(comma.alt_label)
+        assert.is_nil(period.alt_label)
+        comma:swipe_callback({ direction = "north" })
+        comma:swipe_callback({ direction = "east" })
+        comma:swipe_callback({ direction = "southwest" })
+        period:swipe_callback({ direction = "north" })
+        assert.equals("1234567890-！「」？", inputbox:getText())
+    end)
+
+    it("corrects same-slot typos and splits toneless multi-syllable input", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        local composition = keyboard.composition
+
+        press(keyboard, "ㄅ")
+        press(keyboard, "ㄆ")
+        assert.same({ "ㄆ" }, composition.parts)
+        press(keyboard, "ㄧ")
+        press(keyboard, "ㄨ")
+        assert.same({ "ㄆ", "ㄨ" }, composition.parts)
+        press(keyboard, "ㄚ")
+        press(keyboard, "ㄞ")
+        assert.same({ "ㄆ", "ㄨ", "ㄞ" }, composition.parts)
+        press(keyboard, "ˇ")
+        press(keyboard, "ˋ")
+        assert.same({ "ㄆ", "ㄨ", "ㄞ", "ˋ" }, composition.parts)
+        press(keyboard, "")
+        assert.same({ "ㄆ", "ㄨ", "ㄞ" }, composition.parts)
+        composition:reset(true)
+
+        for _, symbol in ipairs{ "ㄗ", "ㄌ", "ㄧ", "ㄠ", "ˋ", "ㄐ", "ㄧ", "ㄚ", "ˊ" } do
+            press(keyboard, symbol)
+        end
+        assert.equals(3, #composition.syllables)
+        assert.same({ "ㄗ", "ㄌ", "ㄧ", "ㄠ", "ˋ", "ㄐ", "ㄧ", "ㄚ", "ˊ" }, composition.parts)
+        composition:reset(true)
+
+        for _, symbol in ipairs{ "ㄉ", "ㄚ", "ㄐ", "ㄧ", "ㄚ" } do press(keyboard, symbol) end
+        assert.equals(2, #composition.syllables)
+        assert.equals("ㄉㄚ", composition.syllables[1].init .. composition.syllables[1].fin)
+        assert.equals("ㄐㄧㄚ", composition.syllables[2].init .. composition.syllables[2].med .. composition.syllables[2].fin)
+        composition:reset(true)
+
+        for _, symbol in ipairs{ "ㄐ", "ㄧ", "ㄝ", "ㄩ", "ㄣ" } do press(keyboard, symbol) end
+        assert.equals(2, #composition.syllables)
+        composition:reset(true)
+
+        for _, symbol in ipairs{ "ㄋ", "ㄩ", "ㄦ" } do press(keyboard, symbol) end
+        assert.equals(2, #composition.syllables)
+        assert.equals("ㄦ", composition.syllables[2].fin)
+        composition:reset(true)
+
+        press(keyboard, "ㄕ")
+        press(keyboard, "ㄕ")
+        assert.equals(2, #composition.syllables)
+    end)
+
+    it("commits multi-syllable prefixes progressively without dropping remaining syllables", function()
+        inputbox = InputText:new{}
+        local keyboard = inputbox.keyboard
+        for _, symbol in ipairs{ "ㄋ", "ㄧ", "ˇ", "ㄏ", "ㄠ", "ˇ", "ㄅ" } do
+            press(keyboard, symbol)
+        end
+        assert.equals(3, #keyboard.composition.syllables)
+        assert.equals("你好", keyboard.composition.candidates[1])
+        press(keyboard, "你好")
+        assert.equals("你好", inputbox:getText())
+        assert.same({ "ㄅ" }, keyboard.composition.parts)
+        assert.equals("吧", keyboard.composition.candidates[1])
+        press(keyboard, "吧")
+        assert.equals("你好吧", inputbox:getText())
+        assert.same({}, keyboard.composition.parts)
     end)
 
     it("retains composition on explicit hide and clears it on cursor or layer changes", function()

@@ -1,5 +1,5 @@
-local ENABLED_SETTING = "keyboard_zhuyin_remember_choices"
-local HISTORY_SETTING = "keyboard_zhuyin_choice_history"
+local ENABLED_SETTING = "keyboard_bopomofo_remember_choices"
+local HISTORY_SETTING = "keyboard_bopomofo_choice_history"
 local MAX_ENTRIES = 200
 
 local History = {}
@@ -42,7 +42,7 @@ end
 
 function History.genMenuItems()
     local _ = require("gettext")
-    local L = require("ui/data/keyboardlayouts/zhuyin_l10n")
+    local L = require("ui/data/keyboardlayouts/bopomofo_l10n")
     return {
         {
             text = L("Remember Zhuyin choices"),

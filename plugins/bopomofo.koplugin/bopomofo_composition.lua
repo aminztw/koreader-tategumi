@@ -8,14 +8,71 @@ local HorizontalSpan = require("ui/widget/horizontalspan")
 local Size = require("ui/size")
 local UIManager = require("ui/uimanager")
 local util = require("util")
-local History = require("ui/data/keyboardlayouts/zhuyin_history")
-local L = require("ui/data/keyboardlayouts/zhuyin_l10n")
+local History = require("ui/data/keyboardlayouts/bopomofo_history")
+local L = require("ui/data/keyboardlayouts/bopomofo_l10n")
 
 local MAX_CANDIDATES = 8
+local INITIALS = {}
+for _, s in ipairs{
+    "ㄅ", "ㄆ", "ㄇ", "ㄈ", "ㄉ", "ㄊ", "ㄋ", "ㄌ", "ㄍ", "ㄎ", "ㄏ",
+    "ㄐ", "ㄑ", "ㄒ", "ㄓ", "ㄔ", "ㄕ", "ㄖ", "ㄗ", "ㄘ", "ㄙ",
+} do
+    INITIALS[s] = true
+end
+local STANDALONE_INITIALS = {
+    ["ㄓ"] = true, ["ㄔ"] = true, ["ㄕ"] = true, ["ㄖ"] = true,
+    ["ㄗ"] = true, ["ㄘ"] = true, ["ㄙ"] = true,
+}
+local MEDIALS = { ["ㄧ"] = true, ["ㄨ"] = true, ["ㄩ"] = true }
+local FINALS = {}
+for _, s in ipairs{
+    "ㄚ", "ㄛ", "ㄜ", "ㄝ", "ㄞ", "ㄟ", "ㄠ", "ㄡ", "ㄢ", "ㄣ", "ㄤ", "ㄥ", "ㄦ",
+} do
+    FINALS[s] = true
+end
 local TONES = { ["ˉ"] = true, ["ˊ"] = true, ["ˇ"] = true, ["ˋ"] = true, ["˙"] = true }
 local MAX_SYMBOLS = 24
-local SIMPLIFIED_SETTING = "keyboard_zhuyin_simplified"
-local ZhuyinComposition = {}
+local SIMPLIFIED_SETTING = "keyboard_bopomofo_simplified"
+local BopomofoComposition = {}
+
+local function newSyllable()
+    return { init = nil, med = nil, fin = nil, tone = nil }
+end
+
+local function sylHasBody(syl)
+    return syl.init ~= nil or syl.med ~= nil or syl.fin ~= nil
+end
+
+local function appendSyllableParts(syl, out)
+    if syl.init then out[#out + 1] = syl.init end
+    if syl.med then out[#out + 1] = syl.med end
+    if syl.fin then out[#out + 1] = syl.fin end
+    if syl.tone then out[#out + 1] = syl.tone end
+end
+
+local function syllablesToCode(syllables, count)
+    local out = {}
+    local limit = count or #syllables
+    for i = 1, limit do
+        appendSyllableParts(syllables[i], out)
+    end
+    return table.concat(out)
+end
+
+local function isSingleChar(str)
+    local len = #str
+    if len <= 1 then return true end
+    local b = str:byte(1)
+    local char_len = b >= 240 and 4 or (b >= 224 and 3 or (b >= 192 and 2 or 1))
+    return len <= char_len
+end
+
+local function isIncompleteInitialOnly(syllables)
+    if #syllables ~= 1 then return false end
+    local syl = syllables[1]
+    return syl.init ~= nil and not STANDALONE_INITIALS[syl.init]
+        and syl.med == nil and syl.fin == nil and syl.tone == nil
+end
 
 local function getLabelWidget(key)
     if key.label_widget then return key.label_widget end
@@ -28,10 +85,11 @@ local function getLabelWidget(key)
     return content
 end
 
-function ZhuyinComposition:new(keyboard, phonetic_keys)
+function BopomofoComposition:new(keyboard, phonetic_keys)
     local composition = setmetatable({
         keyboard = keyboard,
         phonetic_keys = phonetic_keys,
+        syllables = {},
         parts = {},
         candidates = {},
         offset = 0,
@@ -41,7 +99,15 @@ function ZhuyinComposition:new(keyboard, phonetic_keys)
     return composition
 end
 
-function ZhuyinComposition:bindInputBox()
+function BopomofoComposition:syncParts()
+    local parts = {}
+    for _, syl in ipairs(self.syllables) do
+        appendSyllableParts(syl, parts)
+    end
+    self.parts = parts
+end
+
+function BopomofoComposition:bindInputBox()
     local inputbox = self.keyboard.inputbox
     self.wrappers = {}
     for _, method in ipairs{
@@ -54,20 +120,35 @@ function ZhuyinComposition:bindInputBox()
     } do
         if inputbox[method] then
             table.insert(self.wrappers, util.wrapMethod(inputbox, method, nil, function()
-                self:reset()
+                if not self.committing then
+                    self:reset()
+                end
             end))
         end
     end
     table.insert(self.wrappers, util.wrapMethod(inputbox, "delChar", function(box)
-        if #self.parts == 0 then
+        if #self.syllables == 0 then
             return box.delChar:raw_method_call()
         end
-        table.remove(self.parts)
+        local cur = self.syllables[#self.syllables]
+        if cur.tone then
+            cur.tone = nil
+        elseif cur.fin then
+            cur.fin = nil
+        elseif cur.med then
+            cur.med = nil
+        elseif cur.init then
+            cur.init = nil
+        end
+        if not sylHasBody(cur) then
+            table.remove(self.syllables, #self.syllables)
+        end
+        self:syncParts()
         self:updateCandidates(0)
     end))
     for _, method in ipairs{ "delWord", "delToStartOfLine" } do
         table.insert(self.wrappers, util.wrapMethod(inputbox, method, function(box, ...)
-            if #self.parts > 0 then
+            if #self.syllables > 0 then
                 self:reset()
                 return
             end
@@ -79,7 +160,7 @@ function ZhuyinComposition:bindInputBox()
     end))
 end
 
-function ZhuyinComposition:detach()
+function BopomofoComposition:detach()
     self:reset(true)
     for _, wrapper in ipairs(self.wrappers) do
         wrapper:revert()
@@ -87,39 +168,44 @@ function ZhuyinComposition:detach()
     self.wrappers = {}
 end
 
-function ZhuyinComposition:reset(skip_repaint)
-    if #self.parts == 0 and not self.expanded then return end
+function BopomofoComposition:reset(skip_repaint)
+    if #self.syllables == 0 and #self.parts == 0 and not self.expanded then return end
+    self.syllables = {}
     self.parts = {}
+    self.candidate_consume = nil
+    self.active_code = nil
     if self.expanded then self.keyboard.selected = { x = 1, y = 2 } end
     self.expanded = nil
     self.page_offsets = {}
     self:updateCandidates(0, skip_repaint)
 end
 
-function ZhuyinComposition:canMarkFirstTone()
-    local last = self.parts[#self.parts]
-    return last and not TONES[last] and #self.parts < MAX_SYMBOLS
+function BopomofoComposition:canMarkFirstTone()
+    local cur = self.syllables[#self.syllables]
+    return cur ~= nil and sylHasBody(cur) and cur.tone == nil and #self.parts < MAX_SYMBOLS
 end
 
-function ZhuyinComposition:bindSpaceKey(key)
+function BopomofoComposition:bindSpaceKey(key)
     self.space_key = key
     self:refreshSpaceKey(false)
 end
 
-function ZhuyinComposition:refreshSpaceKey(repaint)
+function BopomofoComposition:refreshSpaceKey(repaint)
     local key = self.space_key
     if not key then return end
     local label_widget = getLabelWidget(key)
     if not label_widget then return end
     local label = "_"
-    if #self.parts > 0 then label = self:canMarkFirstTone() and L("First tone") or "" end
+    if #self.syllables > 0 then
+        label = self:canMarkFirstTone() and L("First tone") or ""
+    end
     if label ~= label_widget.text then
         label_widget:setText(label)
         if repaint and key.dimen.x then UIManager:setDirty(self.keyboard, "ui", key.dimen) end
     end
 end
 
-function ZhuyinComposition:updateCandidates(offset, skip_repaint)
+function BopomofoComposition:updateCandidates(offset, skip_repaint)
     self.simplified = G_reader_settings:isTrue(SIMPLIFIED_SETTING)
     self.offset = offset
     self.candidates = {}
@@ -133,41 +219,146 @@ function ZhuyinComposition:updateCandidates(offset, skip_repaint)
     end
 end
 
-function ZhuyinComposition:choose(index, remember)
+function BopomofoComposition:choose(index, remember)
     local candidate = self.candidates[index]
     if not candidate then return false end
-    if remember then
-        History.remember(table.concat(self.parts), self.simplified, candidate)
+    local consume = self.candidate_consume or #self.syllables
+    local history_code = self.active_code or syllablesToCode(self.syllables)
+    if remember and history_code ~= "" then
+        History.remember(history_code, self.simplified, candidate)
     end
-    self:reset()
-    self.keyboard.inputbox:addChars(candidate)
+    if consume < #self.syllables then
+        local remaining = {}
+        for i = consume + 1, #self.syllables do
+            remaining[#remaining + 1] = self.syllables[i]
+        end
+        self.syllables = remaining
+        self:syncParts()
+        if self.expanded then self.keyboard.selected = { x = 1, y = 2 } end
+        self.expanded = nil
+        self.page_offsets = {}
+        self.committing = true
+        local ok, err = pcall(function()
+            self.keyboard.inputbox:addChars(candidate)
+        end)
+        self.committing = nil
+        if not ok then error(err) end
+        self:updateCandidates(0)
+    else
+        self:reset()
+        self.keyboard.inputbox:addChars(candidate)
+    end
     return true
 end
 
-function ZhuyinComposition:addChar(key)
-    if self.keyboard.keyboard_layer > 2 then return false end
-    if key == " " and #self.parts > 0 then
-        if self:canMarkFirstTone() then
-            table.insert(self.parts, "ˉ")
+function BopomofoComposition:feedSymbol(sym)
+    local cur = self.syllables[#self.syllables]
+
+    if TONES[sym] then
+        if not cur or not sylHasBody(cur) then
+            return true
+        end
+        if cur.tone == sym then
+            return true
+        end
+        if cur.tone ~= nil then
+            cur.tone = sym
+            self:syncParts()
             self:updateCandidates(0)
+            return true
+        end
+        if #self.parts < MAX_SYMBOLS then
+            cur.tone = sym
+            self:syncParts()
+            self:updateCandidates(0)
+        end
+        return true
+    end
+
+    local start_new = (not cur) or (cur.tone ~= nil)
+    if not start_new then
+        if INITIALS[sym] then
+            if cur.med ~= nil or cur.fin ~= nil or (cur.init ~= nil and STANDALONE_INITIALS[cur.init]) then
+                start_new = true
+            end
+        elseif MEDIALS[sym] then
+            if cur.fin ~= nil or cur.med == sym then
+                start_new = true
+            end
+        elseif FINALS[sym] then
+            if (sym == "ㄦ" and sylHasBody(cur)) or cur.fin == sym then
+                start_new = true
+            end
+        end
+    end
+
+    if start_new then
+        if #self.parts >= MAX_SYMBOLS then
+            return true
+        end
+        cur = newSyllable()
+        self.syllables[#self.syllables + 1] = cur
+    else
+        local replacing = (INITIALS[sym] and cur.init ~= nil)
+            or (MEDIALS[sym] and cur.med ~= nil)
+            or (FINALS[sym] and cur.fin ~= nil)
+        if not replacing and #self.parts >= MAX_SYMBOLS then
+            return true
+        end
+    end
+
+    if INITIALS[sym] then
+        cur.init = sym
+    elseif MEDIALS[sym] then
+        cur.med = sym
+    elseif FINALS[sym] then
+        cur.fin = sym
+    end
+
+    self:syncParts()
+    self:updateCandidates(0)
+    return true
+end
+
+function BopomofoComposition:addChar(key)
+    if self.keyboard.keyboard_layer > 2 then return false end
+    if key == " " and #self.syllables > 0 then
+        if self:canMarkFirstTone() then
+            local Dictionary = require("ui/data/keyboardlayouts/bopomofo_dictionary")
+            local first_tone_code = syllablesToCode(self.syllables) .. "ˉ"
+            local has_first_tone = Dictionary.hasExact and Dictionary.hasExact(first_tone_code)
+                or (not Dictionary.hasExact and #Dictionary.lookup(first_tone_code, 1, 0, self.simplified, true) > 0)
+            if has_first_tone then
+                self.syllables[#self.syllables].tone = "ˉ"
+                self:syncParts()
+                self:updateCandidates(0)
+                return true
+            end
+        end
+        if #self.candidates > 0 then
+            self:choose(1, true)
         end
         return true
     end
     if self.phonetic_keys[key] then
-        if #self.parts < MAX_SYMBOLS and (not TONES[key] or self:canMarkFirstTone()) then
-            table.insert(self.parts, key)
-            self:updateCandidates(0)
-        end
-        return true
+        return self:feedSymbol(key)
     end
-    if #self.parts > 0 then
-        local chosen = self:choose(1, key == "\n")
-        return key == "\n" or not chosen
+    if #self.syllables > 0 then
+        if key == "\n" then
+            self:choose(1, true)
+            return true
+        end
+        local chosen = self:choose(1, false)
+        if not chosen then
+            return true
+        end
+        while #self.syllables > 0 and self:choose(1, false) do end
+        return #self.syllables > 0
     end
     return false
 end
 
-function ZhuyinComposition:hideKeyboard()
+function BopomofoComposition:hideKeyboard()
     self.preserve_on_hide = true
     if self.keyboard:isVisible() and not self.keyboard.lock_visibility then
         self.keyboard:onClose()
@@ -175,7 +366,7 @@ function ZhuyinComposition:hideKeyboard()
     self.preserve_on_hide = nil
 end
 
-function ZhuyinComposition:onKeyboardHidden()
+function BopomofoComposition:onKeyboardHidden()
     if self.preserve_on_hide then
         self.expanded = nil
         self.page_offsets = {}
@@ -184,7 +375,7 @@ function ZhuyinComposition:onKeyboardHidden()
     end
 end
 
-function ZhuyinComposition:setExpanded(expanded)
+function BopomofoComposition:setExpanded(expanded)
     self.expanded = expanded or nil
     self.keyboard.selected = { x = 1, y = self.expanded and 1 or 2 }
     self.page_offsets = {}
@@ -192,7 +383,7 @@ function ZhuyinComposition:setExpanded(expanded)
     self.keyboard:_refresh(false)
 end
 
-function ZhuyinComposition:bindScriptKey(key)
+function BopomofoComposition:bindScriptKey(key)
     local label_widget = getLabelWidget(key)
     key.skiptap = true
     if label_widget then
@@ -210,7 +401,7 @@ function ZhuyinComposition:bindScriptKey(key)
     end
 end
 
-function ZhuyinComposition:attachPanel(VirtualKey, container, layout, width, height, gap)
+function BopomofoComposition:attachPanel(VirtualKey, container, layout, width, height, gap)
     self.space_key = nil
     self.panel_expanded = self.expanded
     self.replacePanel = nil
@@ -241,7 +432,7 @@ function ZhuyinComposition:attachPanel(VirtualKey, container, layout, width, hei
     end
 end
 
-function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, gap)
+function BopomofoComposition:addPanel(VirtualKey, group, layout, width, height, gap)
     if self.keyboard.keyboard_layer > 2 then
         layout[#layout + 1] = {}
         group[#group + 1] = VerticalSpan:new{ width = height + gap }
@@ -251,16 +442,31 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
     local row_limit = self.expanded and math.max(1, math.min(self.keyboard.key_rows - 1,
         math.floor((self.keyboard.height - height - gap) / (height + gap)))) or 1
     local control_width = math.floor(width / 11)
-    local code = table.concat(self.parts)
+    local code = syllablesToCode(self.syllables)
+    self.candidate_consume = #self.syllables
+    self.active_code = code
     local preview_width = code ~= "" and not self.expanded and 2 * control_width or 0
     local usable_width = width - (self.expanded and 0 or control_width + gap)
     if preview_width > 0 then usable_width = usable_width - preview_width - gap end
     local columns = math.min(MAX_CANDIDATES, math.floor((usable_width + gap) / (control_width + gap)))
     local entries = {}
     if code ~= "" then
-        local Dictionary = require("ui/data/keyboardlayouts/zhuyin_dictionary")
-        entries = Dictionary.lookup(code, row_limit * columns + 1,
-            self.offset, self.simplified)
+        local Dictionary = require("ui/data/keyboardlayouts/bopomofo_dictionary")
+        local limit = row_limit * columns + 1
+        local exact_only = isIncompleteInitialOnly(self.syllables)
+        entries = Dictionary.lookup(code, limit, self.offset, self.simplified, exact_only)
+        if #entries == 0 and #self.syllables > 1 then
+            for len = #self.syllables - 1, 1, -1 do
+                local prefix_code = syllablesToCode(self.syllables, len)
+                local prefix_entries = Dictionary.lookup(prefix_code, limit, self.offset, self.simplified, true)
+                if #prefix_entries > 0 then
+                    entries = prefix_entries
+                    self.candidate_consume = len
+                    self.active_code = prefix_code
+                    break
+                end
+            end
+        end
     end
 
     local padding = HorizontalSpan:new{ width = gap }
@@ -297,7 +503,7 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
 
     self.candidates = {}
     local index = 1
-    local face = Font:getFace("infont", G_reader_settings:readSetting("keyboard_key_font_size", 22))
+    local face = nil
     for _ = 1, row_limit do
         startRow()
         local available = usable_width
@@ -312,10 +518,18 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         end
         while entries[index] and index - row_start < columns do
             local label = entries[index]
-            local measure = TextWidget:new{ text = label, face = face }
-            local key_width = math.min(usable_width, math.max(control_width,
-                measure:getWidth() + 2 * Size.padding.small))
-            measure:free()
+            local key_width
+            if isSingleChar(label) then
+                key_width = control_width
+            else
+                if not face then
+                    face = Font:getFace("infont", G_reader_settings:readSetting("keyboard_key_font_size", 22))
+                end
+                local measure = TextWidget:new{ text = label, face = face }
+                key_width = math.min(usable_width, math.max(control_width,
+                    measure:getWidth() + 2 * Size.padding.small))
+                measure:free()
+            end
             if available < key_width then break end
             candidate_widths[#candidate_widths + 1] = key_width
             available = available - key_width - gap
@@ -324,7 +538,7 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
         local count = #candidate_widths
         if count > 0 then
             if self.offset == 0 and row_start == 1 and count > 1 then
-                local remembered = History.get(code, self.simplified)
+                local remembered = History.get(self.active_code or code, self.simplified)
                 -- Move only a candidate that already fits in this row.
                 for position = 2, count do
                     if entries[position] == remembered then
@@ -395,4 +609,4 @@ function ZhuyinComposition:addPanel(VirtualKey, group, layout, width, height, ga
     end
 end
 
-return ZhuyinComposition
+return BopomofoComposition

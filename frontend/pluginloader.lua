@@ -32,6 +32,7 @@ local BUILTIN_PLUGINS = {
     ["autowarmth"] = true,
     ["batterystat"] = true,
     ["bookshortcuts"] = true,
+    ["bopomofo"] = true,
     ["calibre"] = true,
     ["cloudstorage"] = true,
     ["coverbrowser"] = true,
@@ -61,7 +62,6 @@ local BUILTIN_PLUGINS = {
     ["timesync"] = true,
     ["vocabbuilder"] = true,
     ["wallabag"] = true,
-    ["zhuyin"] = true,
 }
 
 local DEPRECATION_MESSAGES = {

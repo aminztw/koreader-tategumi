@@ -1,7 +1,7 @@
 --[[--
-Standalone Zhuyin (Bopomofo) virtual keyboard plugin for KOReader.
+Standalone Bopomofo (Zhuyin) virtual keyboard plugin for KOReader.
 
-@module koplugin.zhuyin
+@module koplugin.bopomofo
 --]]--
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -25,13 +25,69 @@ local time = require("ui/time")
 local Screen = Device.screen
 local T = ffiUtil.template
 
-local ZhuyinPlugin = WidgetContainer:extend{
-    name = "zhuyin",
+local LAYOUT_ID = "zh_TW_bopomofo"
+local LEGACY_LAYOUT_ID = "zh_TW_zhuyin"
+local LEGACY_SETTING_KEYS = {
+    { "keyboard_zhuyin_simplified", "keyboard_bopomofo_simplified" },
+    { "keyboard_zhuyin_remember_choices", "keyboard_bopomofo_remember_choices" },
+    { "keyboard_zhuyin_choice_history", "keyboard_bopomofo_choice_history" },
 }
 
-if VirtualKeyboard.lang_to_keyboard_layout.zh_TW_zhuyin then
-    logger.info("Zhuyin keyboard already registered; skipping plugin patch")
-    return ZhuyinPlugin
+local BopomofoPlugin = WidgetContainer:extend{
+    name = "bopomofo",
+}
+
+local function migrateLegacySettings(settings)
+    if type(settings) ~= "table" then return end
+
+    if settings:readSetting("keyboard_layout") == LEGACY_LAYOUT_ID then
+        settings:saveSetting("keyboard_layout", LAYOUT_ID)
+    end
+    if settings:readSetting("keyboard_layout_default") == LEGACY_LAYOUT_ID then
+        settings:saveSetting("keyboard_layout_default", LAYOUT_ID)
+    end
+
+    local keyboard_layouts = settings:readSetting("keyboard_layouts")
+    if type(keyboard_layouts) == "table" then
+        local migrated_layouts = {}
+        local seen = {}
+        local changed = false
+        for _, layout in ipairs(keyboard_layouts) do
+            local mapped = layout == LEGACY_LAYOUT_ID and LAYOUT_ID or layout
+            if mapped ~= layout then
+                changed = true
+            end
+            if not seen[mapped] then
+                seen[mapped] = true
+                table.insert(migrated_layouts, mapped)
+            elseif mapped == LAYOUT_ID then
+                changed = true
+            end
+        end
+        if changed then
+            settings:saveSetting("keyboard_layouts", migrated_layouts)
+        end
+    end
+
+    for _, pair in ipairs(LEGACY_SETTING_KEYS) do
+        local old_key, new_key = pair[1], pair[2]
+        if settings:has(old_key) then
+            if not settings:has(new_key) then
+                settings:saveSetting(new_key, settings:readSetting(old_key))
+            end
+            settings:delSetting(old_key)
+        end
+    end
+end
+
+BopomofoPlugin.migrateLegacySettings = migrateLegacySettings
+if G_reader_settings then
+    migrateLegacySettings(G_reader_settings)
+end
+
+if VirtualKeyboard.lang_to_keyboard_layout[LAYOUT_ID] then
+    logger.info("Bopomofo keyboard already registered; skipping plugin patch")
+    return BopomofoPlugin
 end
 
 local function findUpvalue(fn, target_name)
@@ -44,17 +100,17 @@ end
 
 local VirtualKey = findUpvalue(VirtualKeyboard.addKeys, "VirtualKey")
 if type(VirtualKey) ~= "table" then
-    logger.warn("ZhuyinPlugin: unable to locate VirtualKey upvalue; plugin disabled")
-    return ZhuyinPlugin
+    logger.warn("BopomofoPlugin: unable to locate VirtualKey upvalue; plugin disabled")
+    return BopomofoPlugin
 end
 
 local plugin_dir = debug.getinfo(1, "S").source:sub(2):match("^(.*)[/\\]") or "."
 local module_files = {
-    { "ui/data/keyboardlayouts/zhuyin_l10n", "zhuyin_l10n.lua" },
-    { "ui/data/keyboardlayouts/zhuyin_history", "zhuyin_history.lua" },
-    { "ui/data/keyboardlayouts/zhuyin_dictionary", "zhuyin_dictionary.lua" },
-    { "ui/data/keyboardlayouts/zhuyin_composition", "zhuyin_composition.lua" },
-    { "ui/data/keyboardlayouts/zh_TW_keyboard", "zh_TW_keyboard.lua" },
+    { "ui/data/keyboardlayouts/bopomofo_l10n", "bopomofo_l10n.lua" },
+    { "ui/data/keyboardlayouts/bopomofo_history", "bopomofo_history.lua" },
+    { "ui/data/keyboardlayouts/bopomofo_dictionary", "bopomofo_dictionary.lua" },
+    { "ui/data/keyboardlayouts/bopomofo_composition", "bopomofo_composition.lua" },
+    { "ui/data/keyboardlayouts/bopomofo_keyboard", "bopomofo_keyboard.lua" },
 }
 for _, entry in ipairs(module_files) do
     local module_name, file_name = entry[1], entry[2]
@@ -63,13 +119,18 @@ for _, entry in ipairs(module_files) do
     end
 end
 
-Language.language_names.zh_TW_zhuyin = Language.language_names.zh_TW_zhuyin or "中文（注音）"
-VirtualKeyboard.lang_to_keyboard_layout.zh_TW_zhuyin = "zh_TW_keyboard"
-VirtualKeyboard.lang_has_submenu.zh_TW_zhuyin = true
-if not VirtualKeyboard.getLayoutShortName then
-    function VirtualKeyboard:getLayoutShortName(lang)
-        return lang == "zh_TW_zhuyin" and "ㄅ" or lang:sub(1, 2)
+Language.language_names[LAYOUT_ID] = Language.language_names[LAYOUT_ID] or "中文（注音）"
+VirtualKeyboard.lang_to_keyboard_layout[LAYOUT_ID] = "bopomofo_keyboard"
+VirtualKeyboard.lang_has_submenu[LAYOUT_ID] = true
+local orig_get_short_name = VirtualKeyboard.getLayoutShortName
+function VirtualKeyboard:getLayoutShortName(lang)
+    if lang == LAYOUT_ID then
+        return "ㄅ"
     end
+    if orig_get_short_name then
+        return orig_get_short_name(self, lang)
+    end
+    return lang:sub(1, 2)
 end
 
 local orig_key_init = VirtualKey.init
@@ -91,8 +152,8 @@ function VirtualKey:genKeyboardLayoutKeyChars()
     local keyboard_layouts = G_reader_settings:readSetting("keyboard_layouts", {})
     local positions = { "northeast", "north", "northwest", "west" }
     for i = 1, #keyboard_layouts do
-        if keyboard_layouts[i] == "zh_TW_zhuyin" and positions[i] then
-            key_chars[positions[i]] = self.keyboard:getLayoutShortName("zh_TW_zhuyin")
+        if keyboard_layouts[i] == LAYOUT_ID and positions[i] then
+            key_chars[positions[i]] = self.keyboard:getLayoutShortName(LAYOUT_ID)
         end
     end
     return key_chars
@@ -103,9 +164,9 @@ if ok_menu and type(menu_kb) == "table" and menu_kb[1] and menu_kb[1].sub_item_t
     local orig_submenu_func = menu_kb[1].sub_item_table_func
     menu_kb[1].sub_item_table_func = function(...)
         local items = orig_submenu_func(...)
-        local lang_name = Language:getLanguageName("zh_TW_zhuyin")
-        local old_text = T("%1 (%2)", lang_name, ("zh_TW_zhuyin"):sub(1, 2))
-        local new_text = T("%1 (%2)", lang_name, VirtualKeyboard:getLayoutShortName("zh_TW_zhuyin"))
+        local lang_name = Language:getLanguageName(LAYOUT_ID)
+        local old_text = T("%1 (%2)", lang_name, LAYOUT_ID:sub(1, 2))
+        local new_text = T("%1 (%2)", lang_name, VirtualKeyboard:getLayoutShortName(LAYOUT_ID))
         for _, item in ipairs(items) do
             if item.text == old_text then
                 item.text = new_text
@@ -355,4 +416,4 @@ if ok_inputtext and type(InputText) == "table" and InputText.initKeyboard then
     end
 end
 
-return ZhuyinPlugin
+return BopomofoPlugin

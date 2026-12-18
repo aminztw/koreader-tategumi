@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the bundled Zhuyin dictionary from pinned McBopomofo and OpenCC data.
+"""Build the bundled Bopomofo dictionary from pinned McBopomofo and OpenCC data.
 
 The source checkouts are fetched only while regenerating the artifact. The reader
 uses the tracked SQLite file and never needs network access.
@@ -22,7 +22,7 @@ OPENCC_REPOSITORY = "https://github.com/BYVoid/OpenCC.git"
 OPENCC_REVISION = "556ed22496d650bd0b13b6c163be9814637970ae"  # ver.1.1.9
 TONE_MARKS = "ˉˊˇˋ˙"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "plugins/zhuyin.koplugin/zhuyin_dictionary.sqlite3"
+OUTPUT = ROOT / "plugins/bopomofo.koplugin/bopomofo_dictionary.sqlite3"
 
 
 def source_directory(repo: pathlib.Path, revision: str, directory: str, files: tuple[str, ...]) -> pathlib.Path:
@@ -155,7 +155,7 @@ def main() -> None:
     parser.add_argument("--opencc-source", type=pathlib.Path, help="OpenCC 1.1.9 checkout at the pinned commit")
     parser.add_argument("--output", type=pathlib.Path, default=OUTPUT)
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="zhuyin-data-") as temp:
+    with tempfile.TemporaryDirectory(prefix="bopomofo-data-") as temp:
         workspace = pathlib.Path(temp)
         repo = args.source or clone_source(workspace / "McBopomofo", REPOSITORY, "3.1.1")
         opencc_repo = args.opencc_source or clone_source(workspace / "OpenCC", OPENCC_REPOSITORY, "ver.1.1.9")

@@ -2,8 +2,8 @@ local _ = require("gettext")
 
 local translations = {
     zh_TW = {
-        ["Zhuyin keyboard"] = "注音鍵盤",
-        ["Traditional Chinese Zhuyin (Bopomofo) virtual keyboard with offline phrase dictionary, Traditional/Simplified switching, and choice history."] =
+        ["Bopomofo (Zhuyin) keyboard"] = "注音鍵盤",
+        ["Traditional Chinese Bopomofo (Zhuyin) virtual keyboard with offline phrase dictionary, Traditional/Simplified switching, and choice history."] =
             "繁體中文注音虛擬鍵盤，內建離線詞庫、繁簡切換與選字記憶。",
         ["First tone"] = "一聲",
         ["Return to Zhuyin"] = "返回注音",
@@ -13,8 +13,8 @@ local translations = {
             "要清除繁體和簡體模式的注音選字紀錄嗎？",
     },
     zh_CN = {
-        ["Zhuyin keyboard"] = "注音键盘",
-        ["Traditional Chinese Zhuyin (Bopomofo) virtual keyboard with offline phrase dictionary, Traditional/Simplified switching, and choice history."] =
+        ["Bopomofo (Zhuyin) keyboard"] = "注音键盘",
+        ["Traditional Chinese Bopomofo (Zhuyin) virtual keyboard with offline phrase dictionary, Traditional/Simplified switching, and choice history."] =
             "繁体中文注音虚拟键盘，内置离线词库、繁简切换与选字记忆。",
         ["First tone"] = "一声",
         ["Return to Zhuyin"] = "返回注音",

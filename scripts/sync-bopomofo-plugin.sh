@@ -3,20 +3,20 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-DEST_DIR="${REPO_ROOT}/plugins/zhuyin.koplugin"
-RELEASE_BASE_URL="https://github.com/aminztw/zhuyin.koplugin/releases"
+DEST_DIR="${REPO_ROOT}/plugins/bopomofo.koplugin"
+RELEASE_BASE_URL="https://github.com/aminztw/bopomofo.koplugin/releases"
 
 RUNTIME_FILES=(
     "_meta.lua"
     "main.lua"
-    "zh_TW_keyboard.lua"
-    "zhuyin_composition.lua"
-    "zhuyin_dictionary.lua"
-    "zhuyin_dictionary.sqlite3"
-    "zhuyin_history.lua"
-    "zhuyin_l10n.lua"
+    "bopomofo_keyboard.lua"
+    "bopomofo_composition.lua"
+    "bopomofo_dictionary.lua"
+    "bopomofo_dictionary.sqlite3"
+    "bopomofo_history.lua"
+    "bopomofo_l10n.lua"
     "LICENSE"
-    "ZHUYIN_DICTIONARY_CREDITS.md"
+    "BOPOMOFO_DICTIONARY_CREDITS.md"
     "licenses/LIBTABE-COPYING.txt"
     "licenses/MCBOPOMOFO-MIT.txt"
     "licenses/OPENCC-APACHE-2.0.txt"
@@ -41,29 +41,29 @@ trap cleanup EXIT
 
 usage() {
     cat <<'EOF'
-Usage: scripts/sync-zhuyin-plugin.sh [OPTIONS] [SOURCE_DIR]
+Usage: scripts/sync-bopomofo-plugin.sh [OPTIONS] [SOURCE_DIR]
 
-Sync or drift-check plugins/zhuyin.koplugin/ against the standalone
-zhuyin.koplugin repository or a GitHub Release archive.
+Sync or drift-check plugins/bopomofo.koplugin/ against the standalone
+bopomofo.koplugin repository or a GitHub Release archive.
 
 Options:
   --check                 Compare files without modifying the working tree.
-  --from-release [TAG]    Fetch zhuyin.koplugin.zip from GitHub Releases
+  --from-release [TAG]    Fetch bopomofo.koplugin.zip from GitHub Releases
                           (defaults to "latest"; verify SHA-256 checksum).
   -h, --help              Show this help message.
 
 Arguments:
-  SOURCE_DIR              Local zhuyin.koplugin directory
-                          (defaults to ../zhuyin.koplugin).
+  SOURCE_DIR              Local bopomofo.koplugin directory
+                          (defaults to ../bopomofo.koplugin).
 EOF
 }
 
 verify_sha256() {
     local dir="${1}"
     if command -v sha256sum >/dev/null 2>&1; then
-        (cd "${dir}" && sha256sum -c zhuyin.koplugin.zip.sha256)
+        (cd "${dir}" && sha256sum -c bopomofo.koplugin.zip.sha256)
     elif command -v shasum >/dev/null 2>&1; then
-        (cd "${dir}" && shasum -a 256 -c zhuyin.koplugin.zip.sha256)
+        (cd "${dir}" && shasum -a 256 -c bopomofo.koplugin.zip.sha256)
     else
         echo "Error: neither sha256sum nor shasum is installed." >&2
         exit 1
@@ -118,14 +118,14 @@ if [[ "${FROM_RELEASE}" -eq 1 ]]; then
     else
         download_prefix="${RELEASE_BASE_URL}/download/${RELEASE_TAG}"
     fi
-    curl -fsSL -o "${TMP_DIR}/zhuyin.koplugin.zip" "${download_prefix}/zhuyin.koplugin.zip"
-    curl -fsSL -o "${TMP_DIR}/zhuyin.koplugin.zip.sha256" "${download_prefix}/zhuyin.koplugin.zip.sha256"
+    curl -fsSL -o "${TMP_DIR}/bopomofo.koplugin.zip" "${download_prefix}/bopomofo.koplugin.zip"
+    curl -fsSL -o "${TMP_DIR}/bopomofo.koplugin.zip.sha256" "${download_prefix}/bopomofo.koplugin.zip.sha256"
     verify_sha256 "${TMP_DIR}"
-    unzip -q "${TMP_DIR}/zhuyin.koplugin.zip" -d "${TMP_DIR}/unpacked"
-    SOURCE_DIR="${TMP_DIR}/unpacked/zhuyin.koplugin"
+    unzip -q "${TMP_DIR}/bopomofo.koplugin.zip" -d "${TMP_DIR}/unpacked"
+    SOURCE_DIR="${TMP_DIR}/unpacked/bopomofo.koplugin"
 else
     if [[ -z "${SOURCE_DIR}" ]]; then
-        SOURCE_DIR="${REPO_ROOT}/../zhuyin.koplugin"
+        SOURCE_DIR="${REPO_ROOT}/../bopomofo.koplugin"
     fi
 fi
 
@@ -156,10 +156,10 @@ if [[ "${CHECK_ONLY}" -eq 1 ]]; then
     drift=0
     for rel in "${RUNTIME_FILES[@]}"; do
         if [[ ! -f "${DEST_DIR}/${rel}" ]]; then
-            echo "MISSING: plugins/zhuyin.koplugin/${rel}" >&2
+            echo "MISSING: plugins/bopomofo.koplugin/${rel}" >&2
             drift=1
         elif ! cmp -s "${SOURCE_DIR}/${rel}" "${DEST_DIR}/${rel}"; then
-            echo "DIFF: plugins/zhuyin.koplugin/${rel}" >&2
+            echo "DIFF: plugins/bopomofo.koplugin/${rel}" >&2
             drift=1
         fi
     done
@@ -167,7 +167,7 @@ if [[ "${CHECK_ONLY}" -eq 1 ]]; then
         while IFS= read -r existing_path; do
             rel="${existing_path#"${DEST_DIR}/"}"
             if ! is_allowed_file "${rel}"; then
-                echo "EXTRA: plugins/zhuyin.koplugin/${rel}" >&2
+                echo "EXTRA: plugins/bopomofo.koplugin/${rel}" >&2
                 drift=1
             fi
         done < <(find "${DEST_DIR}" -type f | sort)
@@ -175,11 +175,11 @@ if [[ "${CHECK_ONLY}" -eq 1 ]]; then
     if [[ "${drift}" -ne 0 ]]; then
         exit 1
     fi
-    echo "OK: plugins/zhuyin.koplugin matches ${SOURCE_DIR} (${#RUNTIME_FILES[@]} files)"
+    echo "OK: plugins/bopomofo.koplugin matches ${SOURCE_DIR} (${#RUNTIME_FILES[@]} files)"
     exit 0
 fi
 
-STAGE_DIR="$(mktemp -d "${REPO_ROOT}/plugins/.zhuyin.koplugin.sync.XXXXXXXX")"
+STAGE_DIR="$(mktemp -d "${REPO_ROOT}/plugins/.bopomofo.koplugin.sync.XXXXXXXX")"
 for rel in "${RUNTIME_FILES[@]}"; do
     mkdir -p "${STAGE_DIR}/$(dirname "${rel}")"
     cp "${SOURCE_DIR}/${rel}" "${STAGE_DIR}/${rel}"
@@ -188,4 +188,4 @@ rm -rf "${DEST_DIR}"
 mv "${STAGE_DIR}" "${DEST_DIR}"
 STAGE_DIR=""
 
-echo "Synced ${#RUNTIME_FILES[@]} files into plugins/zhuyin.koplugin from ${SOURCE_DIR}"
+echo "Synced ${#RUNTIME_FILES[@]} files into plugins/bopomofo.koplugin from ${SOURCE_DIR}"
