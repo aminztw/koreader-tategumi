@@ -20,7 +20,7 @@ describe("Bopomofo virtual keyboard", function()
     local function press(keyboard, name)
         for _, row in ipairs(keyboard.layout) do
             for _, key in ipairs(row) do
-                if key.key == name or key.label == name then
+                if key.callback and (key.key == name or key.label == name) then
                     key:onTapSelect(true)
                     return
                 end
@@ -396,18 +396,18 @@ describe("Bopomofo virtual keyboard", function()
         local expected_digits = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-" }
         for col, digit in ipairs(expected_digits) do
             local key = keyboard.layout[2][col]
-            assert.is_nil(key.alt_label)
+            assert.equals(digit, key.alt_label)
             assert.equals(digit, key.key_chars.north)
-            key:swipe_callback({ direction = "north" })
+            key.swipe_callback({ direction = "north" })
         end
         local comma = keyboard.layout[3][11]
         local period = keyboard.layout[4][11]
-        assert.is_nil(comma.alt_label)
-        assert.is_nil(period.alt_label)
-        comma:swipe_callback({ direction = "north" })
-        comma:swipe_callback({ direction = "east" })
-        comma:swipe_callback({ direction = "southwest" })
-        period:swipe_callback({ direction = "north" })
+        assert.equals("！", comma.alt_label)
+        assert.equals("？", period.alt_label)
+        comma.swipe_callback({ direction = "north" })
+        comma.swipe_callback({ direction = "east" })
+        comma.swipe_callback({ direction = "southwest" })
+        period.swipe_callback({ direction = "north" })
         assert.equals("1234567890-！「」？", inputbox:getText())
     end)
 

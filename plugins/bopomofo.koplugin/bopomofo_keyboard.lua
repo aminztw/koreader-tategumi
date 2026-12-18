@@ -18,6 +18,7 @@ local row1_digits = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-" }
 local comma_key = {
     "，",
     north = "！",
+    alt_label = "！",
     northwest = "、",
     northeast = "：",
     west = "；",
@@ -29,6 +30,7 @@ local comma_key = {
 local period_key = {
     "。",
     north = "？",
+    alt_label = "？",
     northwest = "（",
     northeast = "）",
     west = "《",
@@ -44,7 +46,7 @@ for i, row in ipairs(rows) do
     for j, zhuyin in ipairs(row) do
         local letter = latin[i]:sub(j, j)
         local symbol = symbols[i][j]
-        local zhuyin_key = i == 1 and { zhuyin, north = row1_digits[j] } or zhuyin
+        local zhuyin_key = i == 1 and { zhuyin, north = row1_digits[j], alt_label = row1_digits[j] } or zhuyin
         keys[i][j] = { zhuyin_key, zhuyin_key, symbol, symbol, letter:upper(), letter, symbol, symbol }
         phonetic_keys[zhuyin] = true
     end
