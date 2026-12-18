@@ -2,17 +2,20 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)。
 
-## 開發中（尚未發布正式版）
+## v2026.12.18-zh_TW（2026-12-18）
 
 - 注音輸入法改為內建外掛 `zhuyin.koplugin`（同步自獨立外掛 [aminztw/zhuyin.koplugin](https://github.com/aminztw/zhuyin.koplugin) `v1.0.0`），並還原上游鍵盤核心檔修改；全新安裝維持預設使用「中文（注音） (ㄅ)」，既有設定與選字記憶完整保留。
 - 新增 Kobo USB 跨平台一鍵安裝／修復腳本（支援 macOS／Linux／Windows）與 Kobo 退出防呆說明，並重新整理繁中安裝指南與加入模擬器截圖。
 - 同步上游 `m-tky/koreader-base` CJK 詞典切詞修正與每週自動同步上游流程。
+- 升級分支 GitHub Actions 工作流程至 Node 24 版本並新增 `zhuyin.koplugin` 同步腳本。
 
 ## v2026.12.13-2-zh_TW（2026-12-13）
 
 - 改善「英數縱中橫」對英文句子的判斷。例如 `I have 3D books.` 中的 `I` 和 `3D` 會沿用英文排版，中文「支援 5G 網路」中的 `5G` 仍會合排。
 - 補上「英數縱中橫」選項與說明的日文及簡體中文翻譯。
 - 補齊取消操作及雲端上傳、下載提示的繁中翻譯。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.13-2-zh_TW)
 
 ## v2026.12.13-1-zh_TW（2026-12-13）
 
