@@ -2,12 +2,20 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)。
 
+## v2026.12.19-zh_TW（2026-12-19）
+
+- 內建注音外掛更名為 `bopomofo.koplugin`（同步自獨立外掛 [aminztw/bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) `v2.0.1`），鍵盤識別碼改為 `zh_TW_bopomofo`，並自動遷移舊版 `zh_TW_zhuyin` 設定與選字記憶；若從 `v2026.12.18-zh_TW` 覆蓋升級，請刪除舊資料夾 `plugins/zhuyin.koplugin/`。
+- 強化注音輸入體驗與反應速度：新增同音節內同位修正（打錯聲母／介音／韻母／聲調可直接覆寫）、多音節漸進選字、首排上滑輸入數字（含鍵面提示）與 `，`／`。` 滑動常用全形標點，並最佳化候選查詢、詞彙快取與畫面重繪效能。
+- 更新繁中說明文件、注音鍵盤模擬器截圖與注音單元測試。
+
 ## v2026.12.18-zh_TW（2026-12-18）
 
 - 注音輸入法改為內建外掛 `zhuyin.koplugin`（同步自獨立外掛 [aminztw/zhuyin.koplugin](https://github.com/aminztw/zhuyin.koplugin) `v1.0.0`），並還原上游鍵盤核心檔修改；全新安裝維持預設使用「中文（注音） (ㄅ)」，既有設定與選字記憶完整保留。
 - 新增 Kobo USB 跨平台一鍵安裝／修復腳本（支援 macOS／Linux／Windows）與 Kobo 退出防呆說明，並重新整理繁中安裝指南與加入模擬器截圖。
 - 同步上游 `m-tky/koreader-base` CJK 詞典切詞修正與每週自動同步上游流程。
 - 升級分支 GitHub Actions 工作流程至 Node 24 版本並新增 `zhuyin.koplugin` 同步腳本。
+
+[Git 標籤](https://github.com/aminztw/koreader-tategumi/tree/v2026.12.18-zh_TW)
 
 ## v2026.12.13-2-zh_TW（2026-12-13）
 
