@@ -252,7 +252,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 - **預設已啟用**：全新安裝已內建並預設使用「**中文（注音） (ㄅ)**」大千注音鍵盤（密碼／數字欄會自動切回英文）；從舊版升級若未顯示，到「裝置 → 鍵盤 → 鍵盤配置」勾選（長按可設為預設），或長按鍵盤 🌐 切換。
 - **操作方式**：四排等寬鍵位，無聲調可用空白鍵標一聲，點候選確認（或按換行選首選）；候選每排最多 8 個，點 `⌄` 可展開最多五排，右下角 `↓⌨` 可收起鍵盤。
 - **離線繁簡切換**：組字時點空白鍵左側的 `繁` / `简` 即可即時切換（例如 `ㄒㄩㄝˊㄒㄧㄠˋ` →「學校」或「学校」），並會記住上次選擇。
-- **想在原版 KOReader 單獨裝注音？** 如果你不需直排增強功能、只想在原版 KOReader（或上游 `m-tky/koreader-tategumi`）使用注音鍵盤，可直接安裝獨立外掛 [koreader-zhuyin.koplugin](https://github.com/aminztw/koreader-zhuyin.koplugin)。
+- **想在原版 KOReader 單獨裝注音？** 如果你不需直排增強功能、只想在原版 KOReader（或上游 `m-tky/koreader-tategumi`）使用注音鍵盤，可直接安裝獨立外掛 [zhuyin.koplugin](https://github.com/aminztw/zhuyin.koplugin)。
 
 <details>
 <summary>進階：關閉或清除注音選字記憶</summary>
