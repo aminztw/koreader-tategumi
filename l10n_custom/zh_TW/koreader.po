@@ -26952,3 +26952,114 @@ msgstr "要繼續上傳嗎？"
 
 msgid "Upload cancelled."
 msgstr "已取消上傳。"
+
+#: frontend/apps/reader/modules/readerbookmark.lua:90
+msgid "Annotations"
+msgstr "註解"
+
+#: frontend/apps/reader/modules/readerbookmark.lua:249
+msgid "date/time"
+msgstr "日期/時間"
+
+#: frontend/apps/reader/modules/readerbookmark.lua:289
+msgid "Show color in side line"
+msgstr "以側邊線顯示顏色"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:47
+msgid "Notes"
+msgstr "筆記"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:48
+msgid "Page bookmarks"
+msgstr "頁面書籤"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:52
+msgid "date created"
+msgstr "建立時間"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:463
+msgid "Search query: %1"
+msgstr "搜尋字詞：%1"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:477
+msgid "Filtered by edited highlighted text"
+msgstr "依已編輯劃線文字篩選"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:479
+msgid "Filtered by current chapter"
+msgstr "依目前章節篩選"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:829
+msgid "Remove bookmarks"
+msgstr "移除書籤"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:845
+msgid "Remove notes"
+msgstr "移除筆記"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:905
+msgid "Remove bookmarks?"
+msgstr "要移除書籤嗎？"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:939
+msgid "Remove notes?"
+msgstr "要移除筆記嗎？"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1056
+msgid "Styles: %1"
+msgstr "樣式：%1 種"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1063
+msgid "Colors: %1"
+msgstr "顏色：%1 種"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1162
+msgid "Any type"
+msgstr "所有類型"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1183
+msgid "Edited text"
+msgstr "已編輯文字"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1289
+msgid "Export annotations for syncing"
+msgstr "匯出註解以供同步"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1352
+msgid "Book source: %1"
+msgstr "書籍來源：%1"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1636
+msgid "Any status"
+msgstr "所有狀態"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1806
+#: frontend/ui/widget/bookmarkbrowser.lua:1835
+msgid "Bookmark: %1 / %2"
+msgstr "書籤：%1 / %2"
+
+#: frontend/ui/widget/bookmarkbrowser.lua:1834
+msgid "Book: %1 / %2"
+msgstr "書籍：%1 / %2"
+
+#: plugins/newsdownloader.koplugin/main.lua:228
+msgid "Delete all items in download folder"
+msgstr "刪除下載資料夾中的所有項目"
+
+#: plugins/newsdownloader.koplugin/main.lua:234
+msgid ""
+"Are you sure you want to delete all items in the download folder?\n"
+"\n"
+"Everything in this folder will be deleted:"
+msgstr ""
+"確定要刪除下載資料夾中的所有項目嗎？\n"
+"\n"
+"此資料夾中的所有內容都會被刪除："
+
+#: plugins/newsdownloader.koplugin/main.lua:947
+msgid "The selected folder is not empty. Use this folder anyway?"
+msgstr "所選資料夾不是空的。仍要使用此資料夾嗎？"
+
+#: plugins/newsdownloader.koplugin/main.lua:948
+msgid "Use folder"
+msgstr "使用此資料夾"
