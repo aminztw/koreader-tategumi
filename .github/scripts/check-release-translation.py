@@ -8,6 +8,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 CATALOG = "l10n/zh_TW/koreader.mo"
+EXPECTED_CJK_FONT = "fonts/noto/NotoSansCJKtc-Regular.otf"
+FORBIDDEN_CJK_FONT = "fonts/noto/NotoSansCJKsc-Regular.otf"
 SOURCE_PO = Path("l10n_custom/zh_TW/koreader.po")
 
 
@@ -53,6 +55,29 @@ def read_catalog(package):
             return subprocess.check_output(["7z", "x", "-so", nested, CATALOG])
 
 
+def verify_cjk_font(package):
+    with ZipFile(package) as archive:
+        if package.suffix == ".zip":
+            entries = archive.namelist()
+        else:
+            with tempfile.TemporaryDirectory() as directory:
+                nested = archive.extract("assets/module/koreader.7z", directory)
+                listing = subprocess.check_output(["7z", "l", "-ba", "-slt", nested], text=True)
+                entries = [
+                    line[len("Path = "):]
+                    for line in listing.splitlines()
+                    if line.startswith("Path = ")
+                ]
+
+    def matches(relpath):
+        return [entry for entry in entries if entry == relpath or entry.endswith("/" + relpath)]
+
+    if len(matches(EXPECTED_CJK_FONT)) != 1:
+        raise SystemExit(f"{package}: expected exactly one {EXPECTED_CJK_FONT}")
+    if matches(FORBIDDEN_CJK_FONT):
+        raise SystemExit(f"{package}: unexpected {FORBIDDEN_CJK_FONT} found")
+
+
 if len(sys.argv) == 1:
     raise SystemExit("Provide at least one release ZIP or APK to verify.")
 
@@ -60,4 +85,5 @@ for argument in sys.argv[1:]:
     package = Path(argument)
     if canonicalize_mo(read_catalog(package)) != EXPECTED:
         raise SystemExit(f"{package}: incorrect Traditional Chinese catalog")
-    print(f"{package}: Traditional Chinese catalog verified")
+    verify_cjk_font(package)
+    print(f"{package}: Traditional Chinese catalog and CJK TC font verified")

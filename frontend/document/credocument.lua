@@ -29,7 +29,7 @@ local CreDocument = Document:extend{
     _smooth_scaling = false,
     _nightmode_images = true,
 
-    default_font = "Noto Sans CJK SC",
+    default_font = "Noto Sans CJK TC",
     monospace_font = "Droid Sans Mono",
     header_font = "Noto Sans",
 
@@ -42,7 +42,7 @@ local CreDocument = Document:extend{
     },
 
     -- Reasons for the fallback font ordering:
-    -- - Noto Sans CJK SC before FreeSans/Serif, as it has nice and larger
+    -- - Noto Sans CJK TC before FreeSans/Serif, as it has nice and larger
     --   symbol glyphs for Wikipedia EPUB headings than both Free fonts)
     -- - FreeSerif after most, has it has good coverage but smaller glyphs
     --   (and most other fonts are better looking)
@@ -57,7 +57,7 @@ local CreDocument = Document:extend{
     --   would override Noto Sans CJK good symbol glyphs with smaller ones
     --   (Noto Sans & Serif do not have these symbol glyphs).
     fallback_fonts = { -- const
-        "Noto Sans CJK SC",
+        "Noto Sans CJK TC",
         "Noto Naskh Arabic",
         "Noto Sans Devanagari UI",
         "Noto Sans Bengali UI",

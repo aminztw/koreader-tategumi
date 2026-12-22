@@ -13,17 +13,17 @@ local T = FFIUtil.template
 -- Duplicated from (and should be kept in sync with) ui/font.lua, but here
 -- by face name and there by font file/path name.
 local hardcoded_fallbacks = {
-    "Noto Sans CJK SC",
+    "Noto Sans CJK TC",
     "Noto Sans Arabic UI",
     "Noto Sans Devanagari UI",
     "Noto Sans Bengali UI",
 }
--- Add any user font after Noto Sans CJK SC in the menu
+-- Add any user font after Noto Sans CJK TC in the menu
 local additional_fallback_insert_indice = 2 -- (indice in the above list)
 
 local alt_name = {
     -- Make it clear this "CJK SC" font actually supports all other CJK variant
-    ["Noto Sans CJK SC"] = "Noto Sans CJK SC (TC, JA, KO)"
+    ["Noto Sans CJK TC"] = "Noto Sans CJK TC (SC, JA, KO)"
 }
 
 local fallback_candidates = nil

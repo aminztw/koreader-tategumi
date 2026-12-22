@@ -29,7 +29,7 @@ describe("Vertical rotation #rotation", function()
         local f = assert(io.open(path, "wb"))
         f:write([[<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja"><head><style>
 html, body { margin: 0; padding: 0; writing-mode: ]], mode, [[; }
-p { margin: 0; padding: 0; font-family: "Noto Sans CJK SC"; }
+p { margin: 0; padding: 0; font-family: "Noto Sans CJK TC"; }
 </style></head><body><p>]], character, [[</p></body></html>]])
         f:close()
         readerui = ReaderUI:new{
@@ -38,7 +38,7 @@ p { margin: 0; padding: 0; font-family: "Noto Sans CJK SC"; }
         }
         UIManager:show(readerui)
         local doc = readerui.document
-        doc:setFontFace("Noto Sans CJK SC")
+        doc:setFontFace("Noto Sans CJK TC")
         doc:setFontSize(48)
         doc:setVisiblePageCount(1)
         readerui.rolling:onUpdatePos()

@@ -22,7 +22,7 @@ describe("Vertical text: Latin ruby uses horizontal advance #latin_ruby_advance"
         local f = assert(io.open(path, "wb"))
         f:write([[<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja"><head><style>
 html, body { margin: 0; padding: 0; writing-mode: vertical-rl; }
-p { margin: 0; text-align: left; font-family: "Noto Sans CJK SC"; }
+p { margin: 0; text-align: left; font-family: "Noto Sans CJK TC"; }
 rt { font-size: 50%; }
 </style></head><body>
 <p>甲Nachbild乙</p>

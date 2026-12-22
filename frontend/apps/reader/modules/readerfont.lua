@@ -223,10 +223,33 @@ function ReaderFont:onSetDimensions(dimen)
     self.dimen = dimen
 end
 
+local function migrateLegacyBuiltInFont(face)
+    if face ~= "Noto Sans CJK SC" then
+        return face
+    end
+    cre = cre or require("document/credocument"):engineInit()
+    for _, available in ipairs(cre.getFontFaces()) do
+        if available == "Noto Sans CJK SC" then
+            return face
+        end
+    end
+    return "Noto Sans CJK TC"
+end
+
 function ReaderFont:onReadSettings(config)
-    self.font_face = config:readSetting("font_face")
-                  or G_reader_settings:readSetting("cre_font")
-                  or self.ui.document.default_font
+    local global_font = G_reader_settings:readSetting("cre_font")
+    if global_font == "Noto Sans CJK SC" then
+        local migrated_global = migrateLegacyBuiltInFont(global_font)
+        if migrated_global ~= global_font then
+            G_reader_settings:saveSetting("cre_font", migrated_global)
+            global_font = migrated_global
+        end
+    end
+    self.font_face = migrateLegacyBuiltInFont(
+        config:readSetting("font_face")
+        or global_font
+        or self.ui.document.default_font
+    )
     self.ui.document:setFontFace(self.font_face)
 
     local header_font = G_reader_settings:readSetting("header_font") or self.ui.document.header_font

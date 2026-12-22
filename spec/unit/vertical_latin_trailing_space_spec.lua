@@ -41,7 +41,7 @@ p { margin: 0; text-align: justify; }
         fastforward_ui_events()
         local doc = readerui.document
         doc._document:resetVertTrailingSpaceTrim()
-        doc:setFontFace("Noto Sans CJK SC")
+        doc:setFontFace("Noto Sans CJK TC")
         doc:setFontSize(24)
         doc:setVisiblePageCount(1)
         doc:setPageMargins(20, 100, 20, 100)

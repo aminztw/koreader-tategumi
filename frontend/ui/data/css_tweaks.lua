@@ -388,7 +388,7 @@ Use a sans serif font to display all ruby text for a more 'book-like' feeling.
 Also force the regular text weight when used with lighter or bolder fonts.]]),
                     css = [[
 rt, rubyBox[T=rt] {
-    font-family: "Noto Sans CJK SC" !important;
+    font-family: "Noto Sans CJK TC" !important;
     font-weight: 400 !important;
 }
                     ]],

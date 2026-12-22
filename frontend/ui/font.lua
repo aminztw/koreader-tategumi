@@ -107,7 +107,7 @@ local Font = {
     -- regular weight (non bold) font files.
     fallbacks = {
         [1] = "NotoSans-Regular.ttf",
-        [2] = "NotoSansCJKsc-Regular.otf",
+        [2] = "NotoSansCJKtc-Regular.otf",
         [3] = "NotoSansArabicUI-Regular.ttf",
         [4] = "NotoSansDevanagariUI-Regular.ttf",
         [5] = "NotoSansBengaliUI-Regular.ttf",
@@ -116,7 +116,7 @@ local Font = {
         [8] = "freefont/FreeSerif.ttf",
     },
     -- Additional fallback fonts are managed by frontend/ui/elements/font_ui_fallbacks.lua
-    -- Add any after NotoSansCJKsc (because CJKsc has better symbols, and has 'locl' OTF
+    -- Add any after NotoSansCJKtc (because CJKtc has better symbols, and has 'locl' OTF
     -- features to support all of SC, TC, JA and KO that other CJK fonts may not have.)
     additional_fallback_insert_indice = 3,
     -- Xtext supports up to 15 fallback fonts, but keep some slots free and available for
