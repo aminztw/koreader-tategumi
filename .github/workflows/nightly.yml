@@ -434,7 +434,7 @@ jobs:
       - name: Verify packages and convert ZIPs to OTA archives
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y p7zip-full
+          sudo apt-get install -y p7zip-full gettext
           python3 .github/scripts/check-release-translation.py artifacts/*/*.zip artifacts/*/*.apk
           bash .github/scripts/convert-ota-assets.sh artifacts nightly "$NIGHTLY_VERSION"
 

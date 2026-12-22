@@ -125,8 +125,6 @@ jobs:
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
-      - name: Apply CRengine performance patch
-        run: git -C base/thirdparty/kpvcrlib/crengine apply "$PWD/tools/crengine-perf.patch"
       - name: Build
         run: make TARGET=kindlehf
       - name: Package
@@ -189,8 +187,6 @@ jobs:
           fetch-depth: 0
       - name: Fetch submodules
         run: make fetchthirdparty
-      - name: Apply CRengine performance patch
-        run: git -C base/thirdparty/kpvcrlib/crengine apply "$PWD/tools/crengine-perf.patch"
       - name: Build
         run: make TARGET=kobo
       - name: Package
@@ -486,7 +482,7 @@ jobs:
       - name: Verify translations and convert ZIPs to OTA archives
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y p7zip-full
+          sudo apt-get install -y p7zip-full gettext
           python3 .github/scripts/check-release-translation.py artifacts/*/*.zip artifacts/*/*.apk
           bash .github/scripts/convert-ota-assets.sh artifacts stable "$RELEASE_TAG"
 

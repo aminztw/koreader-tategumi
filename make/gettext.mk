@@ -9,7 +9,7 @@ MSGCAT_BIN = msgcat
 XGETTEXT_BIN = xgettext
 
 # The product ships its own complete Traditional Chinese catalog.
-CUSTOM_ZH_TW_MO = l10n_custom/zh_TW/$(DOMAIN).mo
+CUSTOM_ZH_TW_PO = l10n_custom/zh_TW/$(DOMAIN).po
 PO_FILES = $(filter-out l10n/zh_TW/$(DOMAIN).po,$(wildcard l10n/*/*.po))
 MO_FILES = $(PO_FILES:%.po=%.mo)
 FORK_MO_FILES = $(filter $(MO_FILES),$(patsubst translations/%.po,l10n/%/$(DOMAIN).mo,$(wildcard translations/*.po)))
@@ -33,9 +33,11 @@ l10n/%/$(DOMAIN).mo: l10n/%/$(DOMAIN).po translations/%.po
 	@$(MSGFMT_BIN) --no-hash -o $@ $<
 	@if [ "$(@F)" = "$(DOMAIN).mo" ] && [ -f "$(@D)/.fork-overlay.mo" ]; then rm -f "$(@D)/.fork-overlay.mo"; fi
 
-mo:
-	install -d l10n/zh_TW
-	install -m 644 $(CUSTOM_ZH_TW_MO) l10n/zh_TW/$(DOMAIN).mo
+l10n/zh_TW/$(DOMAIN).mo: $(CUSTOM_ZH_TW_PO)
+	@install -d "$(@D)"
+	@$(MSGFMT_BIN) --no-hash -o "$@" "$<"
+
+mo: l10n/zh_TW/$(DOMAIN).mo
 ifneq (,$(MO_FILES))
 	$(MAKE) $(if $(PARALLEL_JOBS),--jobs=$(PARALLEL_JOBS)) $(if $(PARALLEL_LOAD),--load-average=$(PARALLEL_LOAD)) --silent --file=$(SELF) $(MO_FILES)
 endif

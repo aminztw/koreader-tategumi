@@ -8,7 +8,24 @@ from pathlib import Path
 from zipfile import ZipFile
 
 CATALOG = "l10n/zh_TW/koreader.mo"
-EXPECTED = Path("l10n_custom/zh_TW/koreader.mo").read_bytes()
+SOURCE_PO = Path("l10n_custom/zh_TW/koreader.po")
+
+
+def canonicalize_mo(mo_bytes):
+    with tempfile.NamedTemporaryFile(suffix=".mo") as tmp:
+        tmp.write(mo_bytes)
+        tmp.flush()
+        return subprocess.check_output(["msgunfmt", tmp.name])
+
+
+def expected_catalog():
+    with tempfile.TemporaryDirectory() as directory:
+        compiled = Path(directory) / "koreader.mo"
+        subprocess.check_call(["msgfmt", "--no-hash", "-o", str(compiled), str(SOURCE_PO)])
+        return subprocess.check_output(["msgunfmt", str(compiled)])
+
+
+EXPECTED = expected_catalog()
 
 
 def read_catalog(package):
@@ -41,6 +58,6 @@ if len(sys.argv) == 1:
 
 for argument in sys.argv[1:]:
     package = Path(argument)
-    if read_catalog(package) != EXPECTED:
+    if canonicalize_mo(read_catalog(package)) != EXPECTED:
         raise SystemExit(f"{package}: incorrect Traditional Chinese catalog")
     print(f"{package}: Traditional Chinese catalog verified")

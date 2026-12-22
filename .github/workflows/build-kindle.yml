@@ -31,13 +31,6 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Apply crengine performance patch
-        run: |
-          if [ -f "tools/crengine-perf.patch" ]; then
-            git -C base/thirdparty/kpvcrlib/crengine apply "$PWD/tools/crengine-perf.patch"
-            echo "Successfully applied crengine-perf.patch"
-          fi
-
       - name: Optimize Network and Force IPv4
         run: |
           sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 || true
@@ -96,7 +89,9 @@ jobs:
       - name: Verify Traditional Chinese catalog
         env:
           PACKAGE: ${{ steps.pkg.outputs.path }}
-        run: python3 .github/scripts/check-release-translation.py "$PACKAGE"
+        run: |
+          command -v msgfmt >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y gettext)
+          python3 .github/scripts/check-release-translation.py "$PACKAGE"
 
       - name: Upload kindlehf Release Zip
         uses: actions/upload-artifact@v7

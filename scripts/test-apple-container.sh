@@ -2,11 +2,11 @@
 # Run KOReader tests in an Apple container on macOS.
 #
 # Usage:
-#   ./scripts/test-apple-container.sh [--apply-crengine-perf-patch] [TEST_SUITE] [TEST_NAMES...]
+#   ./scripts/test-apple-container.sh [TEST_SUITE] [TEST_NAMES...]
 #
 # Examples:
 #   ./scripts/test-apple-container.sh front readertypeset_vertical
-#   ./scripts/test-apple-container.sh --apply-crengine-perf-patch front vertical_text
+#   ./scripts/test-apple-container.sh front vertical_text
 #
 # Set APPLE_CONTAINER_NAME and APPLE_CONTAINER_VOLUME to use different resources.
 
@@ -20,19 +20,17 @@ IMAGE="${APPLE_CONTAINER_IMAGE:-koreader/kobase:6.0.0-22.04}"
 CPUS="${APPLE_CONTAINER_CPUS:-8}"
 MEMORY="${APPLE_CONTAINER_MEMORY:-10G}"
 VOLUME_SIZE="${APPLE_CONTAINER_VOLUME_SIZE:-80G}"
-APPLY_CRENGINE_PATCH=false
 STARTED_CONTAINER=0
 TEST_ARGS=()
 
 usage() {
     cat <<EOF
-Usage: $0 [--apply-crengine-perf-patch] [TEST_SUITE] [TEST_NAMES...]
+Usage: $0 [TEST_SUITE] [TEST_NAMES...]
 
 Run KOReader tests in Apple container. Defaults to the front suite.
 The container and Linux volume are kept for reuse.
 
 Options:
-  --apply-crengine-perf-patch  Apply tools/crengine-perf.patch before building
   -h, --help                   Show this help
 
 Environment:
@@ -47,7 +45,6 @@ EOF
 
 for arg in "$@"; do
     case "${arg}" in
-        --apply-crengine-perf-patch) APPLY_CRENGINE_PATCH=true ;;
         -h | --help)
             usage
             exit 0
@@ -177,20 +174,6 @@ container exec "${CONTAINER_NAME}" bash -lc '
     tar -xf /tmp/apple-container-untracked.tar -C "$repo"
     cp /tmp/apple-container-untracked.list "$state/untracked.list"
 ' apple-container-test "${REPO_DIR}" "${STATE_DIR}"
-
-if [[ "${APPLY_CRENGINE_PATCH}" == true ]]; then
-    # shellcheck disable=SC2016
-    container exec --workdir "${REPO_DIR}" "${CONTAINER_NAME}" bash -lc '
-        crengine=base/thirdparty/kpvcrlib/crengine
-        patch=tools/crengine-perf.patch
-        if git -C "$crengine" apply --check "$patch"; then
-            git -C "$crengine" apply "$patch"
-        elif ! git -C "$crengine" apply --reverse --check "$patch"; then
-            echo "ERROR: crengine performance patch does not apply cleanly." >&2
-            exit 1
-        fi
-    '
-fi
 
 container exec \
     --workdir "${REPO_DIR}" \
