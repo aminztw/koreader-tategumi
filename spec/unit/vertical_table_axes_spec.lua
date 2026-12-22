@@ -34,9 +34,9 @@ describe("Vertical text: table logical axes #vertical_table_axes", function()
         local xs = {}
         local y0 = math.max(0, box.y - 20)
         local y1 = math.min(Screen:getHeight() - 1, box.y + box.h + 20)
-        -- Ignore glyph strokes; the authored outer edge is well outside the
-        -- one-glyph content box in this fixed-width cell.
-        for x = box.x + box.w + 30, math.min(Screen:getWidth() - 1, box.x + box.w + 140) do
+        -- Scan immediately outside the glyph box up to the collapsed right
+        -- border of the cell, stopping before the preceding <p>前</p> column.
+        for x = box.x + box.w, math.min(Screen:getWidth() - 1, box.x + box.w + 25) do
             local dark = 0
             for y = y0, y1 do
                 local px = bb:getPixel(x, y)

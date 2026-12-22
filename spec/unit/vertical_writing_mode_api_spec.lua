@@ -82,6 +82,11 @@ describe("Vertical text writing-mode API #vertical_writing_mode_api", function()
         end
         doc:setVisiblePageCount(2)
         assert.equals(2, doc:getVisiblePageCount())
+        -- Re-render and resolve deferred positioning before inspecting the
+        -- two-page spread layout, otherwise page queries and gotoPage use
+        -- stale single-page state.
+        doc:render()
+        doc:getCurrentPage(true)
         local boundary
         for page = 1, doc:getPageCount(true) - 1 do
             if not doc:isVerticalPage(page) and doc:isVerticalPage(page + 1) then
@@ -92,19 +97,29 @@ describe("Vertical text writing-mode API #vertical_writing_mode_api", function()
         assert.truthy(boundary, "fixture must provide a mixed-mode spread")
         -- Deliberately start at the transition even if its parity is unusual.
         doc:gotoPage(boundary, true)
+        assert.equals(boundary, doc:getCurrentPage(true))
         assert.is_false(doc:isVerticalPage())
         reader.view.highlight.note_mark = "sideline"
         reader.view:setupNoteMarkPosition()
+        local spread_starts = {
+            doc._document:getPageStartY(boundary),
+            doc._document:getPageStartY(boundary + 1),
+            boundary + 2 <= doc:getPageCount(true)
+                and doc._document:getPageStartY(boundary + 2)
+                or math.huge,
+        }
         for offset, sample in ipairs({"横書き", "縦書き"}) do
             local xp
             for _, hit in ipairs(doc:findAllText(sample, false, 0, 100, false)) do
-                if doc:getPageFromXPointer(hit.start) == boundary + offset - 1 then
+                local doc_y = doc:getPosFromXPointer(hit.start)
+                if doc_y >= spread_starts[offset] and doc_y < spread_starts[offset + 1] then
                     xp = hit.start
                     break
                 end
             end
             assert.truthy(xp, "missing text on spread page " .. offset)
             local y, x = doc:getScreenPositionFromXPointer(xp)
+            assert.is_true(y >= 0 and y < Screen:getHeight(), "target text must be on screen")
             local pos = {x = x + 2, y = y + 2}
             assert.equals(offset == 2, doc:isVerticalAtPosition(pos))
             local word = doc:getWordFromPosition(pos)
