@@ -233,10 +233,10 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 ### 直排、英數縱中橫與漫畫
 
-- **繁中介面**：到「設定 → 語言」選擇「繁體中文（台灣）」，依提示重啟。
+- **繁中介面**：全新安裝預設即為「繁體中文（台灣）」，並內建 **Noto Sans CJK TC** 正體字型（涵蓋介面、直排 EPUB、PDF 與字典）；若需切換語言，可到「設定 → 語言」調整並依提示重啟。
 - **直排閱讀**：書籍本身為直排樣式會自動直排；想把橫排書改成直排，全新安裝可直接**單點閱讀畫面左上角**切換（或點「頁面圖示 → 文件設定 → 直排閱讀」），設定會記在該本書上。
 - **英數縱中橫**：手動開啟直排閱讀時，預設將 1–2 個連續半形英數字元（如 `12`、`AI`、`3D`、`5G`）合排在一格，3 個以上（如 `USB`、`2026`）與英文句子（如 `I have 3D books.`）保持原排版；可在「文件設定 → 英數縱中橫」依書關閉。
-- **直排字型**：建議選用支援 OpenType `vert` 與 `vrt2` 的字型（如 Noto Sans CJK JP／Noto Serif CJK JP），將 `.ttf`／`.otf` 放進 `koreader/fonts/`（Kobo 為 `.adds/koreader/fonts/`），並將「字距調整」維持在「最佳」。
+- **直排字型**：內建預設的 **Noto Sans CJK TC** 已支援 OpenType `vert` 與 `vrt2` 直排標點；若偏好明體／宋體或其他字型（如 Noto Serif CJK TC／JP、芫荽等），可將 `.ttf`／`.otf` 放進 `koreader/fonts/`（Kobo 為 `.adds/koreader/fonts/`），並將「字距調整」維持在「最佳」。
 - **漫畫右往左翻頁**：EPUB 或 CBZ／CBR／CBT（`ComicInfo.xml`）有標明方向時會自動套用；若需調整，可到「輕觸與手勢 → 翻頁 → 切換翻頁方向」設定。
 
 <details>
@@ -271,7 +271,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 | Kindle 書庫沒有 **KOReaderTW** | ZIP 是否附啟動器、`KOReader-TW.sh` 是否在 `documents/`、越獄環境是否支援書庫 scriptlet |
 | Kobo 的 NickelMenu 選單消失 | 是否剛自動更新韌體，或開藍牙直接點 Exit 觸發 failsafe；執行一鍵修復（`--repair-only`／`-RepairOnly`）即可恢復（詳見[Kobo 安裝](#kobo-安裝)） |
 | 點開後立即退出 | 安裝包是否對應機型與韌體，以及 `koreader/koreader.sh` 路徑是否正確（勿多包一層資料夾） |
-| 直排標點仍是橫向 | 選用支援 `vert` 和 `vrt2` 的中日文字型，並將「字距調整」設為「最佳」 |
+| 直排標點仍是橫向 | 確認使用內建的 **Noto Sans CJK TC** 或其他支援 `vert` 和 `vrt2` 的中日文字型，並將「字距調整」設為「最佳」 |
 | 升級後沒看到注音或左上角直排手勢 | 升級會保留舊設定；請在「裝置 → 鍵盤 → 鍵盤配置」設「中文（注音） (ㄅ)」為預設，或在「輕觸與手勢」綁定左上角「切換直排閱讀」 |
 | Android 無法覆蓋安裝 | 確認 APK 架構是否正確；若提示簽章不同，先備份資料再解除安裝舊版重裝 |
 

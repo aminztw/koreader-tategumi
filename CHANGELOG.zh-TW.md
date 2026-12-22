@@ -2,6 +2,13 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)。
 
+## 尚未發佈（開發測試版）
+
+- 內建 CJK 字型替換為同源的 `NotoSansCJKtc-Regular.otf`（`Noto Sans CJK TC`），幾乎不增加安裝包體積，全新安裝預設套用並自動遷移舊版 `Noto Sans CJK SC` 設定，同時涵蓋介面、直排 EPUB、PDF／字典與 Kobo USBMS。
+- 補齊書籤瀏覽器與新聞下載器 26 條繁體中文翻譯；繁中 `.mo` 詞庫改於建置時由 `.po` 即時編譯。
+- 將直排效能最佳化直接納入 `crengine` 原始碼，使測試版、單元測試與正式版全平台使用一致引擎，並將 CRE 磁碟排版快取上限恢復為預設 64 MB。
+- 對齊上游 `platform/android/luajit-launcher` 子模組版本，移除重複的舊版建置工作流程與未使用死碼，並精簡 `Push / PR` CI 矩陣至模擬器與實際發佈平台。
+
 ## v2026.12.19-zh_TW（2026-12-19）
 
 - 內建注音外掛更名為 `bopomofo.koplugin`（同步自獨立外掛 [aminztw/bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) `v2.0.1`），鍵盤識別碼改為 `zh_TW_bopomofo`，並自動遷移舊版 `zh_TW_zhuyin` 設定與選字記憶；若從 `v2026.12.18-zh_TW` 覆蓋升級，請刪除舊資料夾 `plugins/zhuyin.koplugin/`。
