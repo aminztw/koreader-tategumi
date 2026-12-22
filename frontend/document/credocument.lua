@@ -29,7 +29,7 @@ local CreDocument = Document:extend{
     _smooth_scaling = false,
     _nightmode_images = true,
 
-    default_font = "Noto Sans CJK TC",
+    default_font = "Noto Serif",
     monospace_font = "Droid Sans Mono",
     header_font = "Noto Sans",
 
