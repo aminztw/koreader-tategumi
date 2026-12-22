@@ -1,9 +1,9 @@
 PHONY += install-fonts
 
 CJK_TC_FONT_NAME = NotoSansCJKtc-Regular.otf
-CJK_TC_FONT_VERSION = v1.004
-CJK_TC_FONT_URL = https://raw.githubusercontent.com/notofonts/noto-cjk/$(CJK_TC_FONT_VERSION)/$(CJK_TC_FONT_NAME)
-CJK_TC_FONT_SHA256 = f57e46120a3dd025ac993801981849622405d1359b32093b1f046490f7885711
+CJK_TC_FONT_VERSION = Sans2.004
+CJK_TC_FONT_URL = https://raw.githubusercontent.com/notofonts/noto-cjk/$(CJK_TC_FONT_VERSION)/Sans/OTF/TraditionalChinese/$(CJK_TC_FONT_NAME)
+CJK_TC_FONT_SHA256 = dce08bd4fd91aa8aa76ed8fea4b694c2dfb8550f67871e326843212ddbeb88b4
 CJK_TC_FONT_CACHE = $(abspath $(OUTPUT_DIR))/cache/NotoSansCJKtc-Regular-$(CJK_TC_FONT_VERSION).otf
 CJK_TC_FONT_INSTALL_DIR = $(INSTALL_DIR)/koreader/fonts
 

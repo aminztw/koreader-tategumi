@@ -4,7 +4,7 @@
 
 ## 尚未發佈（開發測試版）
 
-- 內建 CJK 字型替換為同源的 `NotoSansCJKtc-Regular.otf`（`Noto Sans CJK TC`），幾乎不增加安裝包體積，全新安裝預設套用並自動遷移舊版 `Noto Sans CJK SC` 設定，同時涵蓋介面、直排 EPUB、PDF／字典與 Kobo USBMS。
+- 內建 CJK 字型替換為同源的 `NotoSansCJKtc-Regular.otf`（`Noto Sans CJK TC` `v2.004`），幾乎不增加安裝包體積，全新安裝預設套用並自動遷移舊版 `Noto Sans CJK SC` 設定，同時涵蓋介面、直排 EPUB、PDF／字典與 Kobo USBMS。
 - 補齊書籤瀏覽器與新聞下載器 26 條繁體中文翻譯；繁中 `.mo` 詞庫改於建置時由 `.po` 即時編譯。
 - 將直排效能最佳化直接納入 `crengine` 原始碼，使測試版、單元測試與正式版全平台使用一致引擎，並將 CRE 磁碟排版快取上限恢復為預設 64 MB。
 - 對齊上游 `platform/android/luajit-launcher` 子模組版本，移除重複的舊版建置工作流程與未使用死碼，並精簡 `Push / PR` CI 矩陣至模擬器與實際發佈平台。
