@@ -114,7 +114,7 @@ grep -Fx 'user-settings' "${KOBO_4X}/.adds/koreader/settings.reader.lua" >/dev/n
 grep -Fx 'new-kobo-version' "${KOBO_4X}/.adds/koreader/git-rev" >/dev/null
 grep -Fx "${EXPECTED_EXCLUDE}" "${KOBO_4X}/.kobo/Kobo/Kobo eReader.conf" >/dev/null
 grep -Fx 'DarkMode=false' "${KOBO_4X}/.kobo/Kobo/Kobo eReader.conf" >/dev/null
-grep -Fx 'https://github.com/aminztw/koreader-tategumi/releases/latest/download/koreader-kobo-latest-stable.targz' "${URL_LOG}" >/dev/null
+grep -Fx 'https://github.com/aminztw/koreader-tw/releases/latest/download/koreader-kobo-latest-stable.targz' "${URL_LOG}" >/dev/null
 grep -Fx 'https://github.com/pgaskin/NickelMenu/releases/latest/download/KoboRoot.tgz' "${URL_LOG}" >/dev/null
 test ! -e "${KOBO_4X}/.adds/nm/._uninstall"
 test ! -e "${KOBO_4X}/.kobo/._KoboRoot.tgz"
@@ -133,7 +133,7 @@ sh "${SCRIPT}" --mount "${KOBO_6X}" --nightly --no-reboot-patch >/dev/null
 
 test -f "${KOBO_6X}/.kobo/Kobo.tgz"
 test ! -e "${KOBO_6X}/.adds/koreader/patches/9-exit-to-reboot.lua"
-grep -Fx 'https://github.com/aminztw/koreader-tategumi/releases/download/nightly/koreader-kobov5-latest-nightly.targz' "${URL_LOG}" >/dev/null
+grep -Fx 'https://github.com/aminztw/koreader-tw/releases/download/nightly/koreader-kobov5-latest-nightly.targz' "${URL_LOG}" >/dev/null
 grep -Fx 'https://github.com/nicoverbruggen/NickelMenu/releases/latest/download/Kobo.tgz' "${URL_LOG}" >/dev/null
 
 # 3. --repair-only skips KOReader download, migrates misplaced .adds/config, removes nm/uninstall.

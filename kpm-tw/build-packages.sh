@@ -8,6 +8,6 @@ for package_id in koreader-tw koreader-tw-nightly; do
     artifact="${artifact_dir}/${package_id}_1.0.0_kindlehf-kindlepw2.kpkg"
 
     mkdir -p "${artifact_dir}"
-    tar -C "${source_dir}" -czf "${artifact}" \
+    COPYFILE_DISABLE=1 tar --format=ustar -C "${source_dir}" -czf "${artifact}" \
         channel install.sh launch.sh manifest.json uninstall.sh
 done

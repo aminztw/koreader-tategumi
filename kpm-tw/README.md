@@ -1,7 +1,7 @@
 # KOReader TW KPM repository
 
 This directory is a static KPM repository for the Traditional Chinese fork
-(`aminztw/koreader-tategumi`), kept separate from upstream `kpm/` so upstream
+(`aminztw/koreader-tw`), kept separate from upstream `kpm/` so upstream
 syncs from `m-tky/koreader-tategumi` remain conflict-free.
 
 On a Kindle with KPM, add this repository once from kTerm or a scriptlet
@@ -15,7 +15,7 @@ curl -fL https://aminztw.github.io/kpm | sh
 Or run the full `kpm add-repo` command directly:
 
 ```sh
-/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"
+/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/kpm-tw/manifest.json"
 ```
 
 Then install one channel from the Kindle search bar:

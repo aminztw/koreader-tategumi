@@ -1,8 +1,8 @@
-# KOReader 縱書版｜正體中文版
+# KOReader TW｜繁中直排版
 
 台灣繁體中文介面與離線注音輸入，支援中文與日文 EPUB 直排，以及漫畫從右往左翻頁。
 
-[下載穩定版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [Kindle 安裝](#kindle-安裝) · [Kobo 安裝](#kobo-安裝) · [Android 與其他裝置](#android-與其他裝置) · [檢查更新](#檢查更新) · [使用重點](#使用重點) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md)
+[下載穩定版](https://github.com/aminztw/koreader-tw/releases/latest) · [Kindle 安裝](#kindle-安裝) · [Kobo 安裝](#kobo-安裝) · [Android 與其他裝置](#android-與其他裝置) · [檢查更新](#檢查更新) · [使用重點](#使用重點) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md)
 
 ## 先選你的裝置
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **Kindle** | [免電腦一鍵安裝](#kindle-安裝) | 須先越獄（Véra 用一鍵安裝；其他越獄改用 USB 手動複製） |
 | **Kobo** | [接電腦 USB 一行指令](#kobo-安裝) | 不用越獄，支援 macOS / Linux / Windows |
-| **Android / BOOX** | [下載 APK 直接安裝](#android-與其他裝置) | 到 [Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 選 `arm64` 或 32 位元版 |
+| **Android / BOOX** | [下載 APK 直接安裝](#android-與其他裝置) | 到 [Releases](https://github.com/aminztw/koreader-tw/releases/latest) 選 `arm64` 或 32 位元版 |
 | **其他閱讀器** | [對照機型下載 ZIP](#android-與其他裝置) | PocketBook、Cervantes、reMarkable |
 
 > 已在使用本分支者，直接從閱讀器選單「**更新 → 檢查更新**」升級即可，不用重裝。
@@ -41,7 +41,7 @@
 
 ### 方式 A：USB 傳單一腳本（免打指令、免解壓 ZIP）
 
-先用電腦 USB 將 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 附帶的 `install-kindle.sh` 傳入 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，即會自動下載並安裝最新版（原始碼可查核 [scripts/install-kindle.sh](scripts/install-kindle.sh)）。
+先用電腦 USB 將 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 附帶的 `install-kindle.sh` 傳入 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，即會自動下載並安裝最新版（原始碼可查核 [scripts/install-kindle.sh](scripts/install-kindle.sh)）。
 
 ### 方式 B：使用繁中版 KPM 來源（`kpm-tw`）
 
@@ -58,7 +58,7 @@ curl -fL https://aminztw.github.io/kpm -o /tmp/a
 sh /tmp/a
 ```
 
-> 完整指令等同於：`/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/kpm-tw/manifest.json"`
+> 完整指令等同於：`/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/kpm-tw/manifest.json"`
 
 離開 kTerm 後，即可在首頁搜尋列安裝穩定版或開發測試版：
 
@@ -97,13 +97,13 @@ sh /tmp/a
    - **macOS / Linux（終端機）**：
 
      ```sh
-     curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.sh | sh
+     curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.sh | sh
      ```
 
    - **Windows（PowerShell）**：
 
      ```powershell
-     irm https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.ps1 | iex
+     irm https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.ps1 | iex
      ```
 
 3. **安全退出與開機**：在電腦退出 `KOBOeReader` 磁碟後拔線，讓 Kobo 自動重開機。**進主畫面後請先靜置超過 30 秒再操作**，之後點右下角選單裡的 **KOReader** 即可啟動。
@@ -118,13 +118,13 @@ sh /tmp/a
 - **macOS / Linux（終端機）**：
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.sh | sh -s -- --repair-only
+  curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.sh | sh -s -- --repair-only
   ```
 
 - **Windows（PowerShell）**：
 
   ```powershell
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/aminztw/koreader-tategumi/koreader-tw/product/scripts/install-kobo.ps1))) -RepairOnly
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.ps1))) -RepairOnly
   ```
 
   *(也可先下載再執行 `.\install-kobo.ps1 -RepairOnly`。)*
@@ -193,13 +193,13 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 ## Android 與其他裝置
 
-- **Android（含 BOOX）**：到 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 展開 **Assets**，依裝置處理器下載 `koreader-android-arm64-` 或 `koreader-android-`（32 位元 ARM）的 APK 直接安裝。若曾裝過原版而因簽章不同無法覆蓋，請先備份資料、解除安裝舊版再安裝。
+- **Android（含 BOOX）**：到 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 展開 **Assets**，依裝置處理器下載 `koreader-android-arm64-` 或 `koreader-android-`（32 位元 ARM）的 APK 直接安裝。若曾裝過原版而因簽章不同無法覆蓋，請先備份資料、解除安裝舊版再安裝。
 - **PocketBook / Cervantes / reMarkable**：請展開下方完整對照表，依機型下載對應 ZIP 並參考官方安裝指南。
 
 <details>
 <summary>完整機型與安裝包對照表（Kindle / Kobo / Android / PocketBook / Cervantes / reMarkable）</summary>
 
-到 [GitHub Releases](https://github.com/aminztw/koreader-tategumi/releases/latest) 展開 **Assets（下載檔案）**，下載檔名含有版本號的 ZIP 或 APK：
+到 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 展開 **Assets（下載檔案）**，下載檔名含有版本號的 ZIP 或 APK：
 
 | 裝置 | 安裝包檔名開頭 | 適用條件 |
 | --- | --- | --- |
@@ -220,10 +220,10 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 ## 檢查更新
 
 - **內建線上更新**：在閱讀器選單點「**更新 → 檢查更新**」即可升級。可在「更新 → 設定 → 更新頻道」切換：
-  - **穩定版（Stable）**：日常推薦，對應[最新正式版](https://github.com/aminztw/koreader-tategumi/releases/latest)。
+  - **穩定版（Stable）**：日常推薦，對應[最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
   - **開發測試版（Development）**：測試新功能時使用，由維護者按需建置發佈；若列表沒有開發測試版，請切回穩定版。
 - **從原版切換過來**：退出 KOReader 並備份設定與閱讀進度後，將本分支對應安裝包覆蓋到原安裝位置（Android 若簽章不同需先備份再重裝）；使用舊版更新器者也可參考[進階遷移說明（英文）](README.md#switching-from-vanilla-koreader)。
-- **版本異動紀錄**：請查閱[繁中更新紀錄](CHANGELOG.zh-TW.md)與[發佈列表](https://github.com/aminztw/koreader-tategumi/releases)。
+- **版本異動紀錄**：請查閱[繁中更新紀錄](CHANGELOG.zh-TW.md)與[發佈列表](https://github.com/aminztw/koreader-tw/releases)。
 
 ## 使用重點
 
@@ -275,7 +275,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 | 升級後沒看到注音或左上角直排手勢 | 升級會保留舊設定；請在「裝置 → 鍵盤 → 鍵盤配置」設「中文（注音） (ㄅ)」為預設，或在「輕觸與手勢」綁定左上角「切換直排閱讀」 |
 | Android 無法覆蓋安裝 | 確認 APK 架構是否正確；若提示簽章不同，先備份資料再解除安裝舊版重裝 |
 
-回報問題請附上裝置型號、韌體版本、KOReader 版本、安裝包檔名與重現步驟（Kindle 請註明啟動方式）：[前往回報](https://github.com/aminztw/koreader-tategumi/issues)。
+回報問題請附上裝置型號、韌體版本、KOReader 版本、安裝包檔名與重現步驟（Kindle 請註明啟動方式）：[前往回報](https://github.com/aminztw/koreader-tw/issues)。
 
 ---
 

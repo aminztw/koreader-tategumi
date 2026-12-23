@@ -527,7 +527,7 @@ jobs:
         with:
           tag_name: nightly
           target_commitish: ${{ github.sha }}
-          name: "koreader-tategumi nightly (${{ env.NIGHTLY_VERSION }})"
+          name: "koreader-tw nightly (${{ env.NIGHTLY_VERSION }})"
           prerelease: true
           make_latest: false
           body: |

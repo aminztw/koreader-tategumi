@@ -1,5 +1,5 @@
 --[[--
-One-time migration from vanilla's legacy zsync updater to koreader-tategumi.
+One-time migration from vanilla's legacy zsync updater to koreader-tw.
 Based on upstream v2026.07.1 frontend/ui/otamanager.lua.
 Copy to frontend/ui/otamanager.lua on the device, not into a kotasync install.
 The downloaded fork package replaces this file with the normal updater.
@@ -26,7 +26,7 @@ local ota_dir = DataStorage:getDataDir() .. "/ota/"
 local OTAManager = {
     -- NOTE: Each URL *MUST* end with a /
     ota_servers = {
-        "https://github.com/aminztw/koreader-tategumi/releases/latest/download/",
+        "https://github.com/aminztw/koreader-tw/releases/latest/download/",
     },
     ota_channels = {
         "stable",

@@ -79,7 +79,7 @@ def main(tag, directory):
     if view.returncode:
         gh(
             "release", "create", tag, "-R", repo, "--draft", *target_options,
-            "--title", f"koreader-tategumi {tag}", "--notes-file", "-",
+            "--title", f"koreader-tw {tag}", "--notes-file", "-",
             input=os.environ["RELEASE_NOTES"], check=True,
         )
         view = gh(*view_args, capture_output=True, check=True)

@@ -9,7 +9,7 @@
 
 set -eu
 
-REPOSITORY="${KOREADER_TW_REPO:-aminztw/koreader-tategumi}"
+REPOSITORY="${KOREADER_TW_REPO:-aminztw/koreader-tw}"
 CHANNEL="${KOREADER_TW_CHANNEL:-stable}"
 INSTALL_ROOT="${KOREADER_TW_INSTALL_ROOT:-/mnt/us}"
 DOCUMENTS_DIR="${INSTALL_ROOT}/documents"

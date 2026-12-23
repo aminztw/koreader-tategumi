@@ -1,10 +1,10 @@
-# koreader-tategumi
+# koreader-tw
 
 **繁體中文** | [English](#english) | [日本語](#日本語)
 
 本專案提供台灣繁體中文介面與離線注音輸入，支援中文、日文 EPUB 直排，以及漫畫從右往左翻頁。
 
-[下載最新版](https://github.com/aminztw/koreader-tategumi/releases/latest) · [繁中安裝指南](README.zh-TW.md) · [更新紀錄](CHANGELOG.zh-TW.md)
+[下載最新版](https://github.com/aminztw/koreader-tw/releases/latest) · [繁中安裝指南](README.zh-TW.md) · [更新紀錄](CHANGELOG.zh-TW.md)
 
 安裝或更新本倉庫的繁中版，請依繁中安裝指南。英日文說明中的 Kindle KPM 指令會安裝上游 `m-tky/koreader-tategumi`。
 
@@ -22,7 +22,7 @@ It is regularly synced with upstream KOReader (master / nightly).
 ## Downloads
 
 Download the build for your device from the
-[latest release](https://github.com/aminztw/koreader-tategumi/releases/latest).
+[latest release](https://github.com/aminztw/koreader-tw/releases/latest).
 
 ## Installation
 
@@ -103,9 +103,9 @@ switch through KOReader's update menu:
 
 1. Exit KOReader and back up your existing KOReader directory, including settings
    and reading progress.
-2. Download the migration helper **[otamanager.lua](https://github.com/aminztw/koreader-tategumi/releases/latest/download/otamanager.lua)**
+2. Download the migration helper **[otamanager.lua](https://github.com/aminztw/koreader-tw/releases/latest/download/otamanager.lua)**
    (also attached to v2026.10 and later releases). Alternatively, save
-   the [migration helper](https://raw.githubusercontent.com/aminztw/koreader-tategumi/master/tools/migration/otamanager.lua)
+   the [migration helper](https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/tools/migration/otamanager.lua)
    as `otamanager.lua`, not `otamanager.lua.txt`.
 3. Copy it to `<koreader-dir>/frontend/ui/otamanager.lua` on your device,
    replacing the existing file.
@@ -135,7 +135,7 @@ check for updates in-app, download the next APK, and hand it to Android's instal
 ## Development builds
 
 Maintainers run **Nightly builds** manually in GitHub Actions. Successful builds
-publish to the rolling [Development pre-release](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly).
+publish to the rolling [Development pre-release](https://github.com/aminztw/koreader-tw/releases/tag/nightly).
 Each build has its own version and the release notes identify its source commit.
 
 On supported devices, choose **Menu → Update → Settings → Update channel →
@@ -260,7 +260,7 @@ upstream KOReader（master / nightly）と定期的に同期しています。
 ## ダウンロード
 
 ご利用の端末向けビルドを
-[最新リリース](https://github.com/aminztw/koreader-tategumi/releases/latest)
+[最新リリース](https://github.com/aminztw/koreader-tw/releases/latest)
 からダウンロードしてください。
 
 ## インストール
@@ -341,9 +341,9 @@ KOReader の更新メニューから本フォークへ切り替えられます:
 
 1. KOReader を終了し、設定・読書進捗を含む既存の KOReader ディレクトリを
    バックアップします。
-2. 移行用の **[otamanager.lua](https://github.com/aminztw/koreader-tategumi/releases/latest/download/otamanager.lua)**
+2. 移行用の **[otamanager.lua](https://github.com/aminztw/koreader-tw/releases/latest/download/otamanager.lua)**
    をダウンロードします（v2026.10 以降のリリースにも添付）。
-   または[移行用ファイル](https://raw.githubusercontent.com/aminztw/koreader-tategumi/master/tools/migration/otamanager.lua)
+   または[移行用ファイル](https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/tools/migration/otamanager.lua)
    を `otamanager.lua` として保存してください。末尾に `.txt` を付けないでください。
 3. 端末の `<koreader-dir>/frontend/ui/otamanager.lua` にコピーして、既存ファイルを
    上書きします。
@@ -372,7 +372,7 @@ Android が既存アプリへの上書きを拒否する場合も、データを
 ## 開発版ビルド
 
 メンテナーが GitHub Actions の **Nightly builds** を手動で実行します。ビルドと
-検証に成功すると、[開発版プレリリース](https://github.com/aminztw/koreader-tategumi/releases/tag/nightly)
+検証に成功すると、[開発版プレリリース](https://github.com/aminztw/koreader-tw/releases/tag/nightly)
 が更新されます。各ビルドには個別のバージョン番号があり、リリースノートで
 ソースコミットを確認できます。
 

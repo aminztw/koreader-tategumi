@@ -90,7 +90,7 @@ KOREADER_TW_INSTALL_ROOT="${ROOT_HF}" \
 test -f "${ROOT_HF}/koreader/koreader.sh"
 test -x "${ROOT_HF}/documents/KOReader-TW.sh"
 grep -Fx 'user-settings' "${ROOT_HF}/koreader/settings.reader.lua" >/dev/null
-grep -Fx 'https://github.com/aminztw/koreader-tategumi/releases/latest/download/koreader-kindlehf-latest-stable.targz' "${URL_LOG}" >/dev/null
+grep -Fx 'https://github.com/aminztw/koreader-tw/releases/latest/download/koreader-kindlehf-latest-stable.targz' "${URL_LOG}" >/dev/null
 
 # 2. PW2 auto-detection and nightly channel flag.
 : >"${URL_LOG}"
@@ -100,7 +100,7 @@ KOREADER_TW_INSTALL_ROOT="${ROOT_PW2}" \
     KOREADER_TW_IS_RUNNING="0" \
     sh "${SCRIPT}" --nightly >/dev/null
 
-grep -Fx 'https://github.com/aminztw/koreader-tategumi/releases/download/nightly/koreader-kindlepw2-latest-nightly.targz' "${URL_LOG}" >/dev/null
+grep -Fx 'https://github.com/aminztw/koreader-tw/releases/download/nightly/koreader-kindlepw2-latest-nightly.targz' "${URL_LOG}" >/dev/null
 
 # 3. Running KOReader stages a library scriptlet instead of overwriting.
 : >"${URL_LOG}"

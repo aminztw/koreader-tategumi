@@ -7,7 +7,7 @@
 
 set -eu
 
-REPOSITORY="${KOREADER_TW_REPO:-aminztw/koreader-tategumi}"
+REPOSITORY="${KOREADER_TW_REPO:-aminztw/koreader-tw}"
 CHANNEL="${KOREADER_TW_CHANNEL:-stable}"
 KOBO_MOUNT="${KOREADER_TW_KOBO_MOUNT:-}"
 TARGET_OVERRIDE="${KOREADER_TW_TARGET:-}"

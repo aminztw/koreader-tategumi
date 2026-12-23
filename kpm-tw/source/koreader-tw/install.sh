@@ -4,7 +4,7 @@
 # this package.
 set -eu
 
-REPOSITORY="aminztw/koreader-tategumi"
+REPOSITORY="aminztw/koreader-tw"
 PACKAGE_ID="koreader-tw"
 CHANNEL="$(cat ./channel)"
 TMP_ARCHIVE="/mnt/us/kmc/kpm/tmp/${PACKAGE_ID}.targz"

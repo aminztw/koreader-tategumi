@@ -57,7 +57,7 @@ common_info.report_bug = {
         local log_path = string.format("%s/%s", DataStorage:getDataDir(), "crash.log")
         local common_msg = T(_("Please report bugs to \n%3\n\nVersion:\n%1\n\nDetected device:\n%2"),
             Version:getCurrentRevision(), Device:info(),
-            "https://github.com/aminztw/koreader-tategumi/issues")
+            "https://github.com/aminztw/koreader-tw/issues")
         local log_msg = T(_("Verbose logs will make our investigations easier. If possible, try to reproduce the issue while it's enabled, and attach %1 to your bug report."), log_path)
 
         if Device:isAndroid() then

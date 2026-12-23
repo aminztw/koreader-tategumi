@@ -12,7 +12,7 @@ param(
     [string]$Mount = "",
     [ValidateSet("", "kobo", "kobov5")]
     [string]$Target = "",
-    [string]$Repository = "aminztw/koreader-tategumi",
+    [string]$Repository = "aminztw/koreader-tw",
     [string]$ArchiveUrl = "",
     [string]$NickelMenuUrl = ""
 )
