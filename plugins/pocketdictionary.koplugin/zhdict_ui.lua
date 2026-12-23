@@ -992,6 +992,20 @@ function ZhDictWindow:getScannedDicts(force_refresh)
     return self._dictionary_scan_cache
 end
 
+function ZhDictWindow:refreshKoreaderDictionaries()
+    if self.reader_dictionary then
+        if type(self.reader_dictionary.refreshDictionaries) == "function" then
+            pcall(self.reader_dictionary.refreshDictionaries, self.reader_dictionary)
+        elseif type(self.reader_dictionary.init) == "function" then
+            pcall(self.reader_dictionary.init, self.reader_dictionary)
+        end
+    end
+    local ok_ev, Event = pcall(require, "ui/event")
+    if ok_ev and Event and UIManager and type(UIManager.broadcastEvent) == "function" then
+        pcall(UIManager.broadcastEvent, UIManager, Event:new("RefreshDictionaries"))
+    end
+end
+
 function ZhDictWindow:catalogAliasFor(name, scanned_override)
     if type(name) ~= "string" or name == "" then
         return nil
@@ -1443,6 +1457,7 @@ function ZhDictWindow:confirmDeleteDictionary(entry)
                 return
             end
             local installed = self.backend:listDictionaries(true)
+            self:refreshKoreaderDictionaries()
             local opts = self.get_options()
             if opts.active_dict then
                 local still_exists = false
@@ -1491,6 +1506,7 @@ function ZhDictWindow:confirmCopyMoedict()
                 self:showInfo(string.format(self:t("Operation failed: %s"), tostring(err)), 4)
             else
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self:rebuildUI()
                 self:showInfo(self:t("Copied Moedict to KOReader dictionary folder. You can now use it when reading books too."), 4)
             end
@@ -1516,6 +1532,7 @@ function ZhDictWindow:confirmRemoveCopiedMoedict()
                 self:showInfo(string.format(self:t("Operation failed: %s"), tostring(err)), 4)
             else
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self:rebuildUI()
                 self:showInfo(self:t("Removed KOReader Moedict copy. The built-in Moedict in Pocket Dictionary is untouched."), 4)
             end
@@ -1549,6 +1566,7 @@ function ZhDictWindow:confirmCopyBundledDictionary(entry)
                 self:showInfo(string.format(self:t("Operation failed: %s"), tostring(err)), 4)
             else
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self:showInfo(self:t("Added the built-in dictionary copy to KOReader. Rescan after the copy finishes."), 4)
             end
             self:openDictionaryPicker()
@@ -1575,6 +1593,7 @@ function ZhDictWindow:confirmRemoveCopiedBundledDictionary(entry)
                 self:showInfo(string.format(self:t("Operation failed: %s"), tostring(err)), 4)
             else
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self:showInfo(self:t("Removed the KOReader copy; the bundled dictionary is untouched."), 4)
             end
             self:openDictionaryPicker()
@@ -1846,6 +1865,7 @@ function ZhDictWindow:startOfficialDictDownload(item, opts)
             end
             self.backend:listDictionaries(true)
         end
+        self:refreshKoreaderDictionaries()
         self._dictionary_scan_cache = nil
         self._builtin_dict_names = nil
         self:rebuildUI()
@@ -2086,9 +2106,7 @@ function ZhDictWindow:startCuratedDictDownload(item)
             end
             self.backend:listDictionaries(true)
         end
-        if self.reader_dictionary and type(self.reader_dictionary.init) == "function" then
-            pcall(self.reader_dictionary.init, self.reader_dictionary)
-        end
+        self:refreshKoreaderDictionaries()
         self._dictionary_scan_cache = nil
         self._builtin_dict_names = nil
         self:rebuildUI()
@@ -2438,6 +2456,7 @@ function ZhDictWindow:openDictionaryMoreMenu(deletable_entries, disabled)
             callback = function()
                 UIManager:close(dialog)
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self:openDictionaryPicker()
             end,
         } },
@@ -3234,6 +3253,7 @@ function ZhDictWindow:buildHomeBody(content_w, body_h)
             show_parent = self,
             callback = function()
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self:rebuildUI()
             end,
         }
@@ -5565,6 +5585,7 @@ function ZhDictWindow:buildFooterButtons(body_h)
                             end
                             self.backend:listDictionaries(true)
                         end
+                        self:refreshKoreaderDictionaries()
                         self._dictionary_scan_cache = nil
                         self:rebuildUI()
                     end,
@@ -5612,6 +5633,7 @@ function ZhDictWindow:buildFooterButtons(body_h)
                         end
                         self.backend:listDictionaries(true)
                     end
+                    self:refreshKoreaderDictionaries()
                     self._dictionary_scan_cache = nil
                     self._builtin_dict_names = nil
                     self.dict_mgr_page = 1
@@ -5661,6 +5683,7 @@ function ZhDictWindow:buildFooterButtons(body_h)
             text = self:t("Refresh"),
             callback = function()
                 self.backend:listDictionaries(true)
+                self:refreshKoreaderDictionaries()
                 self.dict_page = 1
                 self:rebuildUI()
             end,

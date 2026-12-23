@@ -103,4 +103,44 @@ describe("Pocket Dictionary built-in plugin #pocketdictionary", function()
         assert.truthy(formatted:find("、" .. sep .. "<ruby>", 1, true))
         assert.is_nil(formatted:find("</ruby>" .. sep .. "、", 1, true))
     end)
+
+    it("refreshes ReaderDictionary available_ifos cache on RefreshDictionaries", function()
+        local lfs = require("libs/libkoreader-lfs")
+        local ReaderDictionary = require("apps/reader/modules/readerdictionary")
+        local tmp_dir = os.tmpname()
+        os.remove(tmp_dir)
+        assert(lfs.mkdir(tmp_dir))
+        local dict_sub = tmp_dir .. "/moedict-mini"
+        assert(lfs.mkdir(dict_sub))
+        local prev_dir = G_defaults:readSetting("STARDICT_DATA_DIR")
+        finally(function()
+            os.remove(dict_sub .. "/moedict_mini.ifo")
+            lfs.rmdir(dict_sub)
+            lfs.rmdir(tmp_dir)
+            G_defaults:saveSetting("STARDICT_DATA_DIR", prev_dir)
+        end)
+
+        G_defaults:saveSetting("STARDICT_DATA_DIR", tmp_dir)
+        local rd = ReaderDictionary:new{}
+        rd:refreshDictionaries()
+        assert.same({}, rd.enabled_dict_names)
+
+        local f = assert(io.open(dict_sub .. "/moedict_mini.ifo", "wb"))
+        f:write("StarDict's dict ifo file\nversion=2.4.2\nwordcount=1\nidxfilesize=1\nbookname=教育部國語小字典\nsametypesequence=h\n")
+        f:close()
+
+        -- Still stale until RefreshDictionaries runs
+        rd:init()
+        assert.same({}, rd.enabled_dict_names)
+
+        rd:onRefreshDictionaries()
+        local found = false
+        for _, name in ipairs(rd.enabled_dict_names) do
+            if name == "教育部國語小字典" then
+                found = true
+                break
+            end
+        end
+        assert.is_true(found, "expected 教育部國語小字典 in ReaderDictionary.enabled_dict_names after refresh")
+    end)
 end)

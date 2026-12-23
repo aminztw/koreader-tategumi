@@ -1885,6 +1885,15 @@ function ReaderDictionary:extendIfoWithLanguage(dictionary_location, ifo_lang)
     util.findFiles(dictionary_location, cb)
 end
 
+function ReaderDictionary:refreshDictionaries()
+    available_ifos = false
+    self:init()
+end
+
+function ReaderDictionary:onRefreshDictionaries()
+    self:refreshDictionaries()
+end
+
 function ReaderDictionary:onReadSettings(config)
     self.preferred_dictionaries = config:readSetting("preferred_dictionaries") or {}
     if #self.preferred_dictionaries == 0 then
