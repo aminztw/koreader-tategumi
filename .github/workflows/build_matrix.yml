@@ -300,7 +300,7 @@ jobs:
 
       - name: Test
         if: matrix.tests
-        run: ./base/utils/fake_tty.py make --assume-old=all test
+        run: ./base/utils/fake_tty.py make --assume-old=all test T='-t !notest,internet'
 
       # Generate & upload artifacts. {{{
 
