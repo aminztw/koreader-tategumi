@@ -1,477 +1,300 @@
-# koreader-tw
+# KOReader TW｜繁中直排版
 
-**繁體中文** | [English](#english) | [日本語](#日本語)
+台灣繁體中文介面與離線注音輸入，支援中文與日文 EPUB 直排，以及漫畫從右往左翻頁。
 
-本專案提供台灣繁體中文介面與離線注音輸入，支援中文、日文 EPUB 直排，以及漫畫從右往左翻頁。
+[下載穩定版](https://github.com/aminztw/koreader-tw/releases/latest) · [Kindle 安裝](#kindle-安裝) · [Kobo 安裝](#kobo-安裝) · [Android 與其他裝置](#android-與其他裝置) · [檢查更新](#檢查更新) · [使用重點](#使用重點) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md) · [English](#english)
 
-[下載最新版](https://github.com/aminztw/koreader-tw/releases/latest) · [繁中安裝指南](README.zh-TW.md) · [更新紀錄](CHANGELOG.zh-TW.md)
+## 先選你的裝置
 
-安裝或更新本倉庫的繁中版，請依繁中安裝指南。英日文說明中的 Kindle KPM 指令會安裝上游 `m-tky/koreader-tategumi`。
+| 裝置 | 安裝方式 | 備註 |
+| --- | --- | --- |
+| **Kindle** | [免電腦一鍵安裝](#kindle-安裝) | 須先越獄（Véra 用一鍵安裝；其他越獄改用 USB 手動複製） |
+| **Kobo** | [接電腦 USB 一行指令](#kobo-安裝) | 不用越獄，支援 macOS / Linux / Windows |
+| **Android / BOOX** | [下載 APK 直接安裝](#android-與其他裝置) | 到 [Releases](https://github.com/aminztw/koreader-tw/releases/latest) 選 `arm64` 或 32 位元版 |
+| **其他閱讀器** | [對照機型下載 ZIP](#android-與其他裝置) | PocketBook、Cervantes、reMarkable |
 
-# English
+> 已在使用本分支者，直接從閱讀器選單「**更新 → 檢查更新**」升級即可，不用重裝。
 
-**KOReader fork for Japanese vertical text (縦書き) and right-to-left manga.**
+## Kindle 安裝
 
-This is a personal fork of [KOReader](https://github.com/koreader/koreader) for
-Japanese books. It adds `writing-mode: vertical-rl` rendering for EPUB novels and
-automatic right-to-left (RTL) page order for manga EPUBs and comic archives.
-It is regularly synced with upstream KOReader (master / nightly).
+適用已完成 Véra 越獄（內建 KPM）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）；會自動判斷機型並保留原有書籍與設定：
 
-![Vertical text rendering of 三四郎 (Natsume Soseki)](doc/screenshots/tategumi.png)
+1. 在 Kindle 首頁搜尋列依序執行以安裝終端機：
 
-## Downloads
+   ```text
+   ;kpm update
+   ;kpm install kterm
+   ```
 
-Download the build for your device from the
-[latest release](https://github.com/aminztw/koreader-tw/releases/latest).
+2. 從書庫開啟 **kTerm**（或搜尋列輸入 `;kpm launch kterm`），執行：
 
-## Installation
+   ```sh
+   curl -fL https://aminztw.github.io/ko | sh
+   ```
 
-### Standard installation
+   *(若螢幕鍵盤找不到 `|` 符號，改分兩行輸入：`curl -fL https://aminztw.github.io/ko -o /tmp/k` → `sh /tmp/k`。)*
 
-Installation steps are the same as upstream KOReader:
-[Android](https://github.com/koreader/koreader/wiki/Installation-on-Android-devices) •
-[Kindle](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices) •
-[Kobo](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices)
+3. 看到安裝完成訊息後，輸入 `exit` 按 Enter（或兩指輕點畫面選 **Quit**）離開 kTerm，回到書庫點開 **KOReaderTW** 即可。
 
-Kindle, Kobo, PocketBook, Cervantes, and reMarkable builds support KOReader's
-file-based OTA updater: **Menu → Update → Check for update**. Android APK builds
-use Android's APK install flow instead; the APKs published by this fork's GitHub
-releases support the same in-app update check, download the next APK in-app, and
-then hand it to Android's installer.
+<details>
+<summary>其他 Kindle 安裝方式：USB 單檔免打指令、kpm-tw 套件來源、離線 USB 手動安裝</summary>
 
-### Fonts for Japanese vertical text
+### 方式 A：USB 傳單一腳本（免打指令、免解壓 ZIP）
 
-For correct vertical punctuation and symbols, select a Japanese font with the
-OpenType `vert` and `vrt2` features—`vrt2` is especially important for some
-composite vertical glyphs. Fonts without these vertical substitutions can leave
-brackets, quotation marks, dashes, and other symbols in horizontal forms.
-**Noto Sans CJK JP** and **Noto Serif CJK JP** are suitable examples; add one
-through KOReader's font settings and select it as the document font.
+先用電腦 USB 將 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 附帶的 `install-kindle.sh` 傳入 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，即會自動下載並安裝最新版（原始碼可查核 [scripts/install-kindle.sh](scripts/install-kindle.sh)）。
 
-Keep **Font Kerning** set to **best** (the default) for vertical text. The current
-vertical rendering implementation relies on HarfBuzz's full shaping path for
-vertical glyph substitutions and positioning; **good**, **fast**, and **off** do
-not provide the required processing.
+### 方式 B：使用繁中版 KPM 來源（`kpm-tw`）
 
-### Kindle: install the upstream fork with KPM
+本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源（與上游 `kpm/` 分開）。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入需在 **kTerm** 執行一次：
 
-The KPM packages below install releases from `m-tky/koreader-tategumi`. To install
-this repository's release, use the ZIP under [Downloads](#downloads).
+```sh
+curl -fL https://aminztw.github.io/kpm | sh
+```
 
-On a Kindle with the Kindle Package Manager (KPM), add the upstream repository once:
+若鍵盤不好找 `|` 符號，改用兩行指令：
+
+```sh
+curl -fL https://aminztw.github.io/kpm -o /tmp/a
+sh /tmp/a
+```
+
+> 完整指令等同於：`/var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/kpm-tw/manifest.json"`
+
+離開 kTerm 後，即可在首頁搜尋列安裝穩定版或開發測試版：
 
 ```text
-;kpm add-repo https://raw.githubusercontent.com/m-tky/koreader-tategumi/master/kpm/manifest.json
+;kpm install koreader-tw
+;kpm install koreader-tw-nightly
 ```
 
-> **Known KPM limitation:** entering this command in the Kindle search bar currently
-> fails because Amazon's `scriptExecutor` rejects characters such as `:` and `.`
-> before KPM starts ([KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)).
-> Run the following command from kterm or a scriptlet instead:
->
-> ```sh
-> /var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/m-tky/koreader-tategumi/master/kpm/manifest.json"
-> ```
+### 方式 C：離線 USB 手動解壓複製（適合無 Wi-Fi、KUAL 或 PW1／K4／K5 舊機型）
 
-Then install either channel:
+1. 確認越獄已完成，依機型與韌體下載對應 ZIP（`kindlehf` 適用 5.16.3 以上；`kindlepw2` 適用 PW2 起且 5.16.3 以前）。已有 KOReader 時，先退出程式並備份目錄與設定。
+2. 在電腦解壓縮 ZIP，將 `koreader/` 和附帶的 `documents/`（若使用 KUAL 才需一併複製 `extensions/`）拖到 Kindle 磁碟根目錄，合併同名資料夾並保留原有書籍：
 
-```text
-;kpm install koreader-tategumi
-;kpm install koreader-tategumi-nightly
+   ```text
+   Kindle 磁碟
+   ├── documents/
+   │   ├── KOReader-TW.sh（ZIP 有附才會出現）
+   │   └── …（原有書籍和其他檔案）
+   ├── extensions/（使用 KUAL 或相容啟動器時才需複製）
+   └── koreader/
+       ├── koreader.sh
+       └── …（其餘程式檔案與子資料夾，全部保留）
+   ```
+
+3. 安全退出 USB 後，在書庫點開 **KOReaderTW**（或透過 KUAL）啟動。
+
+</details>
+
+## Kobo 安裝
+
+接上電腦 USB 後執行一行指令即可完成安裝或修復（保留既有書籍、設定與閱讀進度）：
+
+1. **接上 USB**：在 Kobo 螢幕點選「連接電腦」。
+2. **執行一行指令**：
+
+   - **macOS / Linux（終端機）**：
+
+     ```sh
+     curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.sh | sh
+     ```
+
+   - **Windows（PowerShell）**：
+
+     ```powershell
+     irm https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.ps1 | iex
+     ```
+
+3. **安全退出與開機**：在電腦退出 `KOBOeReader` 磁碟後拔線，讓 Kobo 自動重開機。**進主畫面後請先靜置超過 30 秒再操作**，之後點右下角選單裡的 **KOReader** 即可啟動。
+
+> 若日後因系統更新導致 NickelMenu 選單消失，再跑一次上面指令即可修復（或展開下方使用只修選單的 `--repair-only`／`-RepairOnly` 指令）。
+
+<details>
+<summary>進階：修復指令、手動安裝與防消失細節（使用一鍵腳本可略過）</summary>
+
+### 只修復 NickelMenu 與設定（不重新下載 KOReader）
+
+- **macOS / Linux（終端機）**：
+
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.sh | sh -s -- --repair-only
+  ```
+
+- **Windows（PowerShell）**：
+
+  ```powershell
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/scripts/install-kobo.ps1))) -RepairOnly
+  ```
+
+  *(也可先下載再執行 `.\install-kobo.ps1 -RepairOnly`。)*
+
+一鍵腳本會自動偵測 Kobo 磁碟與韌體版本（4.x 與 5.x／6.x 分流對應 `kobo`／`kobov5` 及對應版 NickelMenu）、建立或遷移 `.adds/nm/config`、修正 `ExcludeSyncFolders`、安裝 `9-exit-to-reboot.lua` 補丁，並在 macOS 自動清除 `._*` 殘留檔。原始碼可查核 [scripts/install-kobo.sh](scripts/install-kobo.sh) 與 [scripts/install-kobo.ps1](scripts/install-kobo.ps1)。
+
+### 手動安裝與設定重點
+
+建議使用 **NickelMenu** 啟動 KOReader，避免依賴容易隨韌體更新失效的 KFMon。
+
+1. 依韌體版本下載對應安裝包（一般 4.x 韌體選 `koreader-kobo-`，5.x / 6.x 選 `koreader-kobov5-`），解壓後將整個 `koreader/` 放到 Kobo 磁碟的 `.adds/koreader/`（確認內含 `.adds/koreader/koreader.sh`）。
+2. 4.x 韌體請從 [NickelMenu Releases](https://github.com/pgaskin/NickelMenu/releases) 下載最新版 `KoboRoot.tgz` 放入 `.kobo/`；若裝置使用 5.x / 6.x（Qt6）韌體，請改用支援 Qt6 的社群分支（如 [nicoverbruggen/NickelMenu](https://github.com/nicoverbruggen/NickelMenu/releases) 的 `Kobo.tgz`）。使用 macOS Safari 下載時，請確認沒有被自動解壓成 `.tar`，檔名必須維持 `.tgz`。
+3. 設定檔必須放在 **`.adds/nm/`** 內（例如 `.adds/nm/config`，純文字、無副檔名），不可放在 `.adds/` 外層：
+
+   ```text
+   menu_item : main : 啟動 KOReader : cmd_spawn : quiet : exec /mnt/onboard/.adds/koreader/koreader.sh
+   ```
+
+   若有設定自訂圖示（`experimental :menu_main_15505_icon`），請確認指定的圖片檔確實存在，否則請省略該行。
+4. 安全退出 USB 後裝置會自動重開機並安裝 NickelMenu。**進主畫面後請先等待超過 30 秒再操作或重新開機**，避免誤觸 NickelMenu 的 failsafe 自我保護機制而自動卸載。
+
+### 排除隱藏資料夾掃描（`ExcludeSyncFolders`）
+
+編輯 `.kobo/Kobo/Kobo eReader.conf`，在 `[FeatureSettings]` 底下加入設定，避免原生書庫把 `.adds/` 內的系統圖片與檔案掃進書架：
+
+```ini
+[FeatureSettings]
+ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 ```
 
-The first command installs the latest numbered release; the second installs the
-latest nightly build. Both support Kindle PW2 and newer, including Kindle HF
-devices. They share the same KOReader installation directory, so installing one
-replaces the other while keeping your KOReader settings.
+注意兩個 `\\.` 反斜線不可遺漏；若少了開頭的 `\\.`，會連一般放書的資料夾也一併排除。
 
-Launch the selected package from the Kindle search bar:
+### 新版韌體（4.45 / 4.46+）開藍牙離開導致 NickelMenu 消失
 
-```text
-;kpm launch koreader-tategumi
-;kpm launch koreader-tategumi-nightly
-```
+在支援藍牙的機型（如 Clara Colour、Clara BW、Libra Colour）上，開啟藍牙後若從 KOReader 直接點選「離開（Exit）」切回原生介面，容易觸發系統重載異常，連帶觸發 NickelMenu 的 failsafe 而讓選單消失（`.adds/koreader/` 與閱讀紀錄通常仍在）。
 
-Installation also adds a matching scriptlet to the Kindle library. If KUAL is
-installed, its existing KOReader menu entry remains available as well; KPM handles
-installation and updates, whereas KUAL is a launcher UI.
+- **操作避開**：離開 KOReader 時改選「**重新啟動裝置**」，或離開前先關閉藍牙。
+- **補丁避開（推薦）**：在 `.adds/koreader/patches/` 新增 `9-exit-to-reboot.lua`，於所有結束回原生系統的路徑（包含一般「離開」、OTA 更新啟動腳本後點「Quit」等）自動改為安全重新開機，同時保留「重新啟動 KOReader」與線上更新流程：
 
-### Switching from vanilla KOReader
+  ```lua
+  local Device = require("device")
+  local UIManager = require("ui/uimanager")
+  local logger = require("logger")
 
-For legacy file-based installs using zsync, a one-time migration helper lets you
-switch through KOReader's update menu:
+  if Device:isKobo() and Device:canReboot() then
+      local rc = UIManager._exit_code
+      if rc == nil or rc == 0 then
+          logger.info("9-exit-to-reboot: converting exit code", rc, "to clean reboot")
+          Device:reboot()
+          os.exit(88, true)
+      end
+  end
+  ```
 
-1. Exit KOReader and back up your existing KOReader directory, including settings
-   and reading progress.
-2. Download the migration helper **[otamanager.lua](https://github.com/aminztw/koreader-tw/releases/latest/download/otamanager.lua)**
-   (also attached to v2026.10 and later releases). Alternatively, save
-   the [migration helper](https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/tools/migration/otamanager.lua)
-   as `otamanager.lua`, not `otamanager.lua.txt`.
-3. Copy it to `<koreader-dir>/frontend/ui/otamanager.lua` on your device,
-   replacing the existing file.
-4. Restart KOReader and choose **Menu → Update → Check for update**, then confirm
-   the update to this fork's stable release.
+### 官方韌體自動更新與 macOS 殘留檔
 
-The update replaces the helper with this fork's normal updater. Subsequent
-updates use the same menu. The helper ignores saved vanilla mirrors and channels
-without changing those settings. Equal version numbers still allow migration.
+- **韌體自動更新**：Kobo 連上 Wi-Fi 同步時若自動更新韌體，會覆寫系統分區並清除 NickelMenu。遇到選單消失時，只要跑一次上方的修復指令（`--repair-only`／`-RepairOnly`），或手動將新版 `KoboRoot.tgz`（4.x）／`Kobo.tgz`（5.x–6.x）重新放進 `.kobo/` 並安全退出 USB 即可恢復，原有的 KOReader 設定與閱讀進度不會遺失。
+- **macOS `._*` 隱藏檔**：在 macOS 複製或編輯 Kobo 檔案時，會在 `.adds/nm/` 等目錄留下 `._*` AppleDouble 檔案，可能造成 NickelMenu 設定解析錯誤。安全退出 USB 前，建議在終端機清理：
 
-**Updates from the legacy zsync updater have been verified on a device.**
+  ```sh
+  dot_clean -m /Volumes/KOBOeReader
+  find /Volumes/KOBOeReader/.adds /Volumes/KOBOeReader/.kobo -name '._*' -delete
+  ```
 
-Use the **migration helper**, not the normal `frontend/ui/otamanager.lua` from this
-repository: the latter requires kotasync components missing from legacy installs.
-For kotasync-based installs, or if the helper does not work, use your device's
-installation instructions linked above to install this fork's package over the
-existing installation. Do not delete the existing `koreader` directory first.
-If you abandon migration after copying the helper, restore the backed-up original
-`otamanager.lua` to return to vanilla's updater.
+</details>
 
-For Android APK installs, including Boox devices, install this fork's Android APK
-from the release page instead. Back up settings and reading progress first. If
-Android refuses to install it over the existing app, do not uninstall the existing
-app before backing up its data. After migration, this fork's GitHub APK builds can
-check for updates in-app, download the next APK, and hand it to Android's installer.
+## Android 與其他裝置
 
-## Development builds
+- **Android（含 BOOX）**：到 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 展開 **Assets**，依裝置處理器下載 `koreader-android-arm64-` 或 `koreader-android-`（32 位元 ARM）的 APK 直接安裝。若曾裝過原版而因簽章不同無法覆蓋，請先備份資料、解除安裝舊版再安裝。
+- **PocketBook / Cervantes / reMarkable**：請展開下方完整對照表，依機型下載對應 ZIP 並參考官方安裝指南。
 
-Maintainers run **Nightly builds** manually in GitHub Actions. Successful builds
-publish to the rolling [Development pre-release](https://github.com/aminztw/koreader-tw/releases/tag/nightly).
-Each build has its own version and the release notes identify its source commit.
+<details>
+<summary>完整機型與安裝包對照表（Kindle / Kobo / Android / PocketBook / Cervantes / reMarkable）</summary>
 
-On supported devices, choose **Menu → Update → Settings → Update channel →
-Development**, then **Check for update**. If your installed build still points
-Development to the upstream fork, first install this repository's Development
-package for your device. Keep **Stable** selected for numbered releases.
+到 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 展開 **Assets（下載檔案）**，下載檔名含有版本號的 ZIP 或 APK：
 
-## Using vertical text
+| 裝置 | 安裝包檔名開頭 | 適用條件 |
+| --- | --- | --- |
+| KindleHF | `koreader-kindlehf-` | 韌體 5.16.3 以上 |
+| Kindle PW2 | `koreader-kindlepw2-` | 第二代 Paperwhite（PW2）起的觸控機型，使用 5.16.3 以前的韌體 |
+| 一般 Kindle | `koreader-kindle-` | Kindle 4、Kindle Touch（K5）、第一代 Paperwhite（PW1） |
+| Kindle legacy | `koreader-kindle-legacy-` | 目前和一般 Kindle 相同；更舊的 K2、DX、K3 請先核對上游相容性 |
+| Kobo | `koreader-kobo-`、`koreader-kobov5-` | 4.x 選 `kobo`；5.x / 6.x 選 `kobov5` |
+| Android（含 BOOX） | `koreader-android-arm64-`、`koreader-android-` | 分別對應 ARM64 和 32 位元 ARM |
+| PocketBook | `koreader-pocketbook-`、`koreader-pocketbookhf-` | 依機型選擇一般版或 HF 版 |
+| Cervantes | `koreader-cervantes-` | 使用對應 ZIP |
+| reMarkable | `koreader-remarkable-`、`koreader-remarkable-aarch64-` | 分別對應 armhf 和 aarch64 |
 
-EPUBs that already contain `writing-mode: vertical-rl` in their CSS (most commercial
-Japanese novels do) render vertically automatically.
+官方平台說明：[Kindle 機型與安裝指南](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices#err-there-are-four-kindle-packages-to-choose-from-which-do-i-pick) · [Kobo 安裝](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices) · [Android 安裝](https://github.com/koreader/koreader/wiki/Installation-on-Android-devices)
 
-For EPUBs that do not specify vertical writing, enable **Document → Document
-settings → Vertical reading** (saved per book). Books styled for horizontal reading
-may not lay out as expected.
+</details>
 
-Alternatively, add the following via **Document (page icon) → Style tweaks →
-Book-specific tweak** (long-press to edit):
+## 檢查更新
 
-```css
-body { writing-mode: vertical-rl !important; }
-```
+- **內建線上更新**：在閱讀器選單點「**更新 → 檢查更新**」即可升級。可在「更新 → 設定 → 更新頻道」切換：
+  - **穩定版（Stable）**：日常推薦，對應[最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
+  - **開發測試版（Development）**：測試新功能時使用，由維護者按需建置發佈；若列表沒有開發測試版，請切回穩定版。
+- **從原版切換過來**：退出 KOReader 並備份設定與閱讀進度後，將本分支對應安裝包覆蓋到原安裝位置（Android 若簽章不同需先備份再重裝）。
+- **版本異動紀錄**：請查閱[繁中更新紀錄](CHANGELOG.zh-TW.md)與[發佈列表](https://github.com/aminztw/koreader-tw/releases)。
 
-## Automatic RTL page order (漫画・右開き)
+<details>
+<summary>進階：使用舊版原版（zsync）OTA 單檔遷移方式</summary>
 
-Japanese manga EPUBs and CBZ/CBR/CBT comic archives with right-to-left page order
-are detected automatically when you open them for the first time:
+僅適用仍在運作舊版 zsync 線上更新的檔案部署型裝置（不適用新版 kotasync 或 Android APK）：
 
-- **EPUB**: reads `page-progression-direction="rtl"` from the OPF spine
-- **CBZ/CBR/CBT**: reads the standard
-  `<Manga>YesAndRightToLeft</Manga>` value from `ComicInfo.xml`
-  (`<ReadingDirection>RTL</ReadingDirection>` and `RightToLeft` are also
-  accepted for compatibility)
+1. 退出 KOReader，先完整備份原有 `koreader/` 目錄（含設定與閱讀進度）。
+2. 下載一次性遷移檔 **[otamanager.lua](https://github.com/aminztw/koreader-tw/releases/latest/download/otamanager.lua)**（或另存 [tools/migration/otamanager.lua](https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/tools/migration/otamanager.lua)，檔名須維持 `otamanager.lua`）。
+3. 複製覆蓋裝置上的 `<koreader>/frontend/ui/otamanager.lua`（請勿使用倉庫內一般版的 `frontend/ui/otamanager.lua`）。
+4. 重啟 KOReader 後點「**更新 → 檢查更新**」，確認更新至本分支穩定版即可；升級完成後會自動換回一般更新器。
 
-`ComicInfo.xml` may be at the archive root or in a subdirectory. The detector also
-handles namespaced XML, a UTF-8 BOM, comments, case differences in the archive path,
-and common separator/capitalization variants of the compatibility values.
+</details>
 
-When RTL is detected a notification appears. Page turns—including physical left
-and right arrow keys—follow the RTL reading order, and the progress bar fills from
-right (page 1) to left (last page).
+## 使用重點
 
-You can always override the detected direction via
-**Menu → Taps & gestures → Page turns → Switch page-turn direction**.
-The override is saved per-book and will not be overwritten on subsequent opens.
+| 繁中直排與英數縱中橫 | 離線注音鍵盤（中文（注音）） |
+| :---: | :---: |
+| ![繁中直排與英數縱中橫](doc/screenshots/zh-tw-vertical.png) | ![離線注音鍵盤](doc/screenshots/zh-tw-zhuyin.png) |
 
-## Known limitations
+### 直排、英數縱中橫與漫畫
 
-- **Mixed writing modes within a single page**: Books that switch writing mode per
-  section — a vertical novel with a horizontal author bio, colophon or ad page, for
-  example — now render each page in its own mode. What is still unsupported is mixing
-  horizontal and vertical content *within one page* (e.g. a horizontal table or block
-  embedded in vertical body text); such intra-page mixing may not display correctly.
+- **繁中介面**：全新安裝預設即為「繁體中文（台灣）」，並內建 **Noto Sans CJK TC** 正體字型（涵蓋介面、直排 EPUB、PDF 與字典）；若需切換語言，可到「設定 → 語言」調整並依提示重啟。
+- **直排閱讀**：書籍本身為直排樣式會自動直排；想把橫排書改成直排，全新安裝可直接**單點閱讀畫面左上角**切換（或點「頁面圖示 → 文件設定 → 直排閱讀」），設定會記在該本書上。
+- **英數縱中橫**：手動開啟直排閱讀時，預設將 1–2 個連續半形英數字元（如 `12`、`AI`、`3D`、`5G`）合排在一格，3 個以上（如 `USB`、`2026`）與英文句子（如 `I have 3D books.`）保持原排版；可在「文件設定 → 英數縱中橫」依書關閉。
+- **直排字型**：內建預設的 **Noto Sans CJK TC** 已支援 OpenType `vert` 與 `vrt2` 直排標點；若偏好明體／宋體或其他字型（如 Noto Serif CJK TC／JP、芫荽等），可將 `.ttf`／`.otf` 放進 `koreader/fonts/`（Kobo 為 `.adds/koreader/fonts/`），並將「字距調整」維持在「最佳」。
+- **漫畫右往左翻頁**：EPUB 或 CBZ／CBR／CBT（`ComicInfo.xml`）有標明方向時會自動套用；若需調整，可到「輕觸與手勢 → 翻頁 → 切換翻頁方向」設定。
 
-- **Whitespace between ruby groups**: EPUBs with stray whitespace adjacent to ruby
-  groups may show a small gap between the ruby and the following character. This is
-  a property of the EPUB source, not a rendering bug.
+<details>
+<summary>進階：排版限制與舊版升級手動綁定左上角手勢</summary>
 
-- **Double paragraph indent**: Some EPUBs use a U+3000 ideographic space (`　`) for
-  indentation while CREngine also applies its default `text-indent: 1.2em`, producing
-  a two-character indent. Fix per-book via **Document (page icon) → Style
-  tweaks → Paragraph first-line indentation → 0** (no indent).
+- **排版限制**：同一本書可在不同頁使用橫排與直排，同頁混排仍可能顯示異常；若段首縮排看起來兩次，可在「樣式表調整」將「段落首行縮排」設為 `0`。直排注音群組間的空白也可能來自 EPUB 本身。
+- **舊版升級補加左上角手勢**：升級會保留原有手勢設定；可到「輕觸與手勢 → 手勢管理員 → 點擊角落 → 左上角」加入「切換直排閱讀」。
 
-## Compatibility
+</details>
 
-This fork tracks upstream KOReader master, so its base is equivalent to upstream
-**nightly**, not the stable release. Reports about third-party plugins are welcome
-even without upstream verification, but noting whether the issue also reproduces in
-vanilla upstream KOReader nightly helps triage — plugin breakage that also occurs
-upstream is out of scope for this fork.
+### 注音鍵盤與繁簡切換
 
-### Related plugins
+- **預設已啟用**：全新安裝已內建並預設使用「**中文（注音） (ㄅ)**」大千注音鍵盤（密碼／數字欄會自動切回英文）；從舊版升級若未顯示，到「裝置 → 鍵盤 → 鍵盤配置」勾選（長按可設為預設），或長按鍵盤 🌐 切換。若從舊版 `v2026.12.18-zh_TW` 覆蓋升級，請刪除舊資料夾 `plugins/zhuyin.koplugin/`（原有設定與選字記憶會自動遷移）。
+- **操作方式**：四排等寬鍵位（第一排上滑可輸入 `1–0` 與 `-`，右側 `，`／`。` 支援上滑及多方向滑動常用全形標點）；支援同音節內同位修正（聲母／介音／韻母／聲調打錯可直接覆寫）與多音節漸進選字；未標聲調且有一聲讀音時空白鍵可標一聲，否則直接送出首選（亦可用點選、標點或換行確認）；候選每排最多 8 個，點 `⌄` 可展開最多五排，右下角 `↓⌨` 可收起鍵盤。
+- **離線繁簡切換**：組字時點空白鍵左側的 `繁` / `简` 即可即時切換（例如 `ㄒㄩㄝˊㄒㄧㄠˋ` →「學校」或「学校」），並會記住上次選擇。
+- **想在原版 KOReader 單獨裝注音？** 如果你不需直排增強功能、只想在原版 KOReader（或上游 `m-tky/koreader-tategumi`）使用注音鍵盤，可直接安裝獨立外掛 [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)。
 
-The following plugins are maintained alongside this fork or tuned for
-Japanese/vertical-rl use:
+<details>
+<summary>進階：關閉或清除注音選字記憶</summary>
 
-- **Bookends** ([m-tky/bookends.koplugin](https://github.com/m-tky/bookends.koplugin)) —
-  configurable text overlays. Forked from
-  [AndyHazz/bookends.koplugin](https://github.com/AndyHazz/bookends.koplugin) with
-  vertical-rl auto-detection so progress bars fill right→left in vertical documents.
+「記住注音選字」預設開啟（繁體與簡體分開記錄於裝置上），再次輸入相同注音時，上次選過的字詞若在第一排候選會自動提前：
 
-- **koreader-skk** ([m-tky/koreader-skk](https://github.com/m-tky/koreader-skk)) —
-  SKK Japanese input plugin for KOReader. KOReader's built-in Japanese keyboard
-  can enter hiragana and katakana, while this plugin adds SKK-style kana-to-kanji
-  conversion with a bundled dictionary. It supports both physical keyboards and
-  a touch virtual keyboard.
+1. 到「裝置 → 鍵盤 → 鍵盤配置設定」，開啟「中文（注音） (zh_TW_bopomofo)」選單。
+2. 取消勾選「記住注音選字」，或選「清除注音選字紀錄」清除紀錄。
 
-## Support
+</details>
 
-If you find this vertical text fork useful, you can support its development:
+## 常見問題與回報
 
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/m-tky?label=Sponsor&logo=GitHub&style=for-the-badge)](https://github.com/sponsors/m-tky)
+| 現象 | 先檢查 |
+| --- | --- |
+| Kindle 書庫沒有 **KOReaderTW** | ZIP 是否附啟動器、`KOReader-TW.sh` 是否在 `documents/`、越獄環境是否支援書庫 scriptlet |
+| Kobo 的 NickelMenu 選單消失 | 是否剛自動更新韌體，或開藍牙直接點 Exit 觸發 failsafe；執行一鍵修復（`--repair-only`／`-RepairOnly`）即可恢復（詳見[Kobo 安裝](#kobo-安裝)） |
+| 點開後立即退出 | 安裝包是否對應機型與韌體，以及 `koreader/koreader.sh` 路徑是否正確（勿多包一層資料夾） |
+| 直排標點仍是橫向 | 確認使用內建的 **Noto Sans CJK TC** 或其他支援 `vert` 和 `vrt2` 的中日文字型，並將「字距調整」設為「最佳」 |
+| 升級後沒看到注音或左上角直排手勢 | 升級會保留舊設定；請在「裝置 → 鍵盤 → 鍵盤配置」設「中文（注音） (ㄅ)」為預設，或在「輕觸與手勢」綁定左上角「切換直排閱讀」 |
+| Android 無法覆蓋安裝 | 確認 APK 架構是否正確；若提示簽章不同，先備份資料再解除安裝舊版重裝 |
 
-For the upstream KOReader project itself, please see
-[koreader/koreader](https://github.com/koreader/koreader).
-
-## Acknowledgements
-
-KOReader is an open-source e-book reader for e-ink devices, developed by volunteers
-around the world. The vertical text implementation in this fork is built
-on their work. See [upstream KOReader](https://github.com/koreader/koreader) for the
-project's main features, supported formats, and developer documentation.
-
-[![Last commit](https://img.shields.io/github/last-commit/m-tky/koreader-tategumi?color=orange)](https://github.com/m-tky/koreader-tategumi/commits/master)
-[![License](https://img.shields.io/github/license/koreader/koreader)](https://github.com/koreader/koreader/blob/master/COPYING)
+回報問題請附上裝置型號、韌體版本、KOReader 版本、安裝包檔名與重現步驟（Kindle 請註明啟動方式）：[前往回報](https://github.com/aminztw/koreader-tw/issues)。
 
 ---
 
-# 日本語
+## English
 
-[English](#koreader-tategumi) | **日本語**
+**KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader).
 
-**KOReader を日本語の縦書きと右開き漫画に対応させた個人フォークです。**
-
-日本語書籍向けの [KOReader](https://github.com/koreader/koreader) フォークです。
-EPUB 小説の `writing-mode: vertical-rl` レンダリングに加え、漫画 EPUB とコミック
-アーカイブの右から左（RTL）へのページ順序を自動検出します。
-upstream KOReader（master / nightly）と定期的に同期しています。
-
-![三四郎（夏目漱石）の縦書き表示](doc/screenshots/tategumi.png)
-
-## ダウンロード
-
-ご利用の端末向けビルドを
-[最新リリース](https://github.com/aminztw/koreader-tw/releases/latest)
-からダウンロードしてください。
-
-## インストール
-
-### 通常のインストール
-
-インストール手順は upstream KOReader と同じです:
-[Android](https://github.com/koreader/koreader/wiki/Installation-on-Android-devices) •
-[Kindle](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices) •
-[Kobo](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices)
-
-Kindle、Kobo、PocketBook、Cervantes、reMarkable 版は KOReader のファイル
-差し替え型 OTA アップデートに対応しています: **メニュー → 更新 → 更新を確認**。
-Android APK 版は Android の APK インストール機能を使います。本フォークの GitHub
-リリースで配布している APK では、同じアプリ内の更新確認から次の APK を検出・
-ダウンロードし、Android のインストーラに渡して更新できます。
-
-### 日本語縦書き用フォント
-
-縦書きの約物・記号を正しく表示するには、OpenType の `vert` と `vrt2` 機能を
-持つ日本語フォントを選んでください。特に `vrt2` は一部の複合縦組み字形に必要です。
-これらの縦組み字形に未対応のフォントでは、括弧・引用符・ダッシュなどが横書き用の
-字形のまま表示されることがあります。**Noto Sans CJK JP** や **Noto Serif CJK JP**
-が適しています。KOReader のフォント設定から追加し、文書フォントとして選択してください。
-
-縦書きでは **Font Kerning を best（既定値）** に設定してください。現在の縦書き実装は、
-縦組み字形への置換と配置に HarfBuzz の完全なシェーピング処理を使用するため、
-**good / fast / off** では必要な処理が行われません。
-
-### Kindle: KPM で上流フォークをインストール
-
-以下の KPM パッケージは `m-tky/koreader-tategumi` のリリースをインストールします。
-このリポジトリのリリースは、[ダウンロード](#ダウンロード)にある ZIP を使用してください。
-
-Kindle Package Manager（KPM）が導入済みの Kindle では、最初に一度だけ上流の
-リポジトリを追加します:
-
-```text
-;kpm add-repo https://raw.githubusercontent.com/m-tky/koreader-tategumi/master/kpm/manifest.json
-```
-
-> **既知の KPM の制約:** このコマンドを Kindle の検索欄から入力すると、KPM の起動前に
-> Amazon の `scriptExecutor` が `:` や `.` などの文字を拒否するため、現在は失敗します
-> （[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)）。代わりに kterm
-> または scriptlet から次のコマンドを実行してください:
->
-> ```sh
-> /var/local/kmc/bin/kpm add-repo "https://raw.githubusercontent.com/m-tky/koreader-tategumi/master/kpm/manifest.json"
-> ```
-
-続いて、利用したいチャンネルをインストールします:
-
-```text
-;kpm install koreader-tategumi
-;kpm install koreader-tategumi-nightly
-```
-
-上は最新の番号付きリリース、下は最新の nightly ビルドを導入します。いずれも
-Kindle PW2以降（Kindle HF を含む）に対応します。両者は同じ KOReader の
-インストール先を使うため、一方を導入するともう一方を置き換えますが、KOReaderの
-設定は維持されます。
-
-選択したパッケージは Kindle の検索欄から起動できます:
-
-```text
-;kpm launch koreader-tategumi
-;kpm launch koreader-tategumi-nightly
-```
-
-インストール時には、対応する scriptlet も Kindle のライブラリへ追加されます。
-KUAL が導入済みなら、従来の KOReader メニューからも起動できます。KPM は
-インストール・更新を扱い、KUAL は起動用UIという役割分担です。
-
-### vanilla KOReader からの移行
-
-旧 zsync 方式のファイル配置型インストールでは、移行専用ファイルを使って
-KOReader の更新メニューから本フォークへ切り替えられます:
-
-1. KOReader を終了し、設定・読書進捗を含む既存の KOReader ディレクトリを
-   バックアップします。
-2. 移行用の **[otamanager.lua](https://github.com/aminztw/koreader-tw/releases/latest/download/otamanager.lua)**
-   をダウンロードします（v2026.10 以降のリリースにも添付）。
-   または[移行用ファイル](https://raw.githubusercontent.com/aminztw/koreader-tw/koreader-tw/product/tools/migration/otamanager.lua)
-   を `otamanager.lua` として保存してください。末尾に `.txt` を付けないでください。
-3. 端末の `<koreader-dir>/frontend/ui/otamanager.lua` にコピーして、既存ファイルを
-   上書きします。
-4. KOReader を再起動し、**メニュー → 更新 → 更新を確認** を選んで、
-   本フォークの安定版への更新を承認します。
-
-更新すると移行用ファイルも本フォークの通常 updater に置き換わります。
-以後も同じメニューから更新できます。移行時は既存の vanilla のサーバー・チャンネル
-設定を無視しますが、保存済みの設定自体は変更しません。同じバージョン番号でも移行できます。
-
-**旧 zsync 方式からの更新は実機で確認済みです。**
-
-使うのは**移行専用ファイル**です。本リポジトリの通常の `frontend/ui/otamanager.lua` は
-旧環境にない kotasync 関連コンポーネントが必要なので、代わりにコピーしないでください。
-kotasync 方式のインストールや移行用ファイルが動かない場合は、上記の端末別手順に従って
-本フォークのパッケージを上書きしてください。既存の `koreader` ディレクトリは削除しないでください。
-ファイル差し替え後に移行を取りやめる場合は、バックアップした元の `otamanager.lua` を
-戻すと vanilla の updater に戻せます。
-
-Boox 端末を含む Android APK 版では、リリースページから本フォークの Android APK を
-インストールしてください。先に設定・読書進捗をバックアップしてください。
-Android が既存アプリへの上書きを拒否する場合も、データをバックアップする前に
-既存アプリをアンインストールしないでください。移行後は、アプリ内で更新を確認し、
-次の APK をダウンロードして Android のインストーラで更新できます。
-
-## 開発版ビルド
-
-メンテナーが GitHub Actions の **Nightly builds** を手動で実行します。ビルドと
-検証に成功すると、[開発版プレリリース](https://github.com/aminztw/koreader-tw/releases/tag/nightly)
-が更新されます。各ビルドには個別のバージョン番号があり、リリースノートで
-ソースコミットを確認できます。
-
-対応端末では **メニュー → 更新 → 設定 → 更新チャンネル → Development** を選び、
-**更新を確認**してください。現在のビルドが上流フォークの開発版を参照している
-場合は、先にこのリポジトリの開発版パッケージを手動でインストールしてください。
-番号付きリリースを使う場合は **Stable** を選んでください。
-
-## 縦書きの利用方法
-
-CSS に `writing-mode: vertical-rl` が既に含まれている EPUB（市販の日本語小説の
-多くがそうです）は自動的に縦書きで表示されます。
-
-縦書きが指定されていない EPUB は、**Document → Document settings → Vertical reading**
-で縦書きにできます（書籍ごとに保存）。横書き向けのスタイルによっては、正しく表示されない場合があります。
-
-別の方法として、**Document（文書アイコン）→ Style tweaks →
-Book-specific tweak**（長押しで編集）から以下を追加することもできます:
-
-```css
-body { writing-mode: vertical-rl !important; }
-```
-
-## RTL ページ順序の自動検出（漫画・右開き）
-
-日本語の漫画 EPUB や、右から左へのページ順序を持つ CBZ/CBR/CBT コミック
-アーカイブは、初回オープン時に自動検出されます:
-
-- **EPUB**: OPF spine の `page-progression-direction="rtl"` を読み取り
-- **CBZ/CBR/CBT**: `ComicInfo.xml` の標準指定
-  `<Manga>YesAndRightToLeft</Manga>` を読み取り
-  （互換性のため `<ReadingDirection>RTL</ReadingDirection>` と `RightToLeft` にも対応）
-
-`ComicInfo.xml` はアーカイブ直下だけでなくサブディレクトリ内にあっても検出
-されます。名前空間付き XML、UTF-8 BOM、コメント、アーカイブ内パスの大文字・
-小文字の違い、互換値の一般的な区切り・大文字表記の違いにも対応しています。
-
-RTL が検出されると通知が表示されます。物理キーボードの左右矢印を含むページ
-めくりが RTL の読書順序に従い、進捗バーは右（1 ページ目）から左（最終ページ）
-に進みます。
-
-検出された方向は **メニュー → タップとジェスチャー → ページめくり →
-ページめくり方向を切り替え** からいつでも上書きできます。変更内容は本ごとに
-保存され、次回オープン時に上書きされません。
-
-## 既知の制限
-
-- **1 ページ内での書字方向混在**: 縦書き小説に横書きの著者紹介・奥付・広告が
-  混在するようなセクション単位の切り替えは、ページごとに各々の方向で描画
-  されるようになりました。一方、**1 ページ内**に縦書きと横書きを混在させる
-  ケース（縦書き本文中に横書きの表やブロックなど）は未対応で、正しく表示
-  されない場合があります。
-
-- **ルビ間の空白**: ルビグループに隣接する空白文字が EPUB ソースに含まれている
-  場合、ルビと次の文字の間に小さなギャップが残ることがあります。これは EPUB
-  側の仕様であり、レンダリングのバグではありません。
-
-- **段落字下げの二重化**: 一部の EPUB は U+3000（`　` 全角スペース）で字下げを
-  行いますが、CREngine がデフォルトの `text-indent: 1.2em` も適用するため二
-  文字分の字下げになります。本ごとに **Document（文書アイコン）→ Style tweaks
-  → Paragraph first-line indentation → 0**（インデント無し）で修正してください。
-
-## 互換性
-
-本フォークは upstream KOReader の master を追従しているため、その基盤は
-upstream の安定版ではなく **nightly** 相当です。サードパーティプラグインの
-不具合報告は、upstream での検証なしでも歓迎します。ただし本家 upstream
-KOReader nightly でも同様に再現するか併記いただけると振り分けに役立ちます
-— upstream でも壊れているプラグインは本フォークの対象外です。
-
-### 関連プラグイン
-
-以下のプラグインは、本フォークとあわせて利用できるよう整備しています:
-
-- **Bookends** ([m-tky/bookends.koplugin](https://github.com/m-tky/bookends.koplugin)) —
-  設定可能なテキストオーバーレイ。
-  [AndyHazz/bookends.koplugin](https://github.com/AndyHazz/bookends.koplugin) から
-  フォークし、縦書きドキュメントで進捗バーが右→左に進むよう vertical-rl
-  を自動検出します。
-
-- **koreader-skk** ([m-tky/koreader-skk](https://github.com/m-tky/koreader-skk)) —
-  KOReader 向けの SKK 日本語入力プラグインです。KOReader 標準の日本語
-  キーボードではひらがな・カタカナ入力までだったところを、同梱辞書を使った
-  SKK 方式のかな漢字変換に対応させます。物理キーボードとタッチ用の仮想
-  キーボードの両方で利用できます。
-
-## サポート
-
-本縦書きフォークがお役に立った場合、開発を支援していただけると幸いです:
-
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/m-tky?label=Sponsor&logo=GitHub&style=for-the-badge)](https://github.com/sponsors/m-tky)
-
-upstream の KOReader プロジェクト本体については
-[koreader/koreader](https://github.com/koreader/koreader) をご覧ください。
-
-## 謝辞
-
-KOReader は世界中のボランティアが開発する e-ink デバイス向けオープンソース
-電子書籍リーダーです。本フォークの縦書き実装はその成果の上に
-構築されています。本プロジェクトの主要機能・対応フォーマット・開発者向け
-ドキュメントは [upstream KOReader](https://github.com/koreader/koreader) を
-ご参照ください。
+- **Features**: Traditional Chinese (zh-TW) default UI & built-in Noto Sans CJK TC font, vertical EPUB (`writing-mode: vertical-rl`) with automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), and one-command installers for Kindle (Véra/KPM) and Kobo.
+- **Downloads**: [Latest release](https://github.com/aminztw/koreader-tw/releases/latest) · [Development (nightly)](https://github.com/aminztw/koreader-tw/releases/tag/nightly) · [Issues](https://github.com/aminztw/koreader-tw/issues)
+- **Upstream**: Vertical rendering and Japanese documentation are maintained upstream at [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi). Please report issues specific to this fork here rather than upstream.

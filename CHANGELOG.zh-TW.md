@@ -4,7 +4,7 @@
 
 ## 尚未發佈（開發測試版）
 
-- 專案倉庫更名為 `aminztw/koreader-tw`，同步更新 OTA、KPM-TW、安裝腳本與文件連結；既有的 Kindle `kpm-tw` 使用者若更新套件來源失敗，請重新執行 `curl -fL https://aminztw.github.io/kpm | sh`。
+- 專案倉庫更名為 `aminztw/koreader-tw`，並將繁體中文安裝指南直接整合至主頁 `README.md`；同步更新 OTA、KPM-TW、安裝腳本與文件連結（既有的 Kindle `kpm-tw` 使用者若更新套件來源失敗，請重新執行 `curl -fL https://aminztw.github.io/kpm | sh`）。
 
 - 內建 CJK 字型替換為同源的 `NotoSansCJKtc-Regular.otf`（`Noto Sans CJK TC` `v2.004`），幾乎不增加安裝包體積，全新安裝預設套用並自動遷移舊版 `Noto Sans CJK SC` 設定，同時涵蓋介面、直排 EPUB、PDF／字典與 Kobo USBMS。
 - 補齊書籤瀏覽器與新聞下載器 26 條繁體中文翻譯；繁中 `.mo` 詞庫改於建置時由 `.po` 即時編譯。
@@ -68,7 +68,7 @@
 
 - 整合 tategumi `f52fb7f61` 和 KOReader `e2c4915a3`。實體鍵盤插拔時會調整螢幕鍵盤的顯示與輸入焦點，日文詞典中的文字選取也已修正。
 - 閱讀時若拖移方向轉成斜向，頁面會繼續捲動。Kindle 喚醒時，前光狀態在裝置恢復後才決定。
-- 繁中版的「開發版」更新頻道改用本倉庫的測試套件，由維護者手動發布。若舊版仍指向上游，請依[繁中安裝指南](README.zh-TW.md#檢查更新)先手動更新一次。
+- 繁中版的「開發版」更新頻道改用本倉庫的測試套件，由維護者手動發布。若舊版仍指向上游，請依[繁中安裝指南](README.md#檢查更新)先手動更新一次。
 - 模擬器的 163 組測試通過，包含注音與直排。此版略過真機 OTA 驗收。
 
 [Git 標籤](https://github.com/aminztw/koreader-tw/tree/v2026.12.11-zh_TW)
