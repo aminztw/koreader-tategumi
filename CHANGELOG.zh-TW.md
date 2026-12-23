@@ -4,6 +4,7 @@
 
 ## 尚未發佈（開發測試版）
 
+- 修正 Kobo MediaTek（MTK）機型（Clara Colour／Clara BW／Libra Colour／Elipsa 2E，`wlan_drv_gen4m`）在重開機後未先於原生介面開啟 Wi-Fi 時，從 KOReader 冷啟動 Wi-Fi 觸發 kernel panic 重開機的問題：於 `platform/kobo/enable-wifi.sh` 自動檢查並安全啟動 `wmt_loader`／`wmt_launcher`（以 `/` 為工作目錄避免阻礙 USB 掛載）並加上節點保護判斷。
 - 修正於「隨身辭典」下載、複製、刪除或重新整理字典後，KOReader 原生「搜尋 → 字典設定 → 管理字典」未即時重掃 `data/dict/` 快取、需重啟才看得到新字典的問題（新增 `RefreshDictionaries` 事件連動刷新）。
 - 新增台灣繁體中文「直排標點置中」模式（`crengine` 支援 `-cr-hint: centered-vert-punct` 與 OpenType `vert`／`vrt2` 優先替換）：將 `、。，．：；` 以全形字格垂直與水平置中排版（支援繁中字型原生置中指標，並對非繁中／日文字型自動置中補位）；繁中介面開啟非日文書與繁中標記書籍預設啟用、日文書維持日文靠右上排版，並可在「文件設定 → 直排標點置中」依書切換。
 - 內建獨立離線辭典外掛 `pocketdictionary.koplugin`（同步自 [aminztw/pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) `v1.1.1`），支援全螢幕查詞、一鍵下載教育部官方辭典、離線繁簡／異體字／兒化音與英文詞形還原，並新增同步腳本與單元測試；若先前曾手動安裝舊版 `zhdict.koplugin/`，請刪除舊資料夾 `plugins/zhdict.koplugin/`。

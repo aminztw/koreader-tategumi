@@ -179,6 +179,13 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
   end
   ```
 
+### MTK 機型（Clara Colour／Clara BW／Libra Colour／Elipsa 2E）冷啟動 Wi-Fi 重開機
+
+採用 MediaTek（MTK）晶片（`wlan_drv_gen4m`）的 Kobo 機型開機時不會自動初始化 Wi-Fi 韌體，需先啟動 `/usr/bin/wmt_loader` 與 `/usr/bin/wmt_launcher`；若重開機後未曾在 Kobo 原生介面開啟過 Wi-Fi，直接從 KOReader 冷啟動 Wi-Fi 可能觸發 kernel panic 並直接重開機回主畫面。
+
+- **本分支已內建修正**：`platform/kobo/enable-wifi.sh` 已自動檢查並於 `/` 目錄啟動 `wmt_loader`／`wmt_launcher`（避免佔用 `/mnt/onboard` 影響 USB 掛載），並於 `/proc/driver/wmt_dbg` 與 `/dev/wmtWifi` 就緒後才送出開啟指令。
+- **舊版避開方式**：若仍使用尚未更新的舊版，每次重開機後請先在 Kobo 原生介面開啟一次 Wi-Fi，再進入 KOReader。
+
 ### 官方韌體自動更新與 macOS 殘留檔
 
 - **韌體自動更新**：Kobo 連上 Wi-Fi 同步時若自動更新韌體，會覆寫系統分區並清除 NickelMenu。遇到選單消失時，只要跑一次上方的修復指令（`--repair-only`／`-RepairOnly`），或手動將新版 `KoboRoot.tgz`（4.x）／`Kobo.tgz`（5.x–6.x）重新放進 `.kobo/` 並安全退出 USB 即可恢復，原有的 KOReader 設定與閱讀進度不會遺失。

@@ -92,18 +92,42 @@ case "${POWER_TOGGLE}" in
         insmod_asneeded "wmt_cdev_bt"
         insmod_asneeded "${WIFI_MODULE}"
 
+        # Ensure MediaTek firmware daemons are running when Wi-Fi was never enabled
+        # from Nickel since boot (avoids kernel panic on Clara Colour / Clara BW /
+        # Libra Colour / Elipsa 2E; refs: koreader#12816, #13197, #16046, #16222).
+        # Launch from "/" with stdin closed so /mnt/onboard is not held busy for USBMS.
+        if ! pidof wmt_launcher >/dev/null 2>&1; then
+            if [ -x /usr/bin/wmt_loader ]; then
+                (cd / && exec /usr/bin/wmt_loader) </dev/null >/dev/null 2>&1 &
+            fi
+            sleep 1
+            if [ -x /usr/bin/wmt_launcher ]; then
+                (cd / && exec /usr/bin/wmt_launcher -p /lib/firmware) </dev/null >/dev/null 2>&1 &
+            fi
+            _wmt_i=0
+            while [ ! -e /proc/driver/wmt_dbg ] && [ "${_wmt_i}" -lt 5 ]; do
+                sleep 1
+                _wmt_i=$((_wmt_i + 1))
+            done
+            unset _wmt_i
+        fi
+
         # Black magic courtesy of wmt_dbg_func_ctrl @ (out of tree) modules/connectivity/wmt_mt66xx/common_main/linux/wmt_dbg.c
-        # Enable debug commands
-        echo "0xDB9DB9" >/proc/driver/wmt_dbg
-        # Disable the LPBK test
-        echo "7 9 0" >/proc/driver/wmt_dbg
-        # Nickel appears to sleep for ~1s
-        sleep 1
-        echo "0xDB9DB9" >/proc/driver/wmt_dbg
-        # Enable the LPBK test (this'll block for ~1.3s)
-        echo "7 9 1" >/proc/driver/wmt_dbg
-        # Finally, power on the chip
-        echo 1 >/dev/wmtWifi
+        if [ -e /proc/driver/wmt_dbg ]; then
+            # Enable debug commands
+            echo "0xDB9DB9" >/proc/driver/wmt_dbg
+            # Disable the LPBK test
+            echo "7 9 0" >/proc/driver/wmt_dbg
+            # Nickel appears to sleep for ~1s
+            sleep 1
+            echo "0xDB9DB9" >/proc/driver/wmt_dbg
+            # Enable the LPBK test (this'll block for ~1.3s)
+            echo "7 9 1" >/proc/driver/wmt_dbg
+            # Finally, power on the chip
+            if [ -e /dev/wmtWifi ]; then
+                echo 1 >/dev/wmtWifi
+            fi
+        fi
         ;;
     *)
         if ! grep -q "^sdio_wifi_pwr " "/proc/modules"; then
