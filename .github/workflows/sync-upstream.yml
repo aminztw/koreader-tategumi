@@ -69,8 +69,8 @@ jobs:
           set -e
 
           if [ "$merge_status" -ne 0 ]; then
-            # The fork owns these pins and README.md; accept our side only when they conflict.
-            for path in .gitmodules base test README.md; do
+            # The fork owns these pins, README.md, and ISSUE_TEMPLATE; accept our side only when they conflict.
+            for path in .gitmodules base test README.md .github/ISSUE_TEMPLATE; do
               if git ls-files -u -- "$path" | grep -q .; then
                 # Restore the index directly: submodules are not checked out.
                 git restore --source="$BRANCH_BASE" --staged --worktree -- "$path"
@@ -90,10 +90,10 @@ jobs:
             git commit --no-edit
           fi
 
-          # Upstream must never replace the fork's base/test/gitmodules pins or README.md.
-          git checkout "$BRANCH_BASE" -- .gitmodules base test README.md
+          # Upstream must never replace the fork's base/test/gitmodules pins, README.md, or ISSUE_TEMPLATE.
+          git checkout "$BRANCH_BASE" -- .gitmodules base test README.md .github/ISSUE_TEMPLATE
           if ! git diff --cached --quiet; then
-            git commit -m "sync: retain fork-owned pins and README.md"
+            git commit -m "sync: retain fork-owned pins, README.md, and ISSUE_TEMPLATE"
           fi
 
           if git diff --quiet "$BRANCH_BASE" HEAD; then
@@ -159,7 +159,7 @@ jobs:
             exit 0
           fi
 
-          body="Automated candidate merge from upstream (\`m-tky/koreader-tategumi\`). Fork-owned files (\`.gitmodules\`, \`base\`, \`test\`, \`README.md\`) are retained; merge this PR only after CI and review pass."
+          body="Automated candidate merge from upstream (\`m-tky/koreader-tategumi\`). Fork-owned files (\`.gitmodules\`, \`base\`, \`test\`, \`README.md\`, \`.github/ISSUE_TEMPLATE\`) are retained; merge this PR only after CI and review pass."
 
           if [ -n "$PREV_UPSTREAM_BASE" ] && [ -n "$NEXT_UPSTREAM_BASE" ] && [ "$PREV_UPSTREAM_BASE" != "$NEXT_UPSTREAM_BASE" ]; then
             body="${body}"$'\n\n'"$(printf '> [!WARNING]\n> Upstream `base` submodule pin changed: `%s` → `%s` ([compare](https://github.com/m-tky/koreader-base/compare/%s...%s)).\n> This fork retained `base` at `%s`; check whether `aminztw/koreader-base` (and `crengine`) needs to be synced and re-pinned.\n' \

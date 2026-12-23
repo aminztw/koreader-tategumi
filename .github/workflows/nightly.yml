@@ -527,14 +527,16 @@ jobs:
         with:
           tag_name: nightly
           target_commitish: ${{ github.sha }}
-          name: "koreader-tw nightly (${{ env.NIGHTLY_VERSION }})"
+          name: "KOReader TW 開發測試版 (${{ env.NIGHTLY_VERSION }})"
           prerelease: true
           make_latest: false
           body: |
-            Development build — ${{ env.NIGHTLY_VERSION }} — commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+            開發測試版建置 — ${{ env.NIGHTLY_VERSION }} — commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
 
-            To enable nightly OTA updates, open KOReader and go to:
-            **Menu → Update → Settings → Update channel → Development**
+            欲透過線上更新升級至開發測試版，請開啟 KOReader 前往：
+            **選單 → 更新 → 設定 → 更新頻道 → 開發測試版**，再點「**檢查更新**」。
+
+            *(Development build — enable via **Menu → Update → Settings → Update channel → Development**.)*
           fail_on_unmatched_files: true
           files: artifacts/**/*
 

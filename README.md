@@ -239,9 +239,9 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 ## 使用重點
 
-| 繁中直排與英數縱中橫 | 離線注音鍵盤（中文（注音）） |
+| 繁中直排（標點置中與英數縱中橫） | 離線注音鍵盤（中文（注音）） |
 | :---: | :---: |
-| ![繁中直排與英數縱中橫](doc/screenshots/zh-tw-vertical.png) | ![離線注音鍵盤](doc/screenshots/zh-tw-zhuyin.png) |
+| ![繁中直排（標點置中與英數縱中橫）](doc/screenshots/zh-tw-vertical.png) | ![離線注音鍵盤](doc/screenshots/zh-tw-zhuyin.png) |
 
 ### 直排、英數縱中橫與漫畫
 
@@ -303,6 +303,6 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 **KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader).
 
-- **Features**: Traditional Chinese (zh-TW) default UI & built-in Noto Sans CJK TC font, vertical EPUB (`writing-mode: vertical-rl`) with automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), bundled offline Pocket Dictionary with one-tap MOE Chinese dictionary downloads ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), and one-command installers for Kindle (Véra/KPM) and Kobo.
+- **Features**: Traditional Chinese (zh-TW) default UI & built-in Noto Sans CJK TC font, vertical EPUB (`writing-mode: vertical-rl`) with CLReq centered vertical punctuation and automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), bundled offline Pocket Dictionary with one-tap MOE Chinese dictionary downloads ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), and one-command installers for Kindle (Véra/KPM) and Kobo.
 - **Downloads**: [Latest release](https://github.com/aminztw/koreader-tw/releases/latest) · [Development (nightly)](https://github.com/aminztw/koreader-tw/releases/tag/nightly) · [Issues](https://github.com/aminztw/koreader-tw/issues)
 - **Upstream**: Vertical rendering and Japanese documentation are maintained upstream at [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi). Please report issues specific to this fork here rather than upstream.

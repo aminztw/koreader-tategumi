@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: "安裝與使用說明 / Questions and general usage / 質問・使い方"
+  - name: "安裝指南與常見問題 / Installation & FAQ"
     url: https://github.com/aminztw/koreader-tw#readme
-    about: "請先閱讀繁中安裝指南與常見問題。 / Read the README first."
-  - name: "Upstream KOReader issues"
+    about: "回報前請先查閱繁中安裝指南與常見問題。 / Please check the README and FAQ first."
+  - name: "上游 KOReader 問題回報 / Upstream KOReader issues"
     url: https://github.com/koreader/koreader/issues
-    about: "For issues unrelated to vertical text. / 縦書きと無関係の問題は upstream へ。"
+    about: "與繁中版功能（直排、注音、辭典、安裝與翻譯）無關的原版問題請回報至上游。 / For issues also present in upstream KOReader."

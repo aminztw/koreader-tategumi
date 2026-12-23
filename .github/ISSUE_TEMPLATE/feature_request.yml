@@ -1,71 +1,57 @@
-name: "Feature request / 機能要望"
-description: "Suggest a feature for vertical (tategumi) text rendering / 縦書き表示の機能要望"
+name: "功能建議 / Feature request"
+description: "提出 KOReader TW 的功能建議或改善想法 / Suggest a feature or improvement for KOReader TW"
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Scope / 対象範囲:** This fork focuses exclusively on Japanese vertical text
-        (縦書き / tategumi). Feature requests outside this scope will be closed — please
-        direct them to [upstream KOReader](https://github.com/koreader/koreader/issues).
+        本倉庫歡迎與 **KOReader TW** 相關的功能建議，包含繁中直排與標點置中、英數縱中橫、離線注音鍵盤、隨身辭典、繁中介面翻譯與安裝更新體驗。
 
-        本フォークは日本語の縦書き専用です。範囲外の要望は upstream にお願いします。
+        若為與上述無關的一般功能需求，請前往 [上游 KOReader](https://github.com/koreader/koreader/issues) 提出。 / General upstream feature requests belong on `koreader/koreader`.
 
   - type: checkboxes
     id: preflight-checks
     attributes:
-      label: "Before submitting / 投稿前の確認"
+      label: "提出前確認 / Before submitting"
       options:
-        - label: "I searched existing issues and this is not a duplicate. / 既存 issue を検索し重複でないことを確認した。"
+        - label: "我已搜尋現有 Issues，確認沒有重複建議。 / I searched existing issues and this is not a duplicate."
           required: true
-        - label: "This relates to vertical (縦書き) text. / 縦書きに関する要望である。"
-          required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: "相關分類 / Category"
+      options:
+        - "直排排版／標點置中／英數縱中橫"
+        - "注音鍵盤（bopomofo.koplugin）"
+        - "隨身辭典（pocketdictionary.koplugin）"
+        - "繁體中文介面翻譯"
+        - "安裝腳本／KPM-TW／OTA 線上更新"
+        - "漫畫右往左翻頁"
+        - "其他"
+    validations:
+      required: true
 
   - type: textarea
     id: problem
     attributes:
-      label: "What problem does this address? / 解決したい問題"
-      description: "Describe the limitation or difficulty. / 困っていること・制限を説明してください。"
+      label: "想解決的問題 / What problem does this address?"
+      description: "請說明目前遇到的限制或不方便的地方。"
     validations:
       required: true
 
   - type: textarea
     id: solution
     attributes:
-      label: "Proposed behaviour / 期待する挙動"
-      description: "What should KOReader do? / KOReader がどう振る舞ってほしいですか？"
-    validations:
-      required: true
-
-  - type: dropdown
-    id: basis
-    attributes:
-      label: "Basis for the request / 要望の根拠"
-      description: >-
-        Helps triage. Spec-conformance issues take priority over personal preferences.
-        仕様準拠 (JLReq / W3C css-writing-modes / OpenType `vert`/`vrt2` 等) の不備は優先度が高いです。
-      options:
-        - "JLReq / W3C / OpenType spec conformance (仕様準拠の不備)"
-        - "Behaviour in another reader (Kinoppy, Honto, R2 Reader, Apple Books, etc.)"
-        - "Personal preference / readability (個人の好み・可読性)"
-        - "Other (説明してください)"
+      label: "建議的做法 / Proposed behaviour"
+      description: "希望 KOReader TW 怎麼運作或呈現？"
     validations:
       required: true
 
   - type: textarea
     id: references
     attributes:
-      label: "References / 参考資料"
-      description: >-
-        Links to JLReq sections, CSS specs, OpenType docs, screenshots from other readers,
-        example EPUBs, etc.
-        JLReq の節番号、CSS 仕様の URL、他リーダーのスクリーンショット、サンプル EPUB など。
-    validations:
-      required: false
-
-  - type: textarea
-    id: additional-context
-    attributes:
-      label: "Additional context / 補足"
+      label: "參考資料 / References"
+      description: "可附上規範連結（如 CLReq / W3C / OpenType）、其他閱讀器截圖或範例檔案。"
     validations:
       required: false
