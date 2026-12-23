@@ -1645,35 +1645,6 @@ function ZhDictWindow:defaultCuratedCategory()
     return "all"
 end
 
-function ZhDictWindow:formatDownloadError(err)
-    local code = tostring(err or "unknown")
-    if code == "cancelled" then
-        return self:t("Download cancelled.")
-    elseif code == "checksum_mismatch" or code == "size_mismatch" then
-        return self:t("The downloaded file was incomplete or corrupted. Please try again.")
-    elseif code == "incomplete_dictionary_package" then
-        return self:t("The dictionary package is missing required files. Please try again later.")
-    elseif code == "network_unavailable" or code == "https_unavailable" or code == "http_unavailable" then
-        return self:t("Network download is unavailable on this device.")
-    elseif code == "archiver_unavailable" then
-        return self:t("Archive extraction is unavailable on this KOReader build.")
-    elseif code == "http_404" then
-        return self:t("Dictionary file not found on server. Tap Check for updates and try again.")
-    elseif code:find("^http_") then
-        return string.format(self:t("Server returned error (%s). Please try again later."), code)
-    end
-    return string.format(self:t("Operation failed: %s"), code)
-end
-
-function ZhDictWindow:runWithNetwork(task_fn)
-    local ok_net, NetworkMgr = pcall(require, "ui/network/manager")
-    if ok_net and NetworkMgr and type(NetworkMgr.runWhenOnline) == "function" then
-        NetworkMgr:runWhenOnline(task_fn)
-    else
-        UIManager:nextTick(task_fn)
-    end
-end
-
 local function runTrappedSubprocess(Trapper, InfoMessage, task_fn, message_text)
     local trap_msg = InfoMessage:new{ text = message_text }
     UIManager:show(trap_msg)
@@ -1687,6 +1658,627 @@ local function runTrappedSubprocess(Trapper, InfoMessage, task_fn, message_text)
         UIManager:forceRePaint()
     end
     return completed, payload
+end
+
+function ZhDictWindow:formatDownloadError(err)
+    local code = tostring(err or "unknown")
+    if code == "cancelled" then
+        return self:t("Download cancelled.")
+    elseif code == "checksum_mismatch" or code == "size_mismatch" or code == "invalid_kobo_archive" then
+        return self:t("The downloaded file was incomplete or corrupted. Please try again.")
+    elseif code == "incomplete_dictionary_package" then
+        return self:t("The dictionary package is missing required files. Please try again later.")
+    elseif code == "kobo_package_unavailable" then
+        return self:t("Kobo native dictionary package is not available in the current manifest yet.")
+    elseif code == "network_unavailable" or code == "https_unavailable" or code == "http_unavailable" then
+        return self:t("Network download is unavailable on this device.")
+    elseif code == "archiver_unavailable" then
+        return self:t("Archive extraction is unavailable on this KOReader build.")
+    elseif code == "http_404" then
+        return self:t("Dictionary file not found on server. Tap Check for updates and try again.")
+    elseif code:find("^http_") then
+        return string.format(self:t("Server returned error (%s). Please try again later."), code)
+    end
+    return string.format(self:t("Operation failed: %s"), code)
+end
+
+function ZhDictWindow:getNativePlatform()
+    if self.dict_mgr and type(self.dict_mgr.getNativePlatform) == "function" then
+        return self.dict_mgr:getNativePlatform()
+    end
+    return nil
+end
+
+function ZhDictWindow:getAndroidNativeTarget()
+    if not self.dict_mgr or type(self.dict_mgr.resolveAndroidNativeTarget) ~= "function" then
+        return nil
+    end
+    local opts = self.get_options and self.get_options() or {}
+    return self.dict_mgr:resolveAndroidNativeTarget({
+        preset = opts.native_android_preset or "auto",
+        custom_dir = opts.native_android_dir or "",
+        unpack_dz = opts.native_android_unpack_dz == true,
+    })
+end
+
+function ZhDictWindow:androidPresetLabel(preset)
+    if preset == "boox" then
+        return "BOOX"
+    elseif preset == "hyread" then
+        return "HyRead"
+    elseif preset == "custom" then
+        return self:t("Custom folder")
+    end
+    return self:t("Auto-detect")
+end
+
+function ZhDictWindow:getKoboNativeStatus()
+    if not self.dict_mgr or type(self.dict_mgr.getKoboNativeStatus) ~= "function" then
+        return nil
+    end
+    local opts = self.get_options and self.get_options() or {}
+    return self.dict_mgr:getKoboNativeStatus(opts.kobo_native_installed, opts.kobo_slot_filename)
+end
+
+function ZhDictWindow:confirmExportToNativeAndroid(entry)
+    if not self.dict_mgr or type(entry) ~= "table" then
+        return
+    end
+    local target = self:getAndroidNativeTarget()
+    if not target or not target.dir then
+        self:showInfo(self:t("Native dictionary folder is not configured."), 3)
+        return
+    end
+    local display_name = self:catalogAliasFor(entry.name) or self:displayDictionaryName(entry.name)
+    local dst_dir = self.dict_mgr:nativeExportDirForEntry(entry, target.dir) or target.dir
+    local lines = {
+        string.format(self:t('Export "%s" to reader native dictionary?'), display_name),
+        "",
+        string.format(self:t("Target: %s (%s)"), self:androidPresetLabel(target.preset), dst_dir),
+    }
+    if entry.size_bytes and entry.size_bytes > 0 then
+        lines[#lines + 1] = string.format(self:t("%s: %s"), self:t("Size"), self.dict_mgr.formatSize(entry.size_bytes))
+    end
+    if target.unpack_dz then
+        lines[#lines + 1] = self:t("Format: Unpack .dict.dz to .dict (HyRead compatibility)")
+    else
+        lines[#lines + 1] = self:t("Format: Standard StarDict (.dict.dz)")
+    end
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = self:t("Your KOReader dictionary stays untouched.")
+
+    self:showConfirm{
+        text = table.concat(lines, "\n"),
+        ok_text = self:t("Export"),
+        cancel_text = self:t("Cancel"),
+        ok_callback = function()
+            local ok, res_or_err, _, exported_dir = self.dict_mgr:exportToNativeAndroid(entry, target.dir, {
+                unpack_dz = target.unpack_dz,
+            })
+            if ok then
+                local hint
+                if target.preset == "hyread" then
+                    hint = self:t("Restart HyRead or refresh its dictionary list to use it.")
+                else
+                    hint = self:t("Enable it in your reader's Dictionary app (Preferred Dictionaries) to use it.")
+                end
+                self:showInfo(
+                    string.format(self:t('Exported "%s" to %s.'), display_name, exported_dir or dst_dir)
+                    .. "\n" .. hint,
+                    5
+                )
+                self:openDictionaryPicker(true)
+            else
+                local err_s = tostring(res_or_err or "export_failed")
+                local msg = string.format(self:t("Operation failed: %s"), err_s)
+                if err_s:lower():find("permission", 1, true)
+                    or err_s == "mkdir_failed"
+                    or err_s:find("cannot open destination", 1, true) then
+                    msg = msg .. "\n" .. self:t("Please check that KOReader has All Files Access permission in Android Settings.")
+                end
+                self:showInfo(msg, 5)
+            end
+        end,
+    }
+end
+
+function ZhDictWindow:confirmRemoveNativeAndroid(entry)
+    if not self.dict_mgr or type(entry) ~= "table" then
+        return
+    end
+    local target = self:getAndroidNativeTarget()
+    if not target or not target.dir then
+        return
+    end
+    local display_name = self:catalogAliasFor(entry.name) or self:displayDictionaryName(entry.name)
+    local dst_dir = self.dict_mgr:nativeExportDirForEntry(entry, target.dir) or target.dir
+    self:showConfirm{
+        text = string.format(self:t('Remove reader native copy of "%s"?'), display_name)
+            .. "\n\n" .. dst_dir
+            .. "\n\n" .. self:t("Your KOReader dictionary stays untouched."),
+        ok_text = self:t("Remove"),
+        cancel_text = self:t("Cancel"),
+        ok_callback = function()
+            local ok, err = self.dict_mgr:removeNativeAndroidExport(entry, target.dir)
+            if ok then
+                self:showInfo(self:t("Removed reader native copy; KOReader dictionary is untouched."), 3)
+                self:openDictionaryPicker(true)
+            else
+                self:showInfo(string.format(self:t("Operation failed: %s"), tostring(err)), 4)
+            end
+        end,
+    }
+end
+
+function ZhDictWindow:openAndroidNativeSettingsDialog()
+    local dialog
+    local opts = self.get_options and self.get_options() or {}
+    local target = self:getAndroidNativeTarget()
+    local cur_preset = opts.native_android_preset or "auto"
+    local cur_unpack = opts.native_android_unpack_dz == true
+    local summary = string.format(
+        self:t("Current target: %s\n%s"),
+        self:androidPresetLabel(target and target.preset or cur_preset),
+        (target and target.dir) or ""
+    )
+
+    local function selectPreset(p)
+        UIManager:close(dialog)
+        self.set_option("native_android_preset", p)
+        self:openAndroidNativeSettingsDialog()
+    end
+
+    local buttons = {
+        { {
+            text = summary,
+            enabled = false,
+            align = "left",
+        } },
+        { {
+            text = (cur_preset == "auto" and "✓ " or "")
+                .. string.format(self:t("Auto-detect (%s)"), self:androidPresetLabel(target and target.brand or "boox")),
+            callback = function() selectPreset("auto") end,
+        } },
+        { {
+            text = (cur_preset == "boox" and "✓ " or "") .. "BOOX (" .. self.dict_mgr.boox_dict_dir .. ")",
+            callback = function() selectPreset("boox") end,
+        } },
+        { {
+            text = (cur_preset == "hyread" and "✓ " or "") .. "HyRead (" .. self.dict_mgr.hyread_dict_dir .. ")",
+            callback = function() selectPreset("hyread") end,
+        } },
+        { {
+            text = (cur_preset == "custom" and "✓ " or "") .. self:t("Set custom folder..."),
+            callback = function()
+                UIManager:close(dialog)
+                local input_dlg
+                input_dlg = InputDialog:new{
+                    title = self:t("Custom native dictionary folder"),
+                    input = (opts.native_android_dir ~= "" and opts.native_android_dir)
+                        or (target and target.dir) or "/storage/emulated/0/dicts",
+                    input_hint = "/storage/emulated/0/dicts",
+                    buttons = {
+                        {
+                            {
+                                text = self:t("Cancel"),
+                                callback = function()
+                                    UIManager:close(input_dlg)
+                                    self:openAndroidNativeSettingsDialog()
+                                end,
+                            },
+                            {
+                                text = self:t("Save"),
+                                is_enter_default = true,
+                                callback = function()
+                                    local val = (input_dlg:getInputText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+                                    UIManager:close(input_dlg)
+                                    if val:sub(1, 1) ~= "/" or val == "/" then
+                                        self:showInfo(self:t("Please enter an absolute folder path starting with /."), 3)
+                                    else
+                                        self.set_option("native_android_dir", val)
+                                        self.set_option("native_android_preset", "custom")
+                                    end
+                                    self:openAndroidNativeSettingsDialog()
+                                end,
+                            },
+                        },
+                    },
+                }
+                UIManager:show(input_dlg)
+                if input_dlg.onShowKeyboard then
+                    input_dlg:onShowKeyboard()
+                end
+            end,
+        } },
+        { {
+            text = (cur_unpack and "✓ " or "") .. self:t("Unpack .dict.dz to .dict (HyRead compatibility)"),
+            callback = function()
+                UIManager:close(dialog)
+                self.set_option("native_android_unpack_dz", not cur_unpack)
+                self:openAndroidNativeSettingsDialog()
+            end,
+        } },
+        { {
+            text = self:t("Back"),
+            callback = function()
+                UIManager:close(dialog)
+                self:openDictionaryPicker(true)
+            end,
+        } },
+    }
+    dialog = ButtonDialog:new{
+        title = self:t("Native reader dictionary settings"),
+        buttons = buttons,
+    }
+    UIManager:show(dialog)
+end
+
+function ZhDictWindow:confirmInstallKoboNative(item, opts)
+    opts = opts or {}
+    if not self.dict_mgr or type(item) ~= "table" or type(item.kobo) ~= "table" then
+        self:showInfo(self:t("Kobo native dictionary package is not available in the current manifest yet."), 4)
+        return
+    end
+    local locale = self:getActiveLocaleKey()
+    local title = self.dict_mgr.localizedManifestField(item.title_i18n, locale, item.bookname)
+    local cur_opts = self.get_options and self.get_options() or {}
+    local slot_fn = cur_opts.kobo_slot_filename or self.dict_mgr.KOBO_DEFAULT_FILENAME
+    local status = self:getKoboNativeStatus()
+    local target_path = self.dict_mgr:koboSlotPath(slot_fn) or slot_fn
+    local size_str = (item.kobo.zip_size_bytes and item.kobo.zip_size_bytes > 0)
+        and self.dict_mgr.formatSize(item.kobo.zip_size_bytes) or ""
+
+    local lines = {
+        string.format(self:t('Set "%s" as Kobo native dictionary?'), title),
+        "",
+        string.format(self:t("Target file: %s"), target_path),
+    }
+    if size_str ~= "" then
+        lines[#lines + 1] = string.format(self:t("%s: %s"), self:t("Download size"), size_str)
+    end
+    if item.version and item.version ~= "" then
+        lines[#lines + 1] = string.format(self:t("%s: %s"), self:t("Data version"), item.version)
+    end
+    if item.license and item.license ~= "" then
+        lines[#lines + 1] = string.format(self:t("%s: %s"), self:t("License"), item.license)
+    end
+    lines[#lines + 1] = ""
+    if status and status.installed then
+        if status.meta and status.meta.bookname then
+            lines[#lines + 1] = string.format(
+                self:t('Replaces current Kobo native dictionary "%s" (%s).'),
+                status.meta.bookname,
+                status.filename or slot_fn
+            )
+        else
+            lines[#lines + 1] = string.format(
+                self:t("Replaces existing custom dictionary file (%s)."),
+                status.filename or slot_fn
+            )
+        end
+    end
+    lines[#lines + 1] = self:t("Your KOReader dictionaries stay untouched. Exit KOReader or reboot to load it in Kobo.")
+
+    self:showConfirm{
+        text = table.concat(lines, "\n"),
+        ok_text = self:t("Install to Kobo"),
+        cancel_text = self:t("Cancel"),
+        ok_callback = function()
+            self:startKoboNativeDownload(item, slot_fn, opts)
+        end,
+    }
+end
+
+function ZhDictWindow:startKoboNativeDownload(item, slot_filename, opts)
+    local locale = self:getActiveLocaleKey()
+    local title = self.dict_mgr.localizedManifestField(item.title_i18n, locale, item.bookname)
+    local kobo_pkg = item.kobo or {}
+    local size_str = (kobo_pkg.zip_size_bytes and kobo_pkg.zip_size_bytes > 0)
+        and self.dict_mgr.formatSize(kobo_pkg.zip_size_bytes) or ""
+    local cur_opts = self.get_options and self.get_options() or {}
+    local previous_meta = cur_opts.kobo_native_installed
+
+    local function finishInstall(ok, res)
+        if not ok then
+            self:showInfo(self:formatDownloadError(res), 4)
+            return
+        end
+        if type(res) == "table" and self.set_option then
+            self.set_option("kobo_native_installed", res)
+        end
+        self:rebuildUI()
+        local installed_fn = (type(res) == "table" and res.filename) or slot_filename
+        self:showInfo(
+            string.format(self:t('Installed "%s" for Kobo native reader (%s).'), title, installed_fn)
+            .. "\n" .. self:t("Exit KOReader to return to Kobo (or reboot) to load the new dictionary."),
+            6
+        )
+    end
+
+    local function runDownload()
+        local step1_msg = size_str ~= ""
+            and string.format(
+                self:t('Step 1/3: Downloading Kobo dictionary "%s" (%s)...\nTap to cancel. Please keep Wi-Fi connected.'),
+                title, size_str
+            )
+            or string.format(
+                self:t('Step 1/3: Downloading Kobo dictionary "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
+                title
+            )
+
+        local ok_trap, Trapper = pcall(require, "ui/trapper")
+        local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
+        local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
+            and type(Trapper.dismissableRunInSubprocess) == "function"
+            and ok_info and InfoMessage
+        local has_stages = self.dict_mgr
+            and type(self.dict_mgr.prepareKoboNativeDownload) == "function"
+            and type(self.dict_mgr.downloadKoboNativeArchive) == "function"
+            and type(self.dict_mgr.verifyKoboNativeArchive) == "function"
+            and type(self.dict_mgr.installKoboNativeArchive) == "function"
+
+        if can_trap and has_stages then
+            Trapper:wrap(function()
+                local ok_prep, session = self.dict_mgr:prepareKoboNativeDownload(item, slot_filename)
+                if not ok_prep then
+                    finishInstall(false, session)
+                    return
+                end
+
+                local poll_active = true
+                local last_pct = -5
+                local last_bytes = 0
+                local total_bytes = tonumber(kobo_pkg.zip_size_bytes) or 0
+                local ok_notif, Notification = pcall(require, "ui/widget/notification")
+                local can_notify = ok_notif and Notification and type(Notification.notify) == "function"
+                    and type(UIManager.scheduleIn) == "function"
+                    and type(self.dict_mgr.getFileSize) == "function"
+                local notify_source = (can_notify and Notification.SOURCE_ALWAYS_SHOW) or 0x8000
+                local poll_fn
+                poll_fn = function()
+                    if not poll_active then return end
+                    local cur = self.dict_mgr:getFileSize(session.tmp_zip_path) or 0
+                    if cur > 0 then
+                        if total_bytes > 0 then
+                            local pct = math.min(99, math.floor((cur * 100) / total_bytes))
+                            if pct >= last_pct + 10 and cur > last_bytes then
+                                last_pct = pct
+                                last_bytes = cur
+                                pcall(Notification.notify, Notification, string.format(
+                                    self:t("Downloading: %s / %s (%d%%)"),
+                                    self.dict_mgr.formatSize(cur),
+                                    self.dict_mgr.formatSize(total_bytes),
+                                    pct
+                                ), notify_source, true)
+                            end
+                        elseif cur >= last_bytes + (2 * 1024 * 1024) then
+                            last_bytes = cur
+                            pcall(Notification.notify, Notification, string.format(
+                                self:t("Downloading: %s"),
+                                self.dict_mgr.formatSize(cur)
+                            ), notify_source, true)
+                        end
+                    end
+                    if poll_active then
+                        UIManager:scheduleIn(2.0, poll_fn)
+                    end
+                end
+                if can_notify then
+                    UIManager:scheduleIn(2.0, poll_fn)
+                end
+
+                local c1, p1 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local ok_dl, dl_res = self.dict_mgr:downloadKoboNativeArchive(session)
+                    return { ok = ok_dl == true, res = dl_res }
+                end, step1_msg)
+
+                poll_active = false
+                if type(UIManager.unschedule) == "function" then
+                    pcall(UIManager.unschedule, UIManager, poll_fn)
+                end
+
+                if not c1 then
+                    self.dict_mgr:cleanupKoboNativeSession(session)
+                    finishInstall(false, "cancelled")
+                    return
+                end
+                if type(p1) ~= "table" or not p1.ok then
+                    finishInstall(false, (type(p1) == "table" and p1.res) or "download_failed")
+                    return
+                end
+
+                local step2_msg = string.format(
+                    self:t('Step 2/3: Verifying "%s"...\nChecking file integrity (SHA-256).'),
+                    title
+                )
+                local c2, p2 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local ok_v, v_err = self.dict_mgr:verifyKoboNativeArchive(session)
+                    return { ok = ok_v == true, res = v_err }
+                end, step2_msg)
+                if not c2 then
+                    self.dict_mgr:cleanupKoboNativeSession(session)
+                    finishInstall(false, "cancelled")
+                    return
+                end
+                if type(p2) ~= "table" or not p2.ok then
+                    finishInstall(false, (type(p2) == "table" and p2.res) or "checksum_mismatch")
+                    return
+                end
+
+                local step3_msg = string.format(
+                    self:t('Step 3/3: Installing "%s" to Kobo custom-dict...'),
+                    title
+                )
+                local c3, p3 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local ok_i, i_res = self.dict_mgr:installKoboNativeArchive(session, previous_meta)
+                    return { ok = ok_i == true, res = i_res }
+                end, step3_msg)
+                if not c3 then
+                    self.dict_mgr:cleanupKoboNativeSession(session)
+                    finishInstall(false, "cancelled")
+                elseif type(p3) == "table" then
+                    finishInstall(p3.ok, p3.res)
+                else
+                    finishInstall(false, "install_failed")
+                end
+            end)
+        else
+            local ok, res = self.dict_mgr:installKoboNativeDict(item, slot_filename, {
+                previous_meta = previous_meta,
+            })
+            finishInstall(ok, res)
+        end
+    end
+
+    self:runWithNetwork(runDownload)
+end
+
+function ZhDictWindow:confirmRemoveKoboNative(opts)
+    local status = self:getKoboNativeStatus()
+    if not status or not status.installed then
+        self:showInfo(self:t("No Kobo native custom dictionary is installed."), 3)
+        return
+    end
+    self:showConfirm{
+        text = string.format(self:t('Remove Kobo native dictionary "%s"?'), status.filename or "")
+            .. "\n\n" .. (status.path or "")
+            .. "\n\n" .. self:t("Your KOReader dictionaries stay untouched."),
+        ok_text = self:t("Remove"),
+        cancel_text = self:t("Cancel"),
+        ok_callback = function()
+            local ok, err = self.dict_mgr:removeKoboNativeDict(status.filename)
+            if ok then
+                self.set_option("kobo_native_installed", nil)
+                self:showInfo(self:t("Removed Kobo native dictionary. Reboot or return to Kobo to refresh."), 4)
+                self:rebuildUI()
+            else
+                self:showInfo(string.format(self:t("Operation failed: %s"), tostring(err)), 4)
+            end
+        end,
+    }
+end
+
+function ZhDictWindow:openKoboNativeSettingsDialog()
+    local dialog
+    local opts = self.get_options and self.get_options() or {}
+    local cur_fn = opts.kobo_slot_filename or self.dict_mgr.KOBO_DEFAULT_FILENAME
+    local status = self:getKoboNativeStatus()
+    local status_line
+    if status and status.installed then
+        if status.meta and status.meta.bookname then
+            status_line = string.format(
+                self:t("Current Kobo native dictionary: %s (%s)"),
+                status.meta.bookname,
+                status.filename or cur_fn
+            )
+        else
+            status_line = string.format(
+                self:t("Current Kobo native dictionary: Custom file (%s)"),
+                status.filename or cur_fn
+            )
+        end
+    else
+        status_line = self:t("Current Kobo native dictionary: Not set")
+    end
+
+    local function setSlotFilename(fn)
+        UIManager:close(dialog)
+        self.set_option("kobo_slot_filename", fn)
+        self:openKoboNativeSettingsDialog()
+    end
+
+    local buttons = {
+        { {
+            text = status_line .. "\n" .. (self.dict_mgr:getKoboCustomDictDir() or ""),
+            enabled = false,
+            align = "left",
+        } },
+        { {
+            text = (cur_fn == "dicthtml-TW.zip" and "✓ " or "")
+                .. self:t("Slot filename: dicthtml-TW.zip (Recommended)"),
+            callback = function() setSlotFilename("dicthtml-TW.zip") end,
+        } },
+        { {
+            text = (cur_fn == "dicthtml-zh.zip" and "✓ " or "")
+                .. self:t("Slot filename: dicthtml-zh.zip (Generic Chinese)"),
+            callback = function() setSlotFilename("dicthtml-zh.zip") end,
+        } },
+        { {
+            text = (cur_fn == "dicthtml-zh-TW.zip" and "✓ " or "")
+                .. self:t("Slot filename: dicthtml-zh-TW.zip (Legacy)"),
+            callback = function() setSlotFilename("dicthtml-zh-TW.zip") end,
+        } },
+    }
+    if status and status.installed then
+        buttons[#buttons + 1] = { {
+            text = self:t("Remove Kobo native dictionary"),
+            callback = function()
+                UIManager:close(dialog)
+                self:confirmRemoveKoboNative()
+            end,
+        } }
+    end
+    buttons[#buttons + 1] = { {
+        text = self:t("Back"),
+        callback = function()
+            UIManager:close(dialog)
+            self:openDictionaryPicker(true)
+        end,
+    } }
+    dialog = ButtonDialog:new{
+        title = self:t("Kobo native dictionary settings"),
+        buttons = buttons,
+    }
+    UIManager:show(dialog)
+end
+
+function ZhDictWindow:runWithNetwork(task_fn, opts)
+    opts = opts or {}
+    local ok_net, NetworkMgr = pcall(require, "ui/network/manager")
+    if self:getNativePlatform() == "kobo" and ok_net and NetworkMgr then
+        local wifi_on = true
+        if type(NetworkMgr.isWifiOn) == "function" then
+            local ok_w, res_w = pcall(NetworkMgr.isWifiOn, NetworkMgr)
+            if ok_w then
+                wifi_on = res_w == true
+            end
+        elseif type(NetworkMgr.isOnline) == "function" then
+            local ok_o, res_o = pcall(NetworkMgr.isOnline, NetworkMgr)
+            if ok_o then
+                wifi_on = res_o == true
+            end
+        end
+        if not wifi_on then
+            if type(opts.on_offline) == "function" then
+                opts.on_offline("wifi_off")
+            end
+            self:showInfo(
+                self:t("Wi-Fi is currently off. Please turn on Wi-Fi in Kobo's home screen before opening KOReader (enabling Wi-Fi inside KOReader may reboot some Kobo models), then tap Retry."),
+                6
+            )
+            return
+        end
+        if type(NetworkMgr.isOnline) == "function" then
+            local ok_o, is_online = pcall(NetworkMgr.isOnline, NetworkMgr)
+            if ok_o and not is_online then
+                if type(opts.on_offline) == "function" then
+                    opts.on_offline("offline")
+                end
+                self:showInfo(
+                    self:t("Wi-Fi is not connected to the internet yet. Please check your Wi-Fi connection and tap Retry."),
+                    5
+                )
+                return
+            end
+        end
+        UIManager:nextTick(task_fn)
+        return
+    end
+    if ok_net and NetworkMgr and type(NetworkMgr.runWhenOnline) == "function" then
+        NetworkMgr:runWhenOnline(task_fn)
+    else
+        UIManager:nextTick(task_fn)
+    end
 end
 
 function ZhDictWindow:openOfficialDownloads(opts)
@@ -1755,7 +2347,12 @@ function ZhDictWindow:openOfficialDownloads(opts)
         end
     end
 
-    self:runWithNetwork(doFetch)
+    self:runWithNetwork(doFetch, {
+        on_offline = function(reason)
+            self.dict_mgr_fetch_err = reason or "wifi_off"
+            self:rebuildUI()
+        end,
+    })
 end
 
 function ZhDictWindow:showOfficialDownloadsDialog(manifest, fetch_err, opts)
@@ -1821,6 +2418,73 @@ function ZhDictWindow:openOfficialDictConfirm(item, opts)
     end
     if is_large_download then
         lines[#lines + 1] = self:t("Large file: download and verification may take 1-2 minutes depending on Wi-Fi speed.")
+    end
+
+    if self:getNativePlatform() == "kobo" and type(item.kobo) == "table" then
+        local kobo_status = self:getKoboNativeStatus()
+        local is_active_kobo = kobo_status and kobo_status.installed
+            and kobo_status.meta and kobo_status.meta.id == item.id
+        local kobo_size = (item.kobo.zip_size_bytes and item.kobo.zip_size_bytes > 0)
+            and self.dict_mgr.formatSize(item.kobo.zip_size_bytes) or ""
+        local kobo_btn_text
+        if is_active_kobo then
+            kobo_btn_text = kobo_size ~= ""
+                and string.format(self:t("Reinstall to Kobo native (%s)"), kobo_size)
+                or self:t("Reinstall to Kobo native")
+        else
+            kobo_btn_text = kobo_size ~= ""
+                and string.format(self:t("Set as Kobo native dictionary (%s)"), kobo_size)
+                or self:t("Set as Kobo native dictionary")
+        end
+
+        local dlg
+        local buttons = {
+            { {
+                text = table.concat(lines, "\n"),
+                enabled = false,
+                align = "left",
+            } },
+            { {
+                text = ok_label .. " (KOReader)",
+                callback = function()
+                    UIManager:close(dlg)
+                    self:startOfficialDictDownload(item, opts)
+                end,
+            } },
+            { {
+                text = kobo_btn_text,
+                callback = function()
+                    UIManager:close(dlg)
+                    self:confirmInstallKoboNative(item, opts)
+                end,
+            } },
+        }
+        if is_active_kobo then
+            buttons[#buttons + 1] = { {
+                text = self:t("Remove Kobo native dictionary"),
+                callback = function()
+                    UIManager:close(dlg)
+                    self:confirmRemoveKoboNative(opts)
+                end,
+            } }
+        end
+        buttons[#buttons + 1] = { {
+            text = self:t("Cancel"),
+            callback = function()
+                UIManager:close(dlg)
+                if opts.return_to_details then
+                    self:openDictionaryPicker(true)
+                else
+                    self:openOfficialDownloads({ from_empty_home = opts.from_empty_home })
+                end
+            end,
+        } }
+        dlg = ButtonDialog:new{
+            title = title,
+            buttons = buttons,
+        }
+        UIManager:show(dlg)
+        return
     end
 
     self:showConfirm{
@@ -2357,6 +3021,11 @@ function ZhDictWindow:openDictionaryDetails(dict_name, builtin_entry, external_e
         (is_on and self:t("In use")) or self:t("Paused"),
     }
     local entry = builtin_entry or external_entry
+    local native_platform = self:getNativePlatform()
+    local android_target = (native_platform == "android") and self:getAndroidNativeTarget() or nil
+    local has_android_native = (android_target and android_target.dir and entry
+        and self.dict_mgr.hasNativeAndroidExport
+        and self.dict_mgr:hasNativeAndroidExport(entry, android_target.dir)) or false
     if entry then
         if entry.wordcount then
             detail[#detail + 1] = self.dict_mgr.formatEntryCount(entry.wordcount) .. self:t(" entries")
@@ -2367,6 +3036,12 @@ function ZhDictWindow:openDictionaryDetails(dict_name, builtin_entry, external_e
         end
         detail[#detail + 1] = (builtin_entry and self:t("Built-in"))
             or self:t("KOReader")
+        if has_android_native then
+            detail[#detail + 1] = string.format(
+                self:t("Native reader: Exported (%s)"),
+                self:androidPresetLabel(android_target.preset)
+            )
+        end
     end
     local buttons = {
         { {
@@ -2383,6 +3058,26 @@ function ZhDictWindow:openDictionaryDetails(dict_name, builtin_entry, external_e
             end,
         } },
     }
+    if native_platform == "android" and entry and android_target then
+        buttons[#buttons + 1] = { {
+            text = has_android_native
+                and self:t("Update reader native copy")
+                or self:t("Export to reader native dictionary"),
+            callback = function()
+                UIManager:close(details)
+                self:confirmExportToNativeAndroid(entry)
+            end,
+        } }
+        if has_android_native then
+            buttons[#buttons + 1] = { {
+                text = self:t("Remove reader native copy"),
+                callback = function()
+                    UIManager:close(details)
+                    self:confirmRemoveNativeAndroid(entry)
+                end,
+            } }
+        end
+    end
     if builtin_entry then
         local copied = self.dict_mgr.hasCopiedBundled
             and self.dict_mgr:hasCopiedBundled(builtin_entry)
@@ -2470,6 +3165,24 @@ function ZhDictWindow:openDictionaryMoreMenu(deletable_entries, disabled)
             end,
         } },
     }
+    local native_platform = self:getNativePlatform()
+    if native_platform == "android" then
+        rows[#rows + 1] = { {
+            text = self:t("Native reader dictionary settings"),
+            callback = function()
+                UIManager:close(dialog)
+                self:openAndroidNativeSettingsDialog()
+            end,
+        } }
+    elseif native_platform == "kobo" then
+        rows[#rows + 1] = { {
+            text = self:t("Kobo native dictionary settings"),
+            callback = function()
+                UIManager:close(dialog)
+                self:openKoboNativeSettingsDialog()
+            end,
+        } }
+    end
     rows[#rows + 1] = { {
         text = self:t("Data and license"),
         callback = function()
@@ -4556,6 +5269,8 @@ function ZhDictWindow:buildDictManagerBody(content_w, body_h)
             local gap_w = Screen:scaleBySize(10)
             local left_w = math.max(80, card_inner_w - pill_w - gap_w)
 
+            local native_platform = self:getNativePlatform()
+            local android_target = (native_platform == "android") and self:getAndroidNativeTarget() or nil
             for i = start_idx, end_idx do
                 local dict_name = dicts[i]
                 local is_on = not disabled[dict_name]
@@ -4578,6 +5293,11 @@ function ZhDictWindow:buildDictManagerBody(content_w, body_h)
                     meta_parts[#meta_parts + 1] = self:t("Built-in")
                 elseif ext_entry then
                     meta_parts[#meta_parts + 1] = self:t("KOReader")
+                end
+                if android_target and android_target.dir and primary_entry
+                    and self.dict_mgr and self.dict_mgr.hasNativeAndroidExport
+                    and self.dict_mgr:hasNativeAndroidExport(primary_entry, android_target.dir) then
+                    meta_parts[#meta_parts + 1] = self:t("Native")
                 end
                 local cached_upd = ext_entry and self.dict_mgr and self.dict_mgr.findCachedUpdateForEntry
                     and self.dict_mgr:findCachedUpdateForEntry(ext_entry) or nil
@@ -4726,6 +5446,32 @@ function ZhDictWindow:buildDictManagerBody(content_w, body_h)
             width = inner_w,
             alignment = "left",
         }
+        local kobo_status = (self:getNativePlatform() == "kobo") and self:getKoboNativeStatus() or nil
+        if kobo_status then
+            local kobo_line
+            if kobo_status.installed and kobo_status.meta and kobo_status.meta.bookname then
+                kobo_line = string.format(
+                    self:t("Kobo native slot: %s (%s)"),
+                    kobo_status.meta.bookname,
+                    kobo_status.filename or ""
+                )
+            elseif kobo_status.installed then
+                kobo_line = string.format(
+                    self:t("Kobo native slot: Custom file (%s)"),
+                    kobo_status.filename or ""
+                )
+            else
+                kobo_line = self:t("Kobo native slot: Not set (tap a dictionary below to install)")
+            end
+            items[#items + 1] = VerticalSpan:new{ width = Screen:scaleBySize(4) }
+            items[#items + 1] = TextBoxWidget:new{
+                text = kobo_line,
+                face = self:getUiFace(math.max(13, sizes.banner_px - 3)),
+                fgcolor = COLOR_TEXT_MUTED,
+                width = inner_w,
+                alignment = "left",
+            }
+        end
         items[#items + 1] = VerticalSpan:new{ width = Screen:scaleBySize(10) }
 
         local manifest = self.dict_mgr and self.dict_mgr.getCachedOfficialManifest
@@ -4734,7 +5480,9 @@ function ZhDictWindow:buildDictManagerBody(content_w, body_h)
         if not manifest then
             local card_inner_w = math.max(140, inner_w - Screen:scaleBySize(40))
             local msg
-            if self.dict_mgr_fetch_err == "cancelled" then
+            if self.dict_mgr_fetch_err == "wifi_off" then
+                msg = self:t("Wi-Fi is off. On Kobo, please turn on Wi-Fi in Kobo's home screen before opening KOReader, then tap Retry.")
+            elseif self.dict_mgr_fetch_err == "cancelled" then
                 msg = self:t("Update check cancelled. Tap Retry when you are ready.")
             elseif self.dict_mgr_fetch_err then
                 msg = self:t("Could not load the dictionary list. Connect to Wi-Fi and tap Retry.")
@@ -4812,6 +5560,10 @@ function ZhDictWindow:buildDictManagerBody(content_w, body_h)
                 end
                 if item.status == "update_available" and item.version and item.version ~= "" then
                     meta_parts[#meta_parts + 1] = item.version
+                end
+                if kobo_status and kobo_status.installed
+                    and kobo_status.meta and kobo_status.meta.id == item.id then
+                    meta_parts[#meta_parts + 1] = self:t("Kobo native")
                 end
 
                 local open_confirm = function()

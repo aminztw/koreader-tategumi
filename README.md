@@ -289,6 +289,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 - **預設已內建**：從頂部選單「**🔍 搜尋 → 隨身辭典**」、閱讀反白選單「**隨身辭典**」或綁定手勢即可開啟全螢幕離線辭典，平常翻頁閱讀不佔背景資源；可在「外掛管理」隨時停用。若先前曾手動安裝舊版 `zhdict.koplugin/`，請先刪除舊資料夾 `plugins/zhdict.koplugin/`（既有設定、歷史與收藏會保留）。
 - **一鍵下載教育部官方辭典**：開啟外掛後點「**下載官方中文辭典**」（或「管理字典 → 下載中文」），連上 Wi-Fi 即可一鍵下載《重編國語辭典修訂本（萌典）》、《國語辭典簡編本》、《教育部成語典》或《國語小字典》（自動 SHA-256 驗證並安裝至 `koreader/data/dict/`，原生彈窗辭典也能共用）。
 - **離線繁簡／異體字／詞形還原**：查簡體、異體字、兒化音與常見英文詞形變化皆能自動補上候選，並提供歷史紀錄、收藏、釋義交叉引用與字型字級調整。
+- **原生閱讀器字典整合（Kobo／BOOX／HyRead）**：Kobo 可於「管理字典 → 下載中文」一鍵安裝官方 Kobo 原生字典至 `.kobo/custom-dict/dicthtml-TW.zip`（免改設定檔、免補丁，原生介面顯示為「客製化／TW」）；BOOX／HyRead 可將已安裝的 StarDict 字典匯出至 `/storage/emulated/0/dicts` 或 `/storage/emulated/0/Dict`（支援展開 `.dict.dz`）。
 - **想在原版 KOReader 單獨裝隨身辭典？** 可直接安裝獨立外掛 [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)。
 
 ## 常見問題與回報

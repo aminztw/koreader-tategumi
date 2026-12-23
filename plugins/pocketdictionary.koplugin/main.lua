@@ -29,6 +29,11 @@ local SETTING_BODY_FONT_SIZE = "zhdict_body_font_size"
 local SETTING_UI_FONT = "zhdict_ui_font"
 local SETTING_BODY_FONT = "zhdict_body_font"
 local SETTING_UI_LANG = "zhdict_ui_lang"
+local SETTING_NATIVE_ANDROID_PRESET = "zhdict_native_android_preset"
+local SETTING_NATIVE_ANDROID_DIR = "zhdict_native_android_dir"
+local SETTING_NATIVE_ANDROID_UNPACK_DZ = "zhdict_native_android_unpack_dz"
+local SETTING_KOBO_SLOT_FILENAME = "zhdict_kobo_slot_filename"
+local SETTING_KOBO_NATIVE_INSTALLED = "zhdict_kobo_native_installed"
 
 local VALID_DIRECTIONS = { both = true, s2t = true, t2s = true }
 local VALID_DISPLAY_SCRIPTS = { raw = true, trad = true, simp = true }
@@ -36,6 +41,12 @@ local VALID_FONT_SIZES = { small = true, medium = true, large = true, xlarge = t
 local BODY_FONT_PX_MIN = 20
 local BODY_FONT_PX_MAX = 48
 local VALID_UI_LANGS = { auto = true, zh_TW = true, zh_CN = true, en = true, ja = true, ko = true }
+local VALID_NATIVE_ANDROID_PRESETS = { auto = true, boox = true, hyread = true, custom = true }
+local VALID_KOBO_SLOT_FILENAMES = {
+    ["dicthtml-TW.zip"] = true,
+    ["dicthtml-zh.zip"] = true,
+    ["dicthtml-zh-TW.zip"] = true,
+}
 
 -- Module-level singletons so opening/closing books never reloads conversion tables.
 local shared_converter = nil
@@ -184,6 +195,38 @@ local function getDisabledDicts()
     return {}
 end
 
+local function getNativeAndroidPreset()
+    local val = G_reader_settings and G_reader_settings:readSetting(SETTING_NATIVE_ANDROID_PRESET)
+    if val and VALID_NATIVE_ANDROID_PRESETS[val] then
+        return val
+    end
+    return "auto"
+end
+
+local function getNativeAndroidDir()
+    local val = G_reader_settings and G_reader_settings:readSetting(SETTING_NATIVE_ANDROID_DIR)
+    if type(val) == "string" and val ~= "" then
+        return val
+    end
+    return ""
+end
+
+local function getKoboSlotFilename()
+    local val = G_reader_settings and G_reader_settings:readSetting(SETTING_KOBO_SLOT_FILENAME)
+    if val and VALID_KOBO_SLOT_FILENAMES[val] then
+        return val
+    end
+    return "dicthtml-TW.zip"
+end
+
+local function getKoboNativeInstalled()
+    local val = G_reader_settings and G_reader_settings:readSetting(SETTING_KOBO_NATIVE_INSTALLED)
+    if type(val) == "table" then
+        return val
+    end
+    return nil
+end
+
 local ZhDict = WidgetContainer:extend{
     name = "pocketdictionary",
     is_doc_only = false,
@@ -259,6 +302,11 @@ function ZhDict:getOptions()
         ui_font = getFontSetting(SETTING_UI_FONT),
         body_font = getFontSetting(SETTING_BODY_FONT),
         ui_lang = getUiLang(),
+        native_android_preset = getNativeAndroidPreset(),
+        native_android_dir = getNativeAndroidDir(),
+        native_android_unpack_dz = readBoolSetting(SETTING_NATIVE_ANDROID_UNPACK_DZ, false),
+        kobo_slot_filename = getKoboSlotFilename(),
+        kobo_native_installed = getKoboNativeInstalled(),
     }
 end
 
@@ -267,6 +315,8 @@ function ZhDict:toggleOption(name)
         saveSetting(SETTING_VARIANTS, not readBoolSetting(SETTING_VARIANTS, true))
     elseif name == "erhua" then
         saveSetting(SETTING_ERHUA, not readBoolSetting(SETTING_ERHUA, true))
+    elseif name == "native_android_unpack_dz" then
+        saveSetting(SETTING_NATIVE_ANDROID_UNPACK_DZ, not readBoolSetting(SETTING_NATIVE_ANDROID_UNPACK_DZ, false))
     end
 end
 
@@ -301,6 +351,16 @@ function ZhDict:setOption(name, value)
         saveSetting(SETTING_BODY_FONT, (type(value) == "string" and value ~= "") and value or "")
     elseif name == "ui_lang" and VALID_UI_LANGS[value] then
         saveSetting(SETTING_UI_LANG, value)
+    elseif name == "native_android_preset" and VALID_NATIVE_ANDROID_PRESETS[value] then
+        saveSetting(SETTING_NATIVE_ANDROID_PRESET, value)
+    elseif name == "native_android_dir" then
+        saveSetting(SETTING_NATIVE_ANDROID_DIR, (type(value) == "string") and value or "")
+    elseif name == "native_android_unpack_dz" then
+        saveSetting(SETTING_NATIVE_ANDROID_UNPACK_DZ, value == true)
+    elseif name == "kobo_slot_filename" and VALID_KOBO_SLOT_FILENAMES[value] then
+        saveSetting(SETTING_KOBO_SLOT_FILENAME, value)
+    elseif name == "kobo_native_installed" then
+        saveSetting(SETTING_KOBO_NATIVE_INSTALLED, (type(value) == "table") and value or nil)
     end
 end
 
