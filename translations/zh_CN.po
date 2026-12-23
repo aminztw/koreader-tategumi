@@ -11,3 +11,9 @@ msgstr "自动纵中横"
 
 msgid "Keep short runs of 1–2 ASCII letters or digits horizontal in vertical text, such as 3D, AI, or 12."
 msgstr "竖排阅读时，将连续的 1 至 2 个半角英文字母或数字横排在同一个字格内，例如 3D、AI 或 12。"
+
+msgid "Center vertical punctuation"
+msgstr "竖排标点居中"
+
+msgid "Center fullwidth punctuation marks (、。，．：；) in vertical text per Traditional Chinese (Taiwan) conventions."
+msgstr "竖排阅读时将全角标点符号（、。，．：；）按繁体中文（台湾）排版习惯居中显示。"

@@ -94,9 +94,142 @@ describe("ReaderTypeset vertical reading", function()
 
         typeset:addToMainMenu(menu_items)
 
-        assert.are.equal(2, #menu_items.document_settings.sub_item_table)
+        assert.are.equal(3, #menu_items.document_settings.sub_item_table)
         assert.are.equal("Vertical reading", menu_items.document_settings.sub_item_table[1].text)
         assert.is_truthy(menu_items.document_settings.sub_item_table[1].help_text:find("horizontal reading", 1, true))
+        assert.are.equal("Center vertical punctuation", menu_items.document_settings.sub_item_table[3].text)
+    end)
+
+    it("adds centered-vert-punct hint and persists per-book toggle", function()
+        local typeset = new_typeset("")
+        typeset.vertical_reading = false
+        typeset.vertical_centered_punct = true
+        assert.is_truthy(typeset:getAppendedStyleSheet():find("%-cr%-hint: centered%-vert%-punct;"))
+
+        typeset.vertical_centered_punct = false
+        assert.is_nil(typeset:getAppendedStyleSheet():find("%-cr%-hint: centered%-vert%-punct;"))
+
+        local saved_setting
+        local applied = 0
+        local native_vertical = true
+        typeset.ui.doc_settings = {
+            saveSetting = function(_, key, value) saved_setting = { key, value } end,
+        }
+        typeset.ui.document = {
+            setStyleSheet = function() applied = applied + 1 end,
+            hasVerticalContent = function() return native_vertical end,
+        }
+        typeset.onApplyStyleSheet = function(self)
+            self.ui.document:setStyleSheet()
+        end
+        local menu_items = { document_settings = { sub_item_table = {} } }
+        typeset:addToMainMenu(menu_items)
+
+        local item = menu_items.document_settings.sub_item_table[3]
+        assert.are.equal("Center vertical punctuation", item.text)
+        assert.is_true(item.enabled_func())
+        assert.is_false(item.checked_func())
+
+        item.callback()
+        assert.are.same({ "vertical_centered_punct", true }, saved_setting)
+        assert.is_true(typeset.vertical_centered_punct)
+        assert.is_true(item.checked_func())
+        assert.are.equal(1, applied)
+
+        item.callback()
+        assert.are.same({ "vertical_centered_punct", false }, saved_setting)
+        assert.is_false(typeset.vertical_centered_punct)
+        assert.is_false(item.checked_func())
+        assert.are.equal(2, applied)
+
+        native_vertical = false
+        assert.is_false(item.enabled_func())
+        assert.is_false(item.checked_func())
+    end)
+
+    it("defaults centered vertical punctuation on for zh_TW UI on non-Japanese books", function()
+        local orig_lang = G_reader_settings:readSetting("language")
+        local ok, err = pcall(function()
+            local function make_config(props, saved)
+                return {
+                    readSetting = function(_, key)
+                        if key == "doc_props" then return props end
+                        if key == "vertical_centered_punct" then return saved end
+                        if key == "css" then return "epub.css" end
+                        return nil
+                    end,
+                    isTrue = function() return false end,
+                    nilOrTrue = function() return true end,
+                    has = function() return true end,
+                }
+            end
+            local function run_read_and_ready(props, saved)
+                local applied = 0
+                local typeset = setmetatable({
+                    configurable = {
+                        embedded_fonts = 1,
+                        embedded_css = 1,
+                        render_dpi = 96,
+                        h_page_margins = { 10, 10 },
+                        t_page_margin = 10,
+                        b_page_margin = 10,
+                        sync_t_b_page_margins = 0,
+                        smooth_scaling = 0,
+                        nightmode_images = 0,
+                    },
+                    ui = {
+                        styletweak = { getCssText = function() return "" end },
+                        document = {
+                            default_css = "epub.css",
+                            setStyleSheet = function() applied = applied + 1 end,
+                            setEmbeddedFonts = function() end,
+                            setEmbeddedStyleSheet = function() end,
+                            setBlockRenderingFlags = function() end,
+                            setRenderDPI = function() end,
+                            setTxtPreFormatted = function() end,
+                            setImageScaling = function() end,
+                            setNightmodeImages = function() end,
+                            getDocumentFormat = function() return "EPUB" end,
+                        },
+                        handleEvent = function() end,
+                    },
+                    onSetPageMargins = function() end,
+                    setBlockRenderingMode = function() end,
+                }, { __index = ReaderTypeset })
+                typeset:onReadSettings(make_config(nil, saved))
+                typeset.ui.doc_props = props
+                typeset:onReaderReady()
+                return typeset, applied
+            end
+
+            G_reader_settings:saveSetting("language", "zh_TW")
+            local t_tw, applied_tw = run_read_and_ready({ language = "zh-TW" }, nil)
+            assert.is_true(t_tw.vertical_centered_punct)
+            assert.are.equal(1, applied_tw) -- zero extra re-render
+
+            local t_none = run_read_and_ready({}, nil)
+            assert.is_true(t_none.vertical_centered_punct)
+
+            local t_ja, applied_ja = run_read_and_ready({ language = "ja-JP" }, nil)
+            assert.is_false(t_ja.vertical_centered_punct)
+            assert.are.equal(2, applied_ja) -- adjusted onReaderReady for first-time JP book
+
+            local t_override = run_read_and_ready({ language = "ja" }, true)
+            assert.is_true(t_override.vertical_centered_punct)
+
+            G_reader_settings:saveSetting("language", "en")
+            local t_en = run_read_and_ready({}, nil)
+            assert.is_false(t_en.vertical_centered_punct)
+
+            local t_en_tw_book = run_read_and_ready({ language = "zh-Hant" }, nil)
+            assert.is_true(t_en_tw_book.vertical_centered_punct)
+        end)
+        if orig_lang ~= nil then
+            G_reader_settings:saveSetting("language", orig_lang)
+        else
+            G_reader_settings:delSetting("language")
+        end
+        assert.is_true(ok, err)
     end)
 
     it("applies vertical CSS in place and warns only when enabling", function()

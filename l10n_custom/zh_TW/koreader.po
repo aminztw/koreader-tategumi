@@ -6471,6 +6471,12 @@ msgstr "英數縱中橫"
 msgid "Keep short runs of 1–2 ASCII letters or digits horizontal in vertical text, such as 3D, AI, or 12."
 msgstr "直排閱讀時，讓一至兩個半形英文字母或數字保持正向，並排在一格內，例如 12、AI、3D、5G。"
 
+msgid "Center vertical punctuation"
+msgstr "直排標點置中"
+
+msgid "Center fullwidth punctuation marks (、。，．：；) in vertical text per Traditional Chinese (Taiwan) conventions."
+msgstr "直排閱讀時將全形標點符號（、。，．：；）依台灣繁體中文習慣置中排版。"
+
 #: frontend/dispatcher.lua:243
 msgid "Toggle vertical reading"
 msgstr "切換直排閱讀"
