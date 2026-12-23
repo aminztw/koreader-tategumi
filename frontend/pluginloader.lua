@@ -51,6 +51,7 @@ local BUILTIN_PLUGINS = {
     ["newsdownloader"] = true,
     ["opds"] = true,
     ["perceptionexpander"] = true,
+    ["pocketdictionary"] = true,
     ["profiles"] = true,
     ["qrclipboard"] = true,
     ["readtimer"] = true,

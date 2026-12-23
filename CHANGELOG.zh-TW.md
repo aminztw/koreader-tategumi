@@ -4,6 +4,7 @@
 
 ## 尚未發佈（開發測試版）
 
+- 內建獨立離線辭典外掛 `pocketdictionary.koplugin`（同步自 [aminztw/pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) `v1.1.1`），支援全螢幕查詞、一鍵下載教育部官方辭典、離線繁簡／異體字／兒化音與英文詞形還原，並新增同步腳本與單元測試；若先前曾手動安裝舊版 `zhdict.koplugin/`，請刪除舊資料夾 `plugins/zhdict.koplugin/`。
 - 同步內建注音外掛至 `bopomofo.koplugin` `v2.0.2`（強化 Android 鍵盤組字防呆與清理），修正 MuPDF 連續 `<ruby>` 注音換行與 `crengine` 直排嵌套容器軸向解析，並補強正式版／測試版 CI 重試、草稿說明擷取與本機測試腳本。
 - 專案倉庫更名為 `aminztw/koreader-tw`，並將繁體中文安裝指南直接整合至主頁 `README.md`；同步更新 OTA、KPM-TW、安裝腳本與文件連結（既有的 Kindle `kpm-tw` 使用者若更新套件來源失敗，請重新執行 `curl -fL https://aminztw.github.io/kpm | sh`）。
 - 內建 CJK 字型替換為同源的 `NotoSansCJKtc-Regular.otf`（`Noto Sans CJK TC` `v2.004`），幾乎不增加安裝包體積，全新安裝預設套用並自動遷移舊版 `Noto Sans CJK SC` 設定，同時涵蓋介面、直排 EPUB、PDF／字典與 Kobo USBMS。

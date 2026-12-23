@@ -276,6 +276,13 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
+### 隨身辭典（Pocket Dictionary）
+
+- **預設已內建**：從頂部選單「**🔍 搜尋 → 隨身辭典**」、閱讀反白選單「**隨身辭典**」或綁定手勢即可開啟全螢幕離線辭典，平常翻頁閱讀不佔背景資源；可在「外掛管理」隨時停用。若先前曾手動安裝舊版 `zhdict.koplugin/`，請先刪除舊資料夾 `plugins/zhdict.koplugin/`（既有設定、歷史與收藏會保留）。
+- **一鍵下載教育部官方辭典**：開啟外掛後點「**下載官方中文辭典**」（或「管理字典 → 下載中文」），連上 Wi-Fi 即可一鍵下載《重編國語辭典修訂本（萌典）》、《國語辭典簡編本》、《教育部成語典》或《國語小字典》（自動 SHA-256 驗證並安裝至 `koreader/data/dict/`，原生彈窗辭典也能共用）。
+- **離線繁簡／異體字／詞形還原**：查簡體、異體字、兒化音與常見英文詞形變化皆能自動補上候選，並提供歷史紀錄、收藏、釋義交叉引用與字型字級調整。
+- **想在原版 KOReader 單獨裝隨身辭典？** 可直接安裝獨立外掛 [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)。
+
 ## 常見問題與回報
 
 | 現象 | 先檢查 |
@@ -295,6 +302,6 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 **KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader).
 
-- **Features**: Traditional Chinese (zh-TW) default UI & built-in Noto Sans CJK TC font, vertical EPUB (`writing-mode: vertical-rl`) with automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), and one-command installers for Kindle (Véra/KPM) and Kobo.
+- **Features**: Traditional Chinese (zh-TW) default UI & built-in Noto Sans CJK TC font, vertical EPUB (`writing-mode: vertical-rl`) with automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), bundled offline Pocket Dictionary with one-tap MOE Chinese dictionary downloads ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), and one-command installers for Kindle (Véra/KPM) and Kobo.
 - **Downloads**: [Latest release](https://github.com/aminztw/koreader-tw/releases/latest) · [Development (nightly)](https://github.com/aminztw/koreader-tw/releases/tag/nightly) · [Issues](https://github.com/aminztw/koreader-tw/issues)
 - **Upstream**: Vertical rendering and Japanese documentation are maintained upstream at [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi). Please report issues specific to this fork here rather than upstream.
