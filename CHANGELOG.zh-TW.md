@@ -2,7 +2,7 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
 
-## 尚未發佈（開發測試版）
+## v2026.12.24-zh_TW（2026-12-24）
 
 - 修正 Kobo MediaTek（MTK）機型（Clara Colour／Clara BW／Libra Colour／Elipsa 2E，`wlan_drv_gen4m`）在重開機後未先於原生介面開啟 Wi-Fi 時，從 KOReader 冷啟動 Wi-Fi 觸發 kernel panic 重開機的問題：於 `platform/kobo/enable-wifi.sh` 自動檢查並安全啟動 `wmt_loader`／`wmt_launcher`（以 `/` 為工作目錄避免阻礙 USB 掛載）並加上節點保護判斷。
 - 修正於「隨身辭典」下載、複製、刪除或重新整理字典後，KOReader 原生「搜尋 → 字典設定 → 管理字典」未即時重掃 `data/dict/` 快取、需重啟才看得到新字典的問題（新增 `RefreshDictionaries` 事件連動刷新）。
@@ -14,6 +14,8 @@
 - 補齊書籤瀏覽器與新聞下載器 26 條繁體中文翻譯；繁中 `.mo` 詞庫改於建置時由 `.po` 即時編譯。
 - 將直排效能最佳化直接納入 `crengine` 原始碼，使測試版、單元測試與正式版全平台使用一致引擎，並將 CRE 磁碟排版快取上限恢復為預設 64 MB。
 - 對齊上游 `platform/android/luajit-launcher` 子模組版本，移除重複的舊版建置工作流程與未使用死碼，並精簡 `Push / PR` CI 矩陣至模擬器與實際發佈平台。
+
+[Git 標籤](https://github.com/aminztw/koreader-tw/tree/v2026.12.24-zh_TW)
 
 ## v2026.12.19-zh_TW（2026-12-19）
 
