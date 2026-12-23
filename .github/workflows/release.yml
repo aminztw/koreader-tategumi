@@ -95,7 +95,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=kindle
+        run: bash .github/scripts/retry-build.sh make TARGET=kindle
       - name: Package
         run: make TARGET=kindle update
       - name: Rename for release
@@ -126,7 +126,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=kindlehf
+        run: bash .github/scripts/retry-build.sh make TARGET=kindlehf
       - name: Package
         run: make TARGET=kindlehf update
       - name: Rename for release
@@ -157,7 +157,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=kindlepw2
+        run: bash .github/scripts/retry-build.sh make TARGET=kindlepw2
       - name: Package
         run: make TARGET=kindlepw2 update
       - name: Rename for release
@@ -188,7 +188,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=kobo
+        run: bash .github/scripts/retry-build.sh make TARGET=kobo
       - name: Package
         run: make TARGET=kobo update
       - name: Rename for release
@@ -219,7 +219,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=pocketbook
+        run: bash .github/scripts/retry-build.sh make TARGET=pocketbook
       - name: Package
         run: make TARGET=pocketbook update
       - name: Rename for release
@@ -250,7 +250,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=pocketbookhf
+        run: bash .github/scripts/retry-build.sh make TARGET=pocketbookhf
       - name: Package
         run: make TARGET=pocketbookhf update
       - name: Rename for release
@@ -281,7 +281,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=cervantes
+        run: bash .github/scripts/retry-build.sh make TARGET=cervantes
       - name: Package
         run: make TARGET=cervantes update
       - name: Rename for release
@@ -312,7 +312,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=remarkable
+        run: bash .github/scripts/retry-build.sh make TARGET=remarkable
       - name: Package
         run: make TARGET=remarkable update
       - name: Rename for release
@@ -343,7 +343,7 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=remarkable-aarch64
+        run: bash .github/scripts/retry-build.sh make TARGET=remarkable-aarch64
       - name: Package
         run: make TARGET=remarkable-aarch64 update
       - name: Rename for release
@@ -396,9 +396,9 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=android
+        run: bash .github/scripts/retry-build.sh make TARGET=android
       - name: Package
-        run: make TARGET=android update
+        run: bash .github/scripts/retry-build.sh make TARGET=android update
       - name: Sign APK
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
@@ -409,15 +409,16 @@ jobs:
             --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" \
             --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
             koreader-android-*.apk
+          "${APKSIGNER}" verify koreader-android-*.apk
           rm -f /tmp/release.keystore
       - name: Rename for release
-        run: cp koreader-android-*.apk koreader-android-latest-stable.apk 2>/dev/null || \
-             cp koreader-android-*.zip koreader-android-latest-stable.zip 2>/dev/null || true
+        run: cp koreader-android-*.apk koreader-android-latest-stable.apk
       - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: android-arm
-          path: koreader-android-latest-stable.*
+          if-no-files-found: error
+          path: koreader-android-latest-stable.apk
 
   android-arm64:
     name: Android (ARM64)
@@ -437,9 +438,9 @@ jobs:
       - name: Fetch submodules
         run: make fetchthirdparty
       - name: Build
-        run: make TARGET=android ANDROID_ARCH=arm64
+        run: bash .github/scripts/retry-build.sh make TARGET=android ANDROID_ARCH=arm64
       - name: Package
-        run: make TARGET=android ANDROID_ARCH=arm64 update
+        run: bash .github/scripts/retry-build.sh make TARGET=android ANDROID_ARCH=arm64 update
       - name: Sign APK
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
@@ -449,14 +450,16 @@ jobs:
             --ks-pass "pass:${{ secrets.ANDROID_STORE_PASSWORD }}" \
             --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" \
             --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
-            koreader-android-*.apk
+            koreader-android-arm64-*.apk
+          "${APKSIGNER}" verify koreader-android-arm64-*.apk
           rm -f /tmp/release.keystore
       - name: Rename for release
-        run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-stable.apk || true
+        run: cp koreader-android-arm64-*.apk koreader-android-arm64-latest-stable.apk
       - uses: actions/upload-artifact@v7.0.2
         with:
           retention-days: 1
           name: android-arm64
+          if-no-files-found: error
           path: koreader-android-arm64-latest-stable.apk
 
   release:
@@ -545,7 +548,9 @@ jobs:
           # Meson even though the resulting AppRun is only used for manifests.
           sudo apt-get update -qq && sudo apt-get install -y meson
           make -C base/kotasync appdir
-          echo "KOTASYNC=$(find "$PWD/base/kotasync/build" -path '*/AppDir/AppRun' -type f -print -quit)" >> "$GITHUB_ENV"
+          KOTASYNC=$(find "$PWD/base/kotasync/build" -path '*/AppDir/AppRun' -type f -print -quit)
+          test -n "$KOTASYNC"
+          echo "KOTASYNC=$KOTASYNC" >> "$GITHUB_ENV"
 
       - name: Generate kotasync files
         run: |
@@ -584,7 +589,7 @@ jobs:
           {
             echo "TAG_NOTES<<$DELIM"
             if [[ "$DRAFT_ONLY" == true ]]; then
-              awk '/^## 尚未發行$/{ printing=1; next } /^## / && printing { exit } printing' CHANGELOG.zh-TW.md
+              awk '/^## 尚未發[行佈]/{ printing=1; next } /^## / && printing { exit } printing' CHANGELOG.zh-TW.md
             else
               git for-each-ref "refs/tags/$RELEASE_TAG" --format='%(contents)' 2>/dev/null || true
             fi

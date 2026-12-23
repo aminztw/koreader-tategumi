@@ -4,8 +4,8 @@
 
 ## 尚未發佈（開發測試版）
 
+- 同步內建注音外掛至 `bopomofo.koplugin` `v2.0.2`（強化 Android 鍵盤組字防呆與清理），修正 MuPDF 連續 `<ruby>` 注音換行與 `crengine` 直排嵌套容器軸向解析，並補強正式版／測試版 CI 重試、草稿說明擷取與本機測試腳本。
 - 專案倉庫更名為 `aminztw/koreader-tw`，並將繁體中文安裝指南直接整合至主頁 `README.md`；同步更新 OTA、KPM-TW、安裝腳本與文件連結（既有的 Kindle `kpm-tw` 使用者若更新套件來源失敗，請重新執行 `curl -fL https://aminztw.github.io/kpm | sh`）。
-
 - 內建 CJK 字型替換為同源的 `NotoSansCJKtc-Regular.otf`（`Noto Sans CJK TC` `v2.004`），幾乎不增加安裝包體積，全新安裝預設套用並自動遷移舊版 `Noto Sans CJK SC` 設定，同時涵蓋介面、直排 EPUB、PDF／字典與 Kobo USBMS。
 - 補齊書籤瀏覽器與新聞下載器 26 條繁體中文翻譯；繁中 `.mo` 詞庫改於建置時由 `.po` 即時編譯。
 - 將直排效能最佳化直接納入 `crengine` 原始碼，使測試版、單元測試與正式版全平台使用一致引擎，並將 CRE 磁碟排版快取上限恢復為預設 64 MB。
@@ -16,6 +16,8 @@
 - 內建注音外掛更名為 `bopomofo.koplugin`（同步自獨立外掛 [aminztw/bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) `v2.0.1`），鍵盤識別碼改為 `zh_TW_bopomofo`，並自動遷移舊版 `zh_TW_zhuyin` 設定與選字記憶；若從 `v2026.12.18-zh_TW` 覆蓋升級，請刪除舊資料夾 `plugins/zhuyin.koplugin/`。
 - 強化注音輸入體驗與反應速度：新增同音節內同位修正（打錯聲母／介音／韻母／聲調可直接覆寫）、多音節漸進選字、首排上滑輸入數字（含鍵面提示）與 `，`／`。` 滑動常用全形標點，並最佳化候選查詢、詞彙快取與畫面重繪效能。
 - 更新繁中說明文件、注音鍵盤模擬器截圖與注音單元測試。
+
+[Git 標籤](https://github.com/aminztw/koreader-tw/tree/v2026.12.19-zh_TW)
 
 ## v2026.12.18-zh_TW（2026-12-18）
 

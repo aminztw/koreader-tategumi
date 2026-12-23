@@ -5,7 +5,7 @@ name: Fork divergence stats
 
 on:
   schedule:
-    - cron: '15 0 * * 0'  # Weekly (Sunday), after sync-upstream
+    - cron: '15 1 * * 1'  # Weekly (Monday), after sync-upstream
   workflow_run:
     workflows: ["Sync from upstream tategumi"]
     types: [completed]

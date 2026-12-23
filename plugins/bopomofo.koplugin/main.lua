@@ -187,9 +187,25 @@ end
 
 function VirtualKeyboard:detachComposition()
     if self.composition then
-        self.composition:detach()
+        if type(self.composition.detach) == "function" then
+            pcall(function() self.composition:detach() end)
+        end
         self.composition = nil
     end
+end
+
+local function isUsableComposition(composition)
+    if type(composition) ~= "table" then
+        return false
+    end
+    for _, method in ipairs{
+        "attachPanel", "detach", "reset", "updateCandidates", "addChar",
+    } do
+        if type(composition[method]) ~= "function" then
+            return false
+        end
+    end
+    return true
 end
 
 local orig_init = VirtualKeyboard.init
@@ -229,7 +245,30 @@ function VirtualKeyboard:init()
         self.uwrap_func()
         self.uwrap_func = nil
     end
-    self.composition = keyboard.newComposition(self)
+    local ok_composition, composition = pcall(keyboard.newComposition, self)
+    if not ok_composition or not isUsableComposition(composition) then
+        logger.warn("BopomofoPlugin: composition unavailable, falling back to English keyboard:",
+            not ok_composition and composition or "incomplete composition")
+        if ok_composition and type(composition) == "table" and type(composition.detach) == "function" then
+            pcall(function() composition:detach() end)
+        end
+        self.composition = nil
+        self.other_keys = nil
+        self.key_rows = nil
+        if had_composition then
+            self.keyboard_layer = 2
+            self.selected = { x = 1, y = 1 }
+        end
+        local prev_get_layout = rawget(self, "getKeyboardLayout")
+        self.getKeyboardLayout = function() return "en" end
+        local ok, err = pcall(orig_init, self)
+        self.getKeyboardLayout = prev_get_layout
+        if not ok then
+            error(err)
+        end
+        return
+    end
+    self.composition = composition
     self.keyboard_layer = 2
     self.selected = { x = 1, y = 2 }
     self.KEYS = keyboard.keys or {}
@@ -268,7 +307,10 @@ end
 
 local orig_addKeys = VirtualKeyboard.addKeys
 function VirtualKeyboard:addKeys()
-    if not self.composition then
+    if not isUsableComposition(self.composition) then
+        if self.composition then
+            self:detachComposition()
+        end
         return orig_addKeys(self)
     end
     self:free() -- free previous keys' TextWidgets
@@ -364,7 +406,7 @@ end
 
 local orig_onShow = VirtualKeyboard.onShow
 function VirtualKeyboard:onShow()
-    if not self.composition then
+    if not isUsableComposition(self.composition) then
         return orig_onShow(self)
     end
     self.visible = true
@@ -376,22 +418,23 @@ end
 local orig_onCloseWidget = VirtualKeyboard.onCloseWidget
 function VirtualKeyboard:onCloseWidget()
     orig_onCloseWidget(self)
-    if self.composition then
-        self.composition:onKeyboardHidden()
+    if isUsableComposition(self.composition)
+        and type(self.composition.onKeyboardHidden) == "function" then
+        pcall(function() self.composition:onKeyboardHidden() end)
     end
 end
 
 local orig_setLayer = VirtualKeyboard.setLayer
 function VirtualKeyboard:setLayer(key)
-    if self.composition then
-        self.composition:reset(true)
+    if isUsableComposition(self.composition) then
+        pcall(function() self.composition:reset(true) end)
     end
     return orig_setLayer(self, key)
 end
 
 local orig_addChar = VirtualKeyboard.addChar
 function VirtualKeyboard:addChar(key)
-    if self.composition and self.composition:addChar(key) then
+    if isUsableComposition(self.composition) and self.composition:addChar(key) then
         return
     end
     return orig_addChar(self, key)
@@ -399,8 +442,8 @@ end
 
 local orig_onSwitchingKeyboardLayout = VirtualKeyboard.onSwitchingKeyboardLayout
 function VirtualKeyboard:onSwitchingKeyboardLayout()
-    if self.composition then
-        self.composition:reset()
+    if isUsableComposition(self.composition) then
+        pcall(function() self.composition:reset() end)
     end
     return orig_onSwitchingKeyboardLayout(self)
 end

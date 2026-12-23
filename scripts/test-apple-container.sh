@@ -74,6 +74,22 @@ if ! container volume inspect "${VOLUME_NAME}" >/dev/null 2>&1; then
     container volume create -s "${VOLUME_SIZE}" "${VOLUME_NAME}"
 fi
 
+if container inspect "${CONTAINER_NAME}" >/dev/null 2>&1; then
+    CURRENT_MOUNT="$(container inspect "${CONTAINER_NAME}" | python3 -c '
+import json, sys
+for entry in json.load(sys.stdin):
+    for mount in entry.get("configuration", {}).get("mounts", []):
+        if mount.get("destination") == "/host-src":
+            print(mount.get("source", ""))
+            raise SystemExit(0)
+' 2>/dev/null || true)"
+    if [[ -n "${CURRENT_MOUNT}" && "${CURRENT_MOUNT}" != "${ROOT}" ]]; then
+        echo "Recreating container ${CONTAINER_NAME}: /host-src mount changed (${CURRENT_MOUNT} -> ${ROOT})." >&2
+        container stop "${CONTAINER_NAME}" >/dev/null 2>&1 || true
+        container rm "${CONTAINER_NAME}" >/dev/null 2>&1 || true
+    fi
+fi
+
 if ! container inspect "${CONTAINER_NAME}" >/dev/null 2>&1; then
     container run \
         --detach \

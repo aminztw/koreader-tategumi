@@ -343,7 +343,7 @@ jobs:
       - name: Build
         run: bash .github/scripts/retry-build.sh make TARGET=android
       - name: Package
-        run: make TARGET=android update
+        run: bash .github/scripts/retry-build.sh make TARGET=android update
       - name: Sign APK
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
@@ -385,7 +385,7 @@ jobs:
       - name: Build
         run: bash .github/scripts/retry-build.sh make TARGET=android ANDROID_ARCH=arm64
       - name: Package
-        run: make TARGET=android ANDROID_ARCH=arm64 update
+        run: bash .github/scripts/retry-build.sh make TARGET=android ANDROID_ARCH=arm64 update
       - name: Sign APK
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
