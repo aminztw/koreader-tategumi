@@ -1,0 +1,138 @@
+name: Sync built-in plugins
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin to sync
+        type: choice
+        options:
+          - all
+          - pocketdictionary
+          - bopomofo
+        default: all
+        required: false
+
+concurrency:
+  group: sync-plugins
+  cancel-in-progress: false
+
+env:
+  PRODUCT_BRANCH: koreader-tw/product
+  SYNC_BRANCH: sync/plugins
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+
+      - name: Configure git
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+
+      - name: Create candidate branch
+        run: |
+          git fetch origin "$PRODUCT_BRANCH"
+          git fetch origin "$SYNC_BRANCH" || true
+          git switch --create "$SYNC_BRANCH" "origin/$PRODUCT_BRANCH"
+
+      - name: Check and sync built-in plugins
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
+          SELECTED_PLUGIN: ${{ inputs.plugin || 'all' }}
+        run: |
+          case "$SELECTED_PLUGIN" in
+            all)
+              plugins=(bopomofo pocketdictionary)
+              ;;
+            bopomofo | pocketdictionary)
+              plugins=("$SELECTED_PLUGIN")
+              ;;
+            *)
+              echo "Unexpected plugin selection: $SELECTED_PLUGIN" >&2
+              exit 1
+              ;;
+          esac
+
+          updated_lines=()
+          updated_short=()
+
+          for plugin in "${plugins[@]}"; do
+            tag="$(gh api "repos/aminztw/${plugin}.koplugin/releases/latest" --jq .tag_name)"
+            if "scripts/sync-${plugin}-plugin.sh" --from-release --check; then
+              echo "${plugin} (${tag}) is up to date."
+            else
+              echo "Drift detected for ${plugin}; syncing from release ${tag}..."
+              "scripts/sync-${plugin}-plugin.sh" --from-release
+              updated_lines+=("- ${plugin} → ${tag}")
+              updated_short+=("${plugin} → ${tag}")
+            fi
+          done
+
+          untracked="$(git ls-files --others --exclude-standard -- plugins/)"
+          if git diff --quiet && [ -z "$untracked" ]; then
+            echo "All built-in plugins are up to date."
+            exit 0
+          fi
+
+          summary_csv=""
+          for item in "${updated_short[@]}"; do
+            if [ -n "$summary_csv" ]; then
+              summary_csv="${summary_csv}, ${item}"
+            else
+              summary_csv="${item}"
+            fi
+          done
+          pr_title="sync: update built-in plugins"
+          if [ -n "$summary_csv" ]; then
+            pr_title="sync: update built-in plugins (${summary_csv})"
+          fi
+
+          git add -A -- plugins/
+          git commit -m "$pr_title" -m "$(printf '%s\n' "${updated_lines[@]}")"
+
+          body="$(printf 'Automated sync of built-in plugins from GitHub Releases:\n\n%s\n\nMerge this PR only after CI and review pass.\n' "$(printf '%s\n' "${updated_lines[@]}")")"
+          printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+
+          gh_pr_api() {
+            if [ -n "$SYNC_TOKEN" ]; then
+              if GH_TOKEN="$SYNC_TOKEN" gh api "$@"; then
+                return 0
+              fi
+              echo "UPSTREAM_SYNC_TOKEN could not manage pull requests; falling back to github.token." >&2
+            fi
+            GH_TOKEN="$DEFAULT_TOKEN" gh api "$@"
+          }
+
+          git push --force-with-lease origin "$SYNC_BRANCH"
+          existing_number="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open \
+            -f base="$PRODUCT_BRANCH" \
+            -f head="$GITHUB_REPOSITORY_OWNER:$SYNC_BRANCH" \
+            --jq '.[0].number // empty')"
+          if [ -n "$existing_number" ]; then
+            echo "Updating existing pull request #$existing_number"
+            gh_pr_api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$existing_number" \
+              -f title="$pr_title" \
+              -f body="$body" \
+              --jq .html_url
+          else
+            gh_pr_api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
+              -f base="$PRODUCT_BRANCH" \
+              -f head="$SYNC_BRANCH" \
+              -f title="$pr_title" \
+              -f body="$body" \
+              --jq .html_url
+          fi

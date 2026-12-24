@@ -6,6 +6,12 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 DEST_DIR="${REPO_ROOT}/plugins/bopomofo.koplugin"
 RELEASE_BASE_URL="https://github.com/aminztw/bopomofo.koplugin/releases"
 
+REQUIRED_FILES=(
+    "_meta.lua"
+    "main.lua"
+    "LICENSE"
+)
+
 RUNTIME_FILES=(
     "_meta.lua"
     "main.lua"
@@ -134,17 +140,56 @@ if [[ ! -d "${SOURCE_DIR}" ]]; then
     exit 1
 fi
 
-for rel in "${RUNTIME_FILES[@]}"; do
+for rel in "${REQUIRED_FILES[@]}"; do
     if [[ ! -f "${SOURCE_DIR}/${rel}" ]]; then
         echo "Error: missing required source file: ${SOURCE_DIR}/${rel}" >&2
         exit 1
     fi
 done
 
-is_allowed_file() {
+is_excluded_release_file() {
+    local rel="${1}"
+    local base
+    base="$(basename "${rel}")"
+    case "${base}" in
+        .DS_Store | ._*)
+            return 0
+            ;;
+    esac
+    case "${rel}" in
+        spec/* | */spec/* | tools/* | */tools/* | .git/* | */.git/* | __pycache__/* | */__pycache__/* | dist/* | */dist/*)
+            return 0
+            ;;
+    esac
+    return 1
+}
+
+SYNC_FILES=()
+if [[ "${FROM_RELEASE}" -eq 1 ]]; then
+    while IFS= read -r src_path; do
+        rel="${src_path#"${SOURCE_DIR}/"}"
+        if ! is_excluded_release_file "${rel}"; then
+            SYNC_FILES+=("${rel}")
+        fi
+    done < <(find "${SOURCE_DIR}" -type f | sort)
+    if [[ "${#SYNC_FILES[@]}" -eq 0 ]]; then
+        echo "Error: no runtime files found in ${SOURCE_DIR}" >&2
+        exit 1
+    fi
+else
+    for rel in "${RUNTIME_FILES[@]}"; do
+        if [[ ! -f "${SOURCE_DIR}/${rel}" ]]; then
+            echo "Error: missing required source file: ${SOURCE_DIR}/${rel}" >&2
+            exit 1
+        fi
+        SYNC_FILES+=("${rel}")
+    done
+fi
+
+is_sync_file() {
     local target="${1}"
     local item
-    for item in "${RUNTIME_FILES[@]}"; do
+    for item in "${SYNC_FILES[@]}"; do
         if [[ "${item}" == "${target}" ]]; then
             return 0
         fi
@@ -154,7 +199,7 @@ is_allowed_file() {
 
 if [[ "${CHECK_ONLY}" -eq 1 ]]; then
     drift=0
-    for rel in "${RUNTIME_FILES[@]}"; do
+    for rel in "${SYNC_FILES[@]}"; do
         if [[ ! -f "${DEST_DIR}/${rel}" ]]; then
             echo "MISSING: plugins/bopomofo.koplugin/${rel}" >&2
             drift=1
@@ -166,7 +211,7 @@ if [[ "${CHECK_ONLY}" -eq 1 ]]; then
     if [[ -d "${DEST_DIR}" ]]; then
         while IFS= read -r existing_path; do
             rel="${existing_path#"${DEST_DIR}/"}"
-            if ! is_allowed_file "${rel}"; then
+            if ! is_sync_file "${rel}"; then
                 echo "EXTRA: plugins/bopomofo.koplugin/${rel}" >&2
                 drift=1
             fi
@@ -175,12 +220,12 @@ if [[ "${CHECK_ONLY}" -eq 1 ]]; then
     if [[ "${drift}" -ne 0 ]]; then
         exit 1
     fi
-    echo "OK: plugins/bopomofo.koplugin matches ${SOURCE_DIR} (${#RUNTIME_FILES[@]} files)"
+    echo "OK: plugins/bopomofo.koplugin matches ${SOURCE_DIR} (${#SYNC_FILES[@]} files)"
     exit 0
 fi
 
 STAGE_DIR="$(mktemp -d "${REPO_ROOT}/plugins/.bopomofo.koplugin.sync.XXXXXXXX")"
-for rel in "${RUNTIME_FILES[@]}"; do
+for rel in "${SYNC_FILES[@]}"; do
     mkdir -p "${STAGE_DIR}/$(dirname "${rel}")"
     cp "${SOURCE_DIR}/${rel}" "${STAGE_DIR}/${rel}"
 done
@@ -188,4 +233,4 @@ rm -rf "${DEST_DIR}"
 mv "${STAGE_DIR}" "${DEST_DIR}"
 STAGE_DIR=""
 
-echo "Synced ${#RUNTIME_FILES[@]} files into plugins/bopomofo.koplugin from ${SOURCE_DIR}"
+echo "Synced ${#SYNC_FILES[@]} files into plugins/bopomofo.koplugin from ${SOURCE_DIR}"
