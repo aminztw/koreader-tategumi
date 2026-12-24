@@ -6607,6 +6607,225 @@ function ZhDictWindow:buildFooterButtons(body_h)
     return { row }
 end
 
+function ZhDictWindow:startPluginUpdateInstall(manifest)
+    if not self.updater or type(manifest) ~= "table" then
+        return
+    end
+    local size_str = (manifest.zip_size_bytes and manifest.zip_size_bytes > 0 and self.dict_mgr and self.dict_mgr.formatSize)
+        and self.dict_mgr.formatSize(manifest.zip_size_bytes) or ""
+
+    local function finishInstall(ok, res)
+        if not ok then
+            local code = tostring(res or "unknown")
+            if code == "cancelled" then
+                self:showInfo(self:t("Download cancelled."), 4)
+            elseif code == "checksum_mismatch" or code == "size_mismatch" then
+                self:showInfo(self:t("The downloaded file was incomplete or corrupted. Please try again."), 4)
+            elseif code == "not_writable" or code == "missing_plugin_dir" or code == "symlink_path" then
+                self:showInfo(self:t("Plugin directory is not writable. Please update manually."), 5)
+            else
+                self:showInfo(string.format(self:t("Plugin update failed: %s"), code), 5)
+            end
+            return
+        end
+        local installed_ver = (type(res) == "table" and res.version) or manifest.version or ""
+        self:showConfirm{
+            text = string.format(
+                self:t("Pocket Dictionary updated to v%s. Restart KOReader now to apply?"),
+                installed_ver
+            ),
+            ok_text = self:t("Restart now"),
+            cancel_text = self:t("Later"),
+            ok_callback = function()
+                if UIManager and type(UIManager.restartKOReader) == "function" then
+                    UIManager:restartKOReader()
+                end
+            end,
+        }
+    end
+
+    local function runInstall()
+        local ok_trap, Trapper = pcall(require, "ui/trapper")
+        local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
+        local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
+            and type(Trapper.dismissableRunInSubprocess) == "function"
+            and ok_info and InfoMessage
+        local step1_msg = size_str ~= ""
+            and string.format(
+                self:t("Step 1/3: Downloading Pocket Dictionary v%s (%s)...\nTap to cancel. Please keep Wi-Fi connected."),
+                manifest.version or "",
+                size_str
+            )
+            or string.format(
+                self:t("Step 1/3: Downloading Pocket Dictionary v%s...\nTap to cancel. Please keep Wi-Fi connected."),
+                manifest.version or ""
+            )
+
+        if can_trap then
+            Trapper:wrap(function()
+                local ok_prep, session = self.updater:prepareUpdate(manifest)
+                if not ok_prep then
+                    finishInstall(false, session)
+                    return
+                end
+                local c1, p1 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local ok_d, d_res = self.updater:downloadArchive(session)
+                    return { ok = ok_d == true, res = d_res }
+                end, step1_msg)
+                if not c1 then
+                    self.updater:cleanupSession(session)
+                    finishInstall(false, "cancelled")
+                    return
+                end
+                if type(p1) ~= "table" or not p1.ok then
+                    finishInstall(false, (type(p1) == "table" and p1.res) or "download_failed")
+                    return
+                end
+
+                local step2_msg = string.format(
+                    self:t("Step 2/3: Verifying Pocket Dictionary v%s (SHA-256)..."),
+                    manifest.version or ""
+                )
+                local c2, p2 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local ok_v, v_res = self.updater:verifyArchive(session)
+                    if not ok_v then
+                        return { ok = false, res = v_res }
+                    end
+                    local ok_e, e_res = self.updater:extractAndValidateArchive(session)
+                    return { ok = ok_e == true, res = e_res }
+                end, step2_msg)
+                if not c2 then
+                    self.updater:cleanupSession(session)
+                    finishInstall(false, "cancelled")
+                    return
+                end
+                if type(p2) ~= "table" or not p2.ok then
+                    finishInstall(false, (type(p2) == "table" and p2.res) or "validation_failed")
+                    return
+                end
+
+                local step3_msg = string.format(
+                    self:t("Step 3/3: Installing Pocket Dictionary v%s..."),
+                    manifest.version or ""
+                )
+                local c3, p3 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local ok_a, a_res = self.updater:applyUpdate(session)
+                    return { ok = ok_a == true, res = a_res }
+                end, step3_msg)
+                if not c3 then
+                    self.updater:cleanupSession(session)
+                    finishInstall(false, "cancelled")
+                elseif type(p3) == "table" then
+                    finishInstall(p3.ok, p3.res)
+                else
+                    finishInstall(false, "install_failed")
+                end
+            end)
+        else
+            local ok, res = self.updater:installUpdate(manifest)
+            finishInstall(ok, res)
+        end
+    end
+
+    self:runWithNetwork(runInstall)
+end
+
+function ZhDictWindow:checkPluginUpdate()
+    if not self.updater then
+        self:showInfo(self:t("Plugin updater is unavailable."), 4)
+        return
+    end
+    local writable, werr = self.updater:canSelfUpdate()
+    if not writable then
+        if werr == "symlink_path" then
+            self:showInfo(self:t("Plugin directory uses symbolic links. Please update manually."), 5)
+        else
+            self:showInfo(self:t("Plugin directory is not writable. Please update manually."), 5)
+        end
+        return
+    end
+
+    local function handleResult(res, err)
+        if not res then
+            local code = tostring(err or "unknown")
+            if code == "cancelled" then
+                self:showInfo(self:t("Update check cancelled."), 3)
+            elseif code == "http_404" then
+                self:showInfo(self:t("No plugin update manifest published yet. Please check GitHub Releases."), 5)
+            else
+                self:showInfo(string.format(self:t("Could not check for plugin updates: %s"), code), 4)
+            end
+            return
+        end
+        if res.up_to_date then
+            self:showInfo(string.format(
+                self:t("Pocket Dictionary is up to date (v%s)."),
+                res.current_version or ""
+            ), 3)
+            return
+        end
+        local manifest = res.manifest
+        local locale = self:getActiveLocaleKey()
+        local notes = self.updater.localizedNotes(manifest.release_notes_i18n, locale)
+        local size_str = (self.dict_mgr and self.dict_mgr.formatSize and manifest.zip_size_bytes)
+            and self.dict_mgr.formatSize(manifest.zip_size_bytes) or ""
+        local lines = {
+            string.format(
+                self:t("Pocket Dictionary v%s is available (current: v%s)."),
+                res.latest_version or "",
+                res.current_version or ""
+            ),
+        }
+        if size_str ~= "" then
+            lines[#lines + 1] = string.format(self:t("%s: %s"), self:t("Download size"), size_str)
+        end
+        if notes ~= "" then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = notes
+        end
+        if self.updater:isBundledInKoreaderTw() then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = self:t("Note: In KOReader TW, a future main-app OTA update may overwrite the bundled plugin version.")
+        end
+        self:showConfirm{
+            text = table.concat(lines, "\n"),
+            ok_text = self:t("Update now"),
+            cancel_text = self:t("Later"),
+            ok_callback = function()
+                self:startPluginUpdateInstall(manifest)
+            end,
+        }
+    end
+
+    local function runCheck()
+        local ok_trap, Trapper = pcall(require, "ui/trapper")
+        local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
+        local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
+            and type(Trapper.dismissableRunInSubprocess) == "function"
+            and ok_info and InfoMessage
+        if can_trap then
+            Trapper:wrap(function()
+                local completed, payload = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    local res, err = self.updater:checkForUpdate()
+                    return { res = res, err = err }
+                end, self:t("Checking for Pocket Dictionary updates..."))
+                if not completed then
+                    handleResult(nil, "cancelled")
+                elseif type(payload) == "table" then
+                    handleResult(payload.res, payload.err)
+                else
+                    handleResult(nil, "download_failed")
+                end
+            end)
+        else
+            local res, err = self.updater:checkForUpdate()
+            handleResult(res, err)
+        end
+    end
+
+    self:runWithNetwork(runCheck)
+end
+
 function ZhDictWindow:openOverflowMenu()
     self:closeInlineKeyboard()
     local sizes = self:getFontSizes()
@@ -6644,6 +6863,21 @@ function ZhDictWindow:openOverflowMenu()
             },
         }
         icon_names.settings = "appbar.settings"
+    end
+
+    if self.updater then
+        menu_rows[#menu_rows + 1] = {
+            {
+                id = "check_plugin_update",
+                align = "left",
+                text = self:t("Check for plugin updates"),
+                callback = function()
+                    UIManager:close(menu)
+                    self:checkPluginUpdate()
+                end,
+            },
+        }
+        icon_names.check_plugin_update = "appbar.rotation"
     end
 
     if self.view_mode ~= "home" and self.view_mode ~= "guide"

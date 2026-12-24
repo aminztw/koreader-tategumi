@@ -56,6 +56,7 @@ local shared_favorites = nil
 local shared_ui = nil
 local shared_fonts = nil
 local shared_dictmgr = nil
+local shared_updater = nil
 
 local function getSharedConverter()
     if not shared_converter then
@@ -406,9 +407,14 @@ function ZhDict:onZhDictOpen(initial_query)
         shared_ui = shared_ui or dofile(PLUGIN_DIR .. "/zhdict_ui.lua")
         shared_fonts = shared_fonts or dofile(PLUGIN_DIR .. "/zhdict_fonts.lua")
         shared_dictmgr = shared_dictmgr or dofile(PLUGIN_DIR .. "/zhdict_dictmgr.lua")
+        local ok_upd, loaded_upd = pcall(function()
+            shared_updater = shared_updater or dofile(PLUGIN_DIR .. "/zhdict_updater.lua")
+            return shared_updater
+        end)
         local ZhDictWindow = shared_ui
         local Fonts = shared_fonts
         local DictMgr = shared_dictmgr
+        local Updater = ok_upd and loaded_upd or nil
         local query = (type(initial_query) == "string") and (initial_query:match("^%s*(.-)%s*$") or "") or ""
         local reader_dictionary = (self.ui and self.ui.dictionary) or nil
         local koreader_dict_dir = resolveKoreaderDictDir(reader_dictionary)
@@ -419,6 +425,14 @@ function ZhDict:onZhDictOpen(initial_query)
             backend.dictionary_dir = koreader_dict_dir
         end
         backend.reader_dictionary = reader_dictionary
+        local dict_mgr = DictMgr:new{
+            plugin_dir = PLUGIN_DIR,
+            koreader_dict_dir = koreader_dict_dir,
+        }
+        local updater = Updater and Updater:new{
+            plugin_dir = PLUGIN_DIR,
+            dict_mgr = dict_mgr,
+        } or nil
         local win = ZhDictWindow:new{
             plugin_dir = PLUGIN_DIR,
             converter = getSharedConverter(),
@@ -426,10 +440,8 @@ function ZhDict:onZhDictOpen(initial_query)
             history = getSharedHistory(),
             favorites = getSharedFavorites(),
             fonts = Fonts,
-            dict_mgr = DictMgr:new{
-                plugin_dir = PLUGIN_DIR,
-                koreader_dict_dir = koreader_dict_dir,
-            },
+            dict_mgr = dict_mgr,
+            updater = updater,
             reader_dictionary = reader_dictionary,
             get_options = function() return self:getOptions() end,
             toggle_option = function(name) self:toggleOption(name) end,
