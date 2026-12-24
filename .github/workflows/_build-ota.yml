@@ -1,0 +1,194 @@
+name: Build OTA platform packages
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: 'OTA channel name (nightly or stable)'
+        required: true
+        type: string
+      release_tag:
+        description: 'Version tag embedded into built packages'
+        required: true
+        type: string
+      source_ref:
+        description: 'Git ref or SHA to check out and build'
+        required: true
+        type: string
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_STORE_PASSWORD:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  MAKEFLAGS: "PARALLEL_JOBS=3 OUTPUT_DIR=build"
+  # Use the kernel.org mirror for FBInk's pinned i2c-tools submodule.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: url.https://kernel.googlesource.com/pub/scm/utils/i2c-tools/i2c-tools.insteadOf
+  GIT_CONFIG_VALUE_0: https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git
+  RELEASE_TAG: ${{ inputs.release_tag }}
+
+jobs:
+
+  ffi-cdefs:
+    name: LuaJIT FFI declarations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.source_ref }}
+          submodules: recursive
+      - name: Load every platform C definition with LuaJIT
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y luajit p7zip-full
+          for cdef in base/ffi-cdecl/posix_h_{android,linux,macos}*.lua; do
+            echo "Checking $cdef"
+            luajit "$cdef"
+          done
+      - name: Check OTA archive conversion
+        run: python3 .github/scripts/test-ota-assets.py
+
+  build-zip:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Kindle
+            target: kindle
+            image: koreader/kokindle:latest
+          - name: Kindle (HF)
+            target: kindlehf
+            image: koreader/kokindle:latest
+          - name: Kindle (PW2/non-HF)
+            target: kindlepw2
+            image: koreader/kokindle:latest
+          - name: Kobo
+            target: kobo
+            image: koreader/kokobo:latest
+          - name: PocketBook
+            target: pocketbook
+            image: koreader/kopb:latest
+          - name: PocketBook (HF)
+            target: pocketbookhf
+            image: koreader/kopb:2.1.0-22.04
+          - name: Cervantes
+            target: cervantes
+            image: koreader/kocervantes:latest
+          - name: reMarkable (armhf)
+            target: remarkable
+            image: koreader/koremarkable:latest
+          - name: reMarkable (aarch64)
+            target: remarkable-aarch64
+            image: koreader/koremarkable:latest
+    container:
+      image: ${{ matrix.image }}
+    env:
+      BASH_ENV: /home/ko/.bashrc
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.source_ref }}
+          fetch-depth: 0
+      - name: Fetch submodules
+        run: make fetchthirdparty
+      - name: Build
+        run: bash .github/scripts/retry-build.sh make TARGET=${{ matrix.target }}
+      - name: Package
+        run: make TARGET=${{ matrix.target }} update
+      - name: Rename for ${{ inputs.channel }}
+        run: cp koreader-${{ matrix.target }}-*.zip "koreader-${{ matrix.target }}-latest-${{ inputs.channel }}.zip"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          retention-days: 1
+          name: ${{ matrix.target }}
+          if-no-files-found: error
+          path: koreader-${{ matrix.target }}-latest-${{ inputs.channel }}.zip
+
+  android-signing-config:
+    name: Check Android signing configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require release signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  build-android:
+    name: ${{ matrix.name }}
+    needs: android-signing-config
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Android (ARM)
+            artifact: android-arm
+            arch: arm
+            apk_prefix: koreader-android
+            make_extra: ""
+          - name: Android (ARM64)
+            artifact: android-arm64
+            arch: arm64
+            apk_prefix: koreader-android-arm64
+            make_extra: "ANDROID_ARCH=arm64"
+    container:
+      image: koreader/koandroid:latest
+    env:
+      BASH_ENV: /home/ko/.bashrc
+      TARGET: android
+      ANDROID_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.source_ref }}
+          fetch-depth: 0
+      - name: Fetch submodules
+        run: make fetchthirdparty
+      - name: Build
+        run: bash .github/scripts/retry-build.sh make TARGET=android ${{ matrix.make_extra }}
+      - name: Package
+        run: bash .github/scripts/retry-build.sh make TARGET=android ${{ matrix.make_extra }} update
+      - name: Sign APK
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
+          APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)
+          "${APKSIGNER}" sign \
+            --ks /tmp/release.keystore \
+            --ks-pass "pass:${{ secrets.ANDROID_STORE_PASSWORD }}" \
+            --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" \
+            --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
+            ${{ matrix.apk_prefix }}-*.apk
+          "${APKSIGNER}" verify ${{ matrix.apk_prefix }}-*.apk
+          rm -f /tmp/release.keystore
+      - name: Rename for ${{ inputs.channel }}
+        run: cp ${{ matrix.apk_prefix }}-*.apk "${{ matrix.apk_prefix }}-latest-${{ inputs.channel }}.apk"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          retention-days: 1
+          name: ${{ matrix.artifact }}
+          if-no-files-found: error
+          path: ${{ matrix.apk_prefix }}-latest-${{ inputs.channel }}.apk
