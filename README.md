@@ -1,10 +1,35 @@
-# KOReader TW｜繁中直排版
+<div align="center">
 
-台灣繁體中文介面與離線注音輸入，支援中文與日文 EPUB 直排，以及漫畫從右往左翻頁。
+# KOReader TW
 
-[下載穩定版](https://github.com/aminztw/koreader-tw/releases/latest) · [Kindle 安裝](#kindle-安裝) · [Kobo 安裝](#kobo-安裝) · [Android 與其他裝置](#android-與其他裝置) · [檢查更新](#檢查更新) · [使用重點](#使用重點) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md) · [English](#english)
+為繁體中文閱讀而生的 KOReader 分支 — 繁中直排標點置中、離線注音鍵盤與教育部隨身辭典，開箱即用
 
-## 先選你的裝置
+[![Release](https://img.shields.io/github/v/release/aminztw/koreader-tw?label=Release&style=flat-square&color=2f363d)](https://github.com/aminztw/koreader-tw/releases/latest)
+[![Platforms](https://img.shields.io/badge/Platforms-Kindle%20%7C%20Kobo%20%7C%20Android%20%7C%20PocketBook-586069?style=flat-square)](#快速安裝)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-586069?style=flat-square)](COPYING)
+
+[下載穩定版](https://github.com/aminztw/koreader-tw/releases/latest) · [快速安裝](#快速安裝) · [核心特色](#核心特色) · [線上更新](#線上更新) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md) · [English](#english)
+
+</div>
+
+---
+
+| <img src="doc/screenshots/zh-tw-vertical.png" width="240" alt="繁中直排（標點置中與英數縱中橫）" /> | <img src="doc/screenshots/zh-tw-zhuyin.png" width="240" alt="離線注音鍵盤（中文（注音））" /> | <img src="doc/screenshots/zh-tw-pocket-dictionary.png" width="240" alt="隨身辭典（教育部重編國語辭典修訂本）" /> |
+| :---: | :---: | :---: |
+| **繁中直排**<br />標點置中與英數縱中橫 | **離線注音**<br />大千鍵盤與繁簡切換 | **隨身辭典**<br />一鍵下載教育部官方辭典 |
+
+## 與原版 KOReader 的差異
+
+| 項目 | 原版 KOReader | KOReader TW |
+| --- | --- | --- |
+| 預設語言與字型 | 需手動切換語言與放入中文字型 | 開箱即繁體中文（台灣），內建 **Noto Sans CJK TC** |
+| 直排閱讀與標點 | 僅支援橫排 | 支援中文／日文直排、台灣標點置中（`vert`／`vrt2`）、英數縱中橫與漫畫右往左翻頁 |
+| 中文輸入法 | 無內建注音鍵盤 | 內建離線大千注音鍵盤（繁簡切換、選字記憶、滑動標點） |
+| 中文辭典體驗 | 需自行轉檔與複製 StarDict | 內建隨身辭典，一鍵下載教育部官方辭典並整合 Kobo／BOOX／HyRead 原生字典 |
+| Kindle／Kobo 部署與相容性 | 需手動配置啟動器與排錯設定 | 一行指令安裝／修復，內建 Kobo 4.45／4.46 藍牙退出補丁與 MTK 冷啟動 Wi-Fi 修補 |
+| 系統更新 | 跟隨上游穩定版／開發版 | 追蹤上游同步，支援獨立穩定版與開發測試版 OTA |
+
+## 快速安裝
 
 | 裝置 | 安裝方式 | 備註 |
 | --- | --- | --- |
@@ -13,9 +38,10 @@
 | **Android / BOOX** | [下載 APK 直接安裝](#android-與其他裝置) | 到 [Releases](https://github.com/aminztw/koreader-tw/releases/latest) 選 `arm64` 或 32 位元版 |
 | **其他閱讀器** | [對照機型下載 ZIP](#android-與其他裝置) | PocketBook、Cervantes、reMarkable |
 
+> [!TIP]
 > 已在使用本分支者，直接從閱讀器選單「**更新 → 檢查更新**」升級即可，不用重裝。
 
-## Kindle 安裝
+### Kindle 安裝
 
 適用已完成 Véra 越獄（內建 KPM）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）；會自動判斷機型並保留原有書籍與設定：
 
@@ -39,11 +65,11 @@
 <details>
 <summary>其他 Kindle 安裝方式：USB 單檔免打指令、kpm-tw 套件來源、離線 USB 手動安裝</summary>
 
-### 方式 A：USB 傳單一腳本（免打指令、免解壓 ZIP）
+#### 方式 A：USB 傳單一腳本（免打指令、免解壓 ZIP）
 
 先用電腦 USB 將 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 附帶的 `install-kindle.sh` 傳入 Kindle 的 `documents/`，退出連線後在書庫點開 **Install KOReaderTW**，即會自動下載並安裝最新版（原始碼可查核 [scripts/install-kindle.sh](scripts/install-kindle.sh)）。
 
-### 方式 B：使用繁中版 KPM 來源（`kpm-tw`）
+#### 方式 B：使用繁中版 KPM 來源（`kpm-tw`）
 
 本分支另外維護獨立的 [kpm-tw/](kpm-tw/README.md) 套件來源（與上游 `kpm/` 分開）。因 Amazon 搜尋列目前會攔截網址中的 `:` 與 `.`（[KindleModding/KPM#5](https://github.com/KindleModding/KPM/issues/5)），首次加入需在 **kTerm** 執行一次：
 
@@ -67,7 +93,7 @@ sh /tmp/a
 ;kpm install koreader-tw-nightly
 ```
 
-### 方式 C：離線 USB 手動解壓複製（適合無 Wi-Fi、KUAL 或 PW1／K4／K5 舊機型）
+#### 方式 C：離線 USB 手動解壓複製（適合無 Wi-Fi、KUAL 或 PW1／K4／K5 舊機型）
 
 1. 確認越獄已完成，依機型與韌體下載對應 ZIP（`kindlehf` 適用 5.16.3 以上；`kindlepw2` 適用 PW2 起且 5.16.3 以前）。已有 KOReader 時，先退出程式並備份目錄與設定。
 2. 在電腦解壓縮 ZIP，將 `koreader/` 和附帶的 `documents/`（若使用 KUAL 才需一併複製 `extensions/`）拖到 Kindle 磁碟根目錄，合併同名資料夾並保留原有書籍：
@@ -87,7 +113,7 @@ sh /tmp/a
 
 </details>
 
-## Kobo 安裝
+### Kobo 安裝
 
 接上電腦 USB 後執行一行指令即可完成安裝或修復（保留既有書籍、設定與閱讀進度）：
 
@@ -108,12 +134,13 @@ sh /tmp/a
 
 3. **安全退出與開機**：在電腦退出 `KOBOeReader` 磁碟後拔線，讓 Kobo 自動重開機。**進主畫面後請先靜置超過 30 秒再操作**，之後點右下角選單裡的 **KOReader** 即可啟動。
 
+> [!NOTE]
 > 若日後因系統更新導致 NickelMenu 選單消失，再跑一次上面指令即可修復（或展開下方使用只修選單的 `--repair-only`／`-RepairOnly` 指令）。
 
 <details>
 <summary>進階：修復指令、手動安裝與防消失細節（使用一鍵腳本可略過）</summary>
 
-### 只修復 NickelMenu 與設定（不重新下載 KOReader）
+#### 只修復 NickelMenu 與設定（不重新下載 KOReader）
 
 - **macOS / Linux（終端機）**：
 
@@ -131,7 +158,7 @@ sh /tmp/a
 
 一鍵腳本會自動偵測 Kobo 磁碟與韌體版本（4.x 與 5.x／6.x 分流對應 `kobo`／`kobov5` 及對應版 NickelMenu）、建立或遷移 `.adds/nm/config`、修正 `ExcludeSyncFolders`、安裝 `9-exit-to-reboot.lua` 補丁，並在 macOS 自動清除 `._*` 殘留檔。原始碼可查核 [scripts/install-kobo.sh](scripts/install-kobo.sh) 與 [scripts/install-kobo.ps1](scripts/install-kobo.ps1)。
 
-### 手動安裝與設定重點
+#### 手動安裝與設定重點
 
 建議使用 **NickelMenu** 啟動 KOReader，避免依賴容易隨韌體更新失效的 KFMon。
 
@@ -146,7 +173,7 @@ sh /tmp/a
    若有設定自訂圖示（`experimental :menu_main_15505_icon`），請確認指定的圖片檔確實存在，否則請省略該行。
 4. 安全退出 USB 後裝置會自動重開機並安裝 NickelMenu。**進主畫面後請先等待超過 30 秒再操作或重新開機**，避免誤觸 NickelMenu 的 failsafe 自我保護機制而自動卸載。
 
-### 排除隱藏資料夾掃描（`ExcludeSyncFolders`）
+#### 排除隱藏資料夾掃描（`ExcludeSyncFolders`）
 
 編輯 `.kobo/Kobo/Kobo eReader.conf`，在 `[FeatureSettings]` 底下加入設定，避免原生書庫把 `.adds/` 內的系統圖片與檔案掃進書架：
 
@@ -157,7 +184,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 注意兩個 `\\.` 反斜線不可遺漏；若少了開頭的 `\\.`，會連一般放書的資料夾也一併排除。
 
-### 新版韌體（4.45 / 4.46+）開藍牙離開導致 NickelMenu 消失
+#### 新版韌體（4.45 / 4.46+）開藍牙離開導致 NickelMenu 消失
 
 在支援藍牙的機型（如 Clara Colour、Clara BW、Libra Colour）上，開啟藍牙後若從 KOReader 直接點選「離開（Exit）」切回原生介面，容易觸發系統重載異常，連帶觸發 NickelMenu 的 failsafe 而讓選單消失（`.adds/koreader/` 與閱讀紀錄通常仍在）。
 
@@ -179,14 +206,14 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
   end
   ```
 
-### MTK 機型（Clara Colour／Clara BW／Libra Colour／Elipsa 2E）冷啟動 Wi-Fi 重開機
+#### MTK 機型（Clara Colour／Clara BW／Libra Colour／Elipsa 2E）冷啟動 Wi-Fi 重開機
 
 採用 MediaTek（MTK）晶片（`wlan_drv_gen4m`）的 Kobo 機型開機時不會自動初始化 Wi-Fi 韌體，需先啟動 `/usr/bin/wmt_loader` 與 `/usr/bin/wmt_launcher`；若重開機後未曾在 Kobo 原生介面開啟過 Wi-Fi，直接從 KOReader 冷啟動 Wi-Fi 可能觸發 kernel panic 並直接重開機回主畫面。
 
 - **本分支已內建修正**：`platform/kobo/enable-wifi.sh` 已自動檢查並於 `/` 目錄啟動 `wmt_loader`／`wmt_launcher`（避免佔用 `/mnt/onboard` 影響 USB 掛載），並於 `/proc/driver/wmt_dbg` 與 `/dev/wmtWifi` 就緒後才送出開啟指令。
 - **舊版避開方式**：若仍使用尚未更新的舊版，每次重開機後請先在 Kobo 原生介面開啟一次 Wi-Fi，再進入 KOReader。
 
-### 官方韌體自動更新與 macOS 殘留檔
+#### 官方韌體自動更新與 macOS 殘留檔
 
 - **韌體自動更新**：Kobo 連上 Wi-Fi 同步時若自動更新韌體，會覆寫系統分區並清除 NickelMenu。遇到選單消失時，只要跑一次上方的修復指令（`--repair-only`／`-RepairOnly`），或手動將新版 `KoboRoot.tgz`（4.x）／`Kobo.tgz`（5.x–6.x）重新放進 `.kobo/` 並安全退出 USB 即可恢復，原有的 KOReader 設定與閱讀進度不會遺失。
 - **macOS `._*` 隱藏檔**：在 macOS 複製或編輯 Kobo 檔案時，會在 `.adds/nm/` 等目錄留下 `._*` AppleDouble 檔案，可能造成 NickelMenu 設定解析錯誤。安全退出 USB 前，建議在終端機清理：
@@ -198,7 +225,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-## Android 與其他裝置
+### Android 與其他裝置
 
 - **Android（含 BOOX）**：到 [GitHub Releases](https://github.com/aminztw/koreader-tw/releases/latest) 展開 **Assets**，依裝置處理器下載 `koreader-android-arm64-` 或 `koreader-android-`（32 位元 ARM）的 APK 直接安裝。若曾裝過原版而因簽章不同無法覆蓋，請先備份資料、解除安裝舊版再安裝。
 - **PocketBook / Cervantes / reMarkable**：請展開下方完整對照表，依機型下載對應 ZIP 並參考官方安裝指南。
@@ -224,7 +251,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-## 檢查更新
+## 線上更新
 
 - **內建線上更新**：在閱讀器選單點「**更新 → 檢查更新**」即可升級。可在「更新 → 設定 → 更新頻道」切換：
   - **穩定版（Stable）**：日常推薦，對應[最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
@@ -244,11 +271,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-## 使用重點
-
-| 繁中直排（標點置中與英數縱中橫） | 離線注音鍵盤（中文（注音）） |
-| :---: | :---: |
-| ![繁中直排（標點置中與英數縱中橫）](doc/screenshots/zh-tw-vertical.png) | ![離線注音鍵盤](doc/screenshots/zh-tw-zhuyin.png) |
+## 核心特色
 
 ### 直排、英數縱中橫與漫畫
 
@@ -267,12 +290,11 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-### 注音鍵盤與繁簡切換
+### 離線注音鍵盤
 
 - **預設已啟用**：全新安裝已內建並預設使用「**中文（注音） (ㄅ)**」大千注音鍵盤（密碼／數字欄會自動切回英文）；從舊版升級若未顯示，到「裝置 → 鍵盤 → 鍵盤配置」勾選（長按可設為預設），或長按鍵盤 🌐 切換。若從舊版 `v2026.12.18-zh_TW` 覆蓋升級，請刪除舊資料夾 `plugins/zhuyin.koplugin/`（原有設定與選字記憶會自動遷移）。
 - **操作方式**：四排等寬鍵位（第一排上滑可輸入 `1–0` 與 `-`，右側 `，`／`。` 支援上滑及多方向滑動常用全形標點）；支援同音節內同位修正（聲母／介音／韻母／聲調打錯可直接覆寫）與多音節漸進選字；未標聲調且有一聲讀音時空白鍵可標一聲，否則直接送出首選（亦可用點選、標點或換行確認）；候選每排最多 8 個，點 `⌄` 可展開最多五排，右下角 `↓⌨` 可收起鍵盤。
 - **離線繁簡切換**：組字時點空白鍵左側的 `繁` / `简` 即可即時切換（例如 `ㄒㄩㄝˊㄒㄧㄠˋ` →「學校」或「学校」），並會記住上次選擇。
-- **想在原版 KOReader 單獨裝注音？** 如果你不需直排增強功能、只想在原版 KOReader（或上游 `m-tky/koreader-tategumi`）使用注音鍵盤，可直接安裝獨立外掛 [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)。
 
 <details>
 <summary>進階：關閉或清除注音選字記憶</summary>
@@ -286,11 +308,19 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 ### 隨身辭典（Pocket Dictionary）
 
-- **預設已內建**：從頂部選單「**🔍 搜尋 → 隨身辭典**」、閱讀反白選單「**隨身辭典**」或綁定手勢即可開啟全螢幕離線辭典，平常翻頁閱讀不佔背景資源；可在「外掛管理」隨時停用。若先前曾手動安裝舊版 `zhdict.koplugin/`，請先刪除舊資料夾 `plugins/zhdict.koplugin/`（既有設定、歷史與收藏會保留）。
+- **預設已內建**：從頂部選單「**搜尋 → 隨身辭典**」、閱讀反白選單「**隨身辭典**」或綁定手勢即可開啟全螢幕離線辭典，平常翻頁閱讀不佔背景資源；可在「外掛管理」隨時停用。若先前曾手動安裝舊版 `zhdict.koplugin/`，請先刪除舊資料夾 `plugins/zhdict.koplugin/`（既有設定、歷史與收藏會保留）。
 - **一鍵下載教育部官方辭典**：開啟外掛後點「**下載官方中文辭典**」（或「管理字典 → 下載中文」），連上 Wi-Fi 即可一鍵下載《重編國語辭典修訂本（萌典）》、《國語辭典簡編本》、《教育部成語典》或《國語小字典》（自動 SHA-256 驗證並安裝至 `koreader/data/dict/`，原生彈窗辭典也能共用）。
 - **離線繁簡／異體字／詞形還原**：查簡體、異體字、兒化音與常見英文詞形變化皆能自動補上候選，並提供歷史紀錄、收藏、釋義交叉引用與字型字級調整。
 - **原生閱讀器字典整合（Kobo／BOOX／HyRead）**：Kobo 可於「管理字典 → 下載中文」一鍵安裝官方 Kobo 原生字典至 `.kobo/custom-dict/dicthtml-TW.zip`（免改設定檔、免補丁，原生介面顯示為「客製化／TW」）；BOOX／HyRead 可將已安裝的 StarDict 字典匯出至 `/storage/emulated/0/dicts` 或 `/storage/emulated/0/Dict`（支援展開 `.dict.dz`）。
-- **想在原版 KOReader 單獨裝隨身辭典？** 可直接安裝獨立外掛 [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)。
+
+## 獨立外掛（給原版 KOReader 使用者）
+
+若只想保留原版 KOReader 或上游 `m-tky/koreader-tategumi`，也可單獨安裝以下兩個獨立外掛：
+
+| 外掛 | 說明 | 備註 |
+| --- | --- | --- |
+| [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) | 離線大千注音虛擬鍵盤（繁簡切換、選字記憶、滑動標點） | 本分支已內建，無需額外安裝 |
+| [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) | 獨立全螢幕離線辭典（教育部辭典一鍵下載、Kobo／BOOX 原生字典整合） | 本分支已內建；獨立版 v1.3.0 起支援外掛內線上更新 |
 
 ## 常見問題與回報
 
@@ -305,12 +335,16 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 回報問題請附上裝置型號、韌體版本、KOReader 版本、安裝包檔名與重現步驟（Kindle 請註明啟動方式）：[前往回報](https://github.com/aminztw/koreader-tw/issues)。
 
+## 致謝與上游專案
+
+本分支建立於 [KOReader](https://github.com/koreader/koreader) 與 [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) 的基礎之上，並持續追蹤上游更新。若遇到本分支專屬的問題，請回報至[本專案 Issues](https://github.com/aminztw/koreader-tw/issues)，避免打擾上游維護者。
+
 ---
 
 ## English
 
-**KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader).
+**KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader), designed to work out of the box on e-ink readers.
 
-- **Features**: Traditional Chinese (zh-TW) default UI & built-in Noto Sans CJK TC font, vertical EPUB (`writing-mode: vertical-rl`) with CLReq centered vertical punctuation and automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), bundled offline Pocket Dictionary with one-tap MOE Chinese dictionary downloads ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), and one-command installers for Kindle (Véra/KPM) and Kobo.
-- **Downloads**: [Latest release](https://github.com/aminztw/koreader-tw/releases/latest) · [Development (nightly)](https://github.com/aminztw/koreader-tw/releases/tag/nightly) · [Issues](https://github.com/aminztw/koreader-tw/issues)
+- **Key Features**: Traditional Chinese (`zh-TW`) default UI with built-in **Noto Sans CJK TC**, vertical EPUB (`writing-mode: vertical-rl`) with CLReq centered vertical punctuation (`vert`/`vrt2`) and automatic tate-chu-yoko (`英數縱中橫`), right-to-left manga page order, bundled offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), bundled offline Pocket Dictionary with one-tap MOE dictionary downloads and Kobo/BOOX/HyRead native dictionary integration ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), and one-command installers with Kobo 4.45/4.46 Bluetooth exit and MTK cold-start Wi-Fi fixes.
+- **Downloads**: [Latest stable](https://github.com/aminztw/koreader-tw/releases/latest) · [Development (nightly)](https://github.com/aminztw/koreader-tw/releases/tag/nightly) · [Changelog (zh-TW)](CHANGELOG.zh-TW.md) · [Issues](https://github.com/aminztw/koreader-tw/issues)
 - **Upstream**: Vertical rendering and Japanese documentation are maintained upstream at [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi). Please report issues specific to this fork here rather than upstream.
