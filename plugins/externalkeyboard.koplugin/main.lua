@@ -27,6 +27,15 @@ local KEYBOARD_LAYOUTS_DIR = "plugins/externalkeyboard.koplugin/keyboard_layouts
 -- NOTE: See https://www.mobileread.com/forums/showthread.php?p=4135724 if your keyboard reports itself as an Apple keyboard.
 --       (We currently don't do this here, but that may change in the future).
 
+-- Blacklist for virtual input nodes that *falsely* advertise KEYBOARD capabilities.
+-- For example, `kindle-input-pt` is a software-defined pass-through device created by
+-- Amazon's input_manager to route events from Bluetooth remotes (like the Kindle Click).
+-- Because it broadcasts a catch-all list of capabilities (including KEYBOARD and DPAD),
+-- we must explicitly ignore it so this plugin does not erroneously hijack input handling.
+local BLACKLISTED_DEVICES = {
+    ["kindle-input-pt"] = true,
+}
+
 local function yes() return true end
 local function no() return false end  -- luacheck: ignore
 
@@ -250,10 +259,7 @@ local function isBuiltInKeyboard(event_path, name)
             or name == "whitney-button" or name == "sunxi-keyboard" then
         return true
     end
-    -- Amazon's input_manager (firmware 5.20+) creates `kindle-input-pt`, a virtual pass-through node
-    -- that advertises every capability (KEYBOARD and DPAD included) to relay page-turner remotes.
-    -- It lives under /sys/devices/virtual/ just like a UHID keyboard, so only its name gives it away.
-    if Device:isKindle() and name == "kindle-input-pt" then
+    if Device:isKindle() and BLACKLISTED_DEVICES[name] then
         return true
     end
     if Device:isKindle() and type(event_path) == "string" then
