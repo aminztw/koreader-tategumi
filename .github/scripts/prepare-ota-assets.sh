@@ -78,7 +78,7 @@ for f in "${ARTIFACTS_DIR}"/**/*-latest-"${CHANNEL}".zsync; do
 done
 
 # 4. Build kotasync manifest tool and generate manifests for .tar.xz archives.
-make -C base/kotasync appdir
+make -C base/kotasync PARALLEL_JOBS="${PARALLEL_JOBS:-3}" OUTPUT_DIR=build appdir
 KOTASYNC="$(find "${PWD}/base/kotasync/build" -path '*/AppDir/AppRun' -type f -print -quit)"
 test -n "${KOTASYNC}"
 
