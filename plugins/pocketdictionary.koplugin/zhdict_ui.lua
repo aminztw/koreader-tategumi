@@ -167,6 +167,34 @@ end
 local function makeButtonTransparent(btn)
     if type(btn) == "table" and type(btn.frame) == "table" then
         btn.frame.background = nil
+        -- KOReader's default Button:_doFeedbackHighlight/_undoFeedbackHighlight
+        -- repaints self[1] directly for text buttons; when frame.background is
+        -- nil, the highlight pass inverts the framebuffer rect to black and the
+        -- unhighlight repaint draws black text on top without clearing it. Use
+        -- symmetric UIManager:widgetInvert (matching icon buttons) so e-ink tap
+        -- feedback always restores the exact original pixels cleanly.
+        btn._doFeedbackHighlight = function(this)
+            local frame = this[1] or this.frame
+            if not (frame and frame.dimen) then
+                return
+            end
+            frame.invert = true
+            UIManager:widgetInvert(frame, frame.dimen.x, frame.dimen.y)
+            UIManager:setDirty(nil, "fast", frame.dimen)
+        end
+        btn._undoFeedbackHighlight = function(this, is_translucent)
+            local frame = this[1] or this.frame
+            if not (frame and frame.dimen) then
+                return
+            end
+            frame.invert = false
+            UIManager:widgetInvert(frame, frame.dimen.x, frame.dimen.y)
+            if is_translucent then
+                UIManager:setDirty(this.show_parent, "ui", frame.dimen)
+            else
+                UIManager:setDirty(nil, this.enabled and "fast" or "ui", frame.dimen)
+            end
+        end
     end
     return btn
 end
