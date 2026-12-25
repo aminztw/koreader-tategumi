@@ -5,5 +5,5 @@ local l10n = dofile(plugin_dir .. "/zhdict_l10n.lua")
 return {
     fullname = l10n("Pocket Dictionary"),
     description = l10n("Standalone offline dictionary with Chinese Traditional/Simplified, variant-character, and erhua lookup."),
-    version = "1.3.0",
+    version = "1.3.1",
 }
