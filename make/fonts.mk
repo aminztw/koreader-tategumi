@@ -12,9 +12,9 @@ $(CJK_TC_FONT_CACHE):
 	@tmp="$@.part"; \
 	rm -f "$$tmp"; \
 	if command -v curl >/dev/null 2>&1; then \
-		curl -fL --retry 3 --retry-delay 2 "$(CJK_TC_FONT_URL)" -o "$$tmp"; \
+		curl -fL --retry 5 --retry-delay 5 --retry-max-time 120 "$(CJK_TC_FONT_URL)" -o "$$tmp"; \
 	else \
-		wget -q --tries=3 -O "$$tmp" "$(CJK_TC_FONT_URL)"; \
+		wget -q --tries=5 --waitretry=5 -O "$$tmp" "$(CJK_TC_FONT_URL)"; \
 	fi; \
 	if command -v sha256sum >/dev/null 2>&1; then \
 		echo "$(CJK_TC_FONT_SHA256)  $$tmp" | sha256sum -c -; \
