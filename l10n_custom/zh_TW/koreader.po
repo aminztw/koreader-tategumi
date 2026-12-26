@@ -27069,3 +27069,23 @@ msgstr "所選資料夾不是空的。仍要使用此資料夾嗎？"
 #: plugins/newsdownloader.koplugin/main.lua:948
 msgid "Use folder"
 msgstr "使用此資料夾"
+
+#: plugins/kaijuan.koplugin/_meta.lua:4 plugins/kaijuan.koplugin/kaijuan.lua:82
+msgid "中文書城"
+msgstr "中文書城"
+
+#: plugins/kaijuan.koplugin/_meta.lua:5
+msgid ""
+"搜尋與瀏覽合法中文電子書：寶島書庫、維基文庫、古騰堡中文書庫、公開數位圖書館"
+"與自訂 OPDS 書庫。"
+msgstr ""
+"搜尋與瀏覽合法中文電子書：寶島書庫、維基文庫、古騰堡中文書庫、公開數位圖書館"
+"與自訂 OPDS 書庫。"
+
+#: plugins/kaijuan.koplugin/kaijuan.lua:28
+msgid "中文書城：開啟書城"
+msgstr "中文書城：開啟書城"
+
+#: plugins/kaijuan.koplugin/kaijuan.lua:34
+msgid "中文書城：搜尋合法中文書"
+msgstr "中文書城：搜尋合法中文書"
