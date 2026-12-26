@@ -2,6 +2,10 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
 
+## 尚未發佈（開發測試版）
+
+- 內建繁中字型管理外掛 `tcfontman.koplugin`（同步自 [aminztw/tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) `v0.1.0`），可從「工具 → 更多工具 → 繁中字型管理」下載、校驗並管理官方開源繁體中文字型（支援 Kindle／Kobo 原生共用與 KOReader 隔離模式），並補齊同步腳本與單元測試。
+
 ## v2026.12.24-zh_TW（2026-12-24）
 
 - 修正 Kobo MediaTek（MTK）機型（Clara Colour／Clara BW／Libra Colour／Elipsa 2E，`wlan_drv_gen4m`）在重開機後未先於原生介面開啟 Wi-Fi 時，從 KOReader 冷啟動 Wi-Fi 觸發 kernel panic 重開機的問題：於 `platform/kobo/enable-wifi.sh` 自動檢查並安全啟動 `wmt_loader`／`wmt_launcher`（以 `/` 為工作目錄避免阻礙 USB 掛載）並加上節點保護判斷。

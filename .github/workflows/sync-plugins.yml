@@ -12,6 +12,7 @@ on:
           - all
           - pocketdictionary
           - bopomofo
+          - tcfontman
         default: all
         required: false
 
@@ -55,9 +56,9 @@ jobs:
         run: |
           case "$SELECTED_PLUGIN" in
             all)
-              plugins=(bopomofo pocketdictionary)
+              plugins=(bopomofo pocketdictionary tcfontman)
               ;;
-            bopomofo | pocketdictionary)
+            bopomofo | pocketdictionary | tcfontman)
               plugins=("$SELECTED_PLUGIN")
               ;;
             *)

@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "catalog_version": "2026.12.26",
+  "updated_at": "2026-12-26",
+  "license_default": "SIL OFL 1.1",
+  "fonts": [
+    {
+      "id": "bailukai_medium",
+      "name": "白鷺楷（Medium）",
+      "category": "楷體",
+      "repo": "huthief/BailuKai",
+      "homepage": "https://github.com/huthief/BailuKai",
+      "license": "SIL OFL 1.1",
+      "version": "20261012",
+      "format": "ttf",
+      "default_variant": "S2T_TW",
+      "description": "衍生自原俠正楷 v1.20 的去重增粗 Medium 簡轉繁楷體，看簡體電子書時可自動以繁體顯示，提供「台灣用語版（-TW）」與「穩定通用版（-T）」。",
+      "warnings": [
+        "「台灣用語版（-TW）」會依詞彙自動選字並轉台灣慣用語（如軟件→軟體）；若在少數閱讀器遇到疊字或異常，請改裝「穩定通用版（-T）」。"
+      ],
+      "variants": {
+        "S2T_TW": {
+          "label": "簡轉繁・台灣用語版（-TW，建議）",
+          "url": "https://github.com/huthief/BailuKai/releases/download/20261012/BailuKai-Medium-TW.ttf",
+          "download_size": 10167148,
+          "installed_size": 10167148,
+          "sha256": "abd8d945ab76a0ccc495e3d3055b5c8a94444a59dd426040f37aa7ffb0a43942",
+          "target_filename": "BailuKai-Medium-TW.ttf"
+        },
+        "S2T_T": {
+          "label": "簡轉繁・穩定通用版（-T）",
+          "url": "https://github.com/huthief/BailuKai/releases/download/20261012/BailuKai-Medium-T.ttf",
+          "download_size": 14750552,
+          "installed_size": 14750552,
+          "sha256": "69e14b7a0ed947646cb4ea3693a76a5519c71fd3f2e43926d7aa067f8751d78f",
+          "target_filename": "BailuKai-Medium-T.ttf"
+        }
+      }
+    },
+    {
+      "id": "iansui_regular",
+      "name": "芫荽（Regular）",
+      "category": "硬筆楷體",
+      "repo": "ButTaiwan/iansui",
+      "homepage": "https://github.com/ButTaiwan/iansui",
+      "license": "SIL OFL 1.1",
+      "version": "v1.020",
+      "format": "zip",
+      "font_format": "ttf",
+      "url": "https://github.com/ButTaiwan/iansui/releases/download/v1.020/iansui.zip",
+      "download_size": 4803795,
+      "installed_size": 9447424,
+      "sha256": "28d58aef9b7a21c137945a4fd14138d6284a8573c0c1b123f6e5b708423348a6",
+      "extract_file": "Iansui-Regular.ttf",
+      "license_extract_files": [
+        "OFL.txt"
+      ],
+      "target_filename": "Iansui-Regular.ttf",
+      "description": "基於 Klee One 調整的台灣教育部標準字形硬筆楷體，補足台灣常用字、客語與台語用字。",
+      "conflict_platforms": [
+        "android"
+      ],
+      "conflict_warning": "提醒：Android HyRead Gaze Pro XC 內建書櫃已預載芫荽字型，若於 Android 共用模式（/sdcard/fonts/）安裝可能造成撞名，建議改用 KOReader 專用隔離模式或先確認。",
+      "warnings": [
+        "Android（如 HyRead Gaze Pro XC）共用模式可能與內建芫荽撞名，Kindle / Kobo 不受影響。"
+      ]
+    },
+    {
+      "id": "fanwun_ming_medium",
+      "name": "繁媛明朝（Medium）",
+      "category": "明體",
+      "repo": "ayaka14732/FanWunMing",
+      "homepage": "https://github.com/ayaka14732/FanWunMing",
+      "license": "SIL OFL 1.1",
+      "version": "v2.100",
+      "format": "zip",
+      "font_format": "ttf",
+      "default_variant": "S2T_TW",
+      "description": "基於源樣明體開發的簡轉繁明體，透過 OpenType 連字自動處理「一簡對多繁」，看簡體書時自動轉繁體顯示。",
+      "warnings": [
+        "官方僅發行全字重壓縮包（約 27 MB），本外掛下載後只會自動擷取 Medium 單一字重（約 6.7 MB）。",
+        "「台灣用語版（-TW）」會額外轉換台灣詞彙（如鼠標→滑鼠），但少數詞彙判斷可能不如「標準字形版」精準。"
+      ],
+      "variants": {
+        "S2T_TW": {
+          "label": "簡轉繁・台灣用語版（-TW，建議）",
+          "url": "https://github.com/ayaka14732/FanWunMing/releases/download/v2.100/FanWunMing-TW.zip",
+          "download_size": 28503223,
+          "installed_size": 7074852,
+          "sha256": "3e0153cf53a1570e36336239302fe028d83fc22270b2df2828881b40e3a4074d",
+          "extract_file": "FanWunMing-TW-M.ttf",
+          "license_extract_files": [
+            "LICENSE"
+          ],
+          "target_filename": "FanWunMing-TW-Medium.ttf"
+        },
+        "S2T_STD": {
+          "label": "簡轉繁・標準字形版（不改用語）",
+          "url": "https://github.com/ayaka14732/FanWunMing/releases/download/v2.100/FanWunMing.zip",
+          "download_size": 28617052,
+          "installed_size": 7059404,
+          "sha256": "71013d2a4b26d3afd41d4a7211002f03a6c12a2ed135c8165ec639f3ee588376",
+          "extract_file": "FanWunMing-M.ttf",
+          "license_extract_files": [
+            "LICENSE"
+          ],
+          "target_filename": "FanWunMing-Medium.ttf"
+        }
+      }
+    },
+    {
+      "id": "fanwun_hak_medium",
+      "name": "繁媛黑體（Medium）",
+      "category": "黑體",
+      "repo": "ayaka14732/FanWunHak",
+      "homepage": "https://github.com/ayaka14732/FanWunHak",
+      "license": "SIL OFL 1.1",
+      "version": "v2.100",
+      "format": "zip",
+      "font_format": "ttf",
+      "default_variant": "S2T_TW",
+      "description": "基於源樣黑體開發的簡轉繁黑體，透過 OpenType 連字自動處理「一簡對多繁」，筆畫俐落清晰。",
+      "warnings": [
+        "官方僅發行全字重壓縮包（約 21 MB），本外掛下載後只會自動擷取 Medium 單一字重（約 5.0 MB）。",
+        "「台灣用語版（-TW）」會額外轉換台灣詞彙（如鼠標→滑鼠），但少數詞彙判斷可能不如「標準字形版」精準。"
+      ],
+      "variants": {
+        "S2T_TW": {
+          "label": "簡轉繁・台灣用語版（-TW，建議）",
+          "url": "https://github.com/ayaka14732/FanWunHak/releases/download/v2.100/FanWunHak-TW.zip",
+          "download_size": 21729945,
+          "installed_size": 5236492,
+          "sha256": "2b973c7d5146904ed6fffe0442eceecd967324ccd2b0de99e986957b927861b7",
+          "extract_file": "FanWunHak-TW-M.ttf",
+          "license_extract_files": [
+            "LICENSE"
+          ],
+          "target_filename": "FanWunHak-TW-Medium.ttf"
+        },
+        "S2T_STD": {
+          "label": "簡轉繁・標準字形版（不改用語）",
+          "url": "https://github.com/ayaka14732/FanWunHak/releases/download/v2.100/FanWunHak.zip",
+          "download_size": 21836491,
+          "installed_size": 5221044,
+          "sha256": "71b2eeab7c5005305a93a900ddb567298ff4ee7e54bc3c0a8135c3c2938108c8",
+          "extract_file": "FanWunHak-M.ttf",
+          "license_extract_files": [
+            "LICENSE"
+          ],
+          "target_filename": "FanWunHak-Medium.ttf"
+        }
+      }
+    },
+    {
+      "id": "jf_openhuninn",
+      "name": "jf open 粉圓（v2.1）",
+      "category": "圓體",
+      "repo": "justfont/open-huninn-font",
+      "homepage": "https://github.com/justfont/open-huninn-font",
+      "license": "SIL OFL 1.1",
+      "version": "v2.1",
+      "format": "ttf",
+      "url": "https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf",
+      "download_size": 4911464,
+      "installed_size": 4911464,
+      "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825",
+      "target_filename": "jf-openhuninn-2.1.ttf",
+      "description": "justfont 基於小杉圓體擴充打造的台灣繁中圓體，字形活潑易讀，涵蓋注音與台灣常用字。",
+      "warnings": []
+    },
+    {
+      "id": "bpmf_iansui_regular",
+      "name": "注音芫荽（BpmfIansui）",
+      "category": "注音字體",
+      "repo": "ButTaiwan/bpmfvs",
+      "homepage": "https://github.com/ButTaiwan/bpmfvs",
+      "license": "SIL OFL 1.1",
+      "version": "v1.500",
+      "format": "zip",
+      "font_format": "ttf",
+      "url": "https://github.com/ButTaiwan/bpmfvs/releases/download/v1.500/BpmfIansui.zip",
+      "download_size": 3826678,
+      "installed_size": 7424064,
+      "sha256": "5389a80b74104f7acc7999b0bb0533eac847706fa3154dcbccf4f9f38e7a24a6",
+      "extract_file": "BpmfIansui-Regular.ttf",
+      "license_extract_files": [
+        "LICENSE-Iansui.txt",
+        "NOTICE.txt"
+      ],
+      "target_filename": "BpmfIansui-Regular.ttf",
+      "description": "採用注音 IVS 規格的芫荽注音字型，適合親子共讀或注音學習。",
+      "warnings": [
+        "一般 EPUB 若未包含 IVS 異體字選擇子標記，破音字會一律顯示預設第一讀音。"
+      ]
+    },
+    {
+      "id": "888_roundhand_medium",
+      "name": "888Roundhand 圓體（Medium）",
+      "category": "圓體",
+      "repo": "tbdavid2019/fonts-TW",
+      "homepage": "https://github.com/tbdavid2019/fonts-TW",
+      "license": "SIL OFL 1.1",
+      "version": "2026-11-15",
+      "format": "ttf",
+      "s2t": true,
+      "url": "https://raw.githubusercontent.com/tbdavid2019/fonts-TW/2026-11-15/888Roundhand%E5%9C%93%E9%AB%94/888Roundhand-Medium_TC.ttf",
+      "download_size": 8720712,
+      "installed_size": 8720712,
+      "sha256": "eaf93f7afaa5a315a198ebb4472334a15ab8b2884c4aec9818736593d624a8f1",
+      "target_filename": "888Roundhand-Medium.ttf",
+      "description": "基於臺灣圓體（TaiwanPearl 2.125）以 OpenCC 1.4.2 s2tw 重建的簡轉繁圓體，自動處理一簡對多繁並保留原詞彙，沉穩耐讀。",
+      "warnings": []
+    },
+    {
+      "id": "888_cute_regular",
+      "name": "888cute 可愛體（Regular）",
+      "category": "手寫可愛",
+      "repo": "tbdavid2019/fonts-TW",
+      "homepage": "https://github.com/tbdavid2019/fonts-TW",
+      "license": "SIL OFL 1.1",
+      "version": "2026-11-15",
+      "format": "ttf",
+      "s2t": true,
+      "url": "https://raw.githubusercontent.com/tbdavid2019/fonts-TW/2026-11-15/888cute%E5%8F%AF%E6%84%9B%E9%AB%94/888cuteFont-Regular_TC.ttf",
+      "download_size": 8609112,
+      "installed_size": 8609112,
+      "sha256": "510b7ad86b99ad9f70b53e7ee95b29a816deb59e104f6c1e8e22bb74eac2bb9d",
+      "target_filename": "888cuteFont-Regular.ttf",
+      "description": "基於內海字體（NaikaiFont 1.89 TW）以 OpenCC 1.4.2 s2tw 重建的簡轉繁手寫可愛體，補字齊全、輕鬆好讀。",
+      "warnings": []
+    },
+    {
+      "id": "888_zen_regular",
+      "name": "888zen 禪體（Regular）",
+      "category": "手寫圓黑",
+      "repo": "tbdavid2019/fonts-TW",
+      "homepage": "https://github.com/tbdavid2019/fonts-TW",
+      "license": "SIL OFL 1.1",
+      "version": "2026-11-15",
+      "format": "ttf",
+      "s2t": true,
+      "url": "https://raw.githubusercontent.com/tbdavid2019/fonts-TW/2026-11-15/888zen%E7%A6%AA%E9%AB%94/888zen-Regular_TC.ttf",
+      "download_size": 8514624,
+      "installed_size": 8514624,
+      "sha256": "53c37de5106ae98ffe894d0db8e44e86dc65541c54c2744f0b7b1cde9ab1b5b0",
+      "target_filename": "888zen-Regular.ttf",
+      "description": "基於苦累蛙圓體（Kurewa Gothic 1.071）搭配 Noto Sans TC 補字並以 OpenCC 1.4.2 s2tw 重建的簡轉繁日系手寫圓黑體。",
+      "warnings": []
+    },
+    {
+      "id": "888_bopomofo_regular",
+      "name": "888Bopomofo 注音（Regular）",
+      "category": "注音字體",
+      "repo": "tbdavid2019/fonts-TW",
+      "homepage": "https://github.com/tbdavid2019/fonts-TW",
+      "license": "SIL OFL 1.1",
+      "version": "2026-11-15",
+      "format": "ttf",
+      "s2t": true,
+      "url": "https://raw.githubusercontent.com/tbdavid2019/fonts-TW/2026-11-15/888Bopomofo%E6%B3%A8%E9%9F%B3/888Bopomofo-Regular_TC.ttf",
+      "download_size": 9561120,
+      "installed_size": 9561120,
+      "sha256": "5b054e831146d1bd9d038e8c56de773f6738ce99bda0d90319eb77c89d16e252",
+      "target_filename": "888Bopomofo-Regular.ttf",
+      "description": "基於注音芫荽（BpmfIansui）搭配 Noto Sans TC 補字與 OpenCC 1.4.2 s2tw 規則的簡轉繁注音字型，看簡體童書也能自動轉繁體加注音。",
+      "warnings": [
+        "一般 EPUB 若未包含 IVS 異體字選擇子標記，破音字會一律顯示預設第一讀音。"
+      ]
+    },
+    {
+      "id": "888_lxgw_medium",
+      "name": "888LXGW 文楷（Medium）",
+      "category": "文楷",
+      "repo": "tbdavid2019/fonts-TW",
+      "homepage": "https://github.com/tbdavid2019/fonts-TW",
+      "license": "SIL OFL 1.1",
+      "version": "2026-11-15",
+      "format": "ttf",
+      "s2t": true,
+      "url": "https://raw.githubusercontent.com/tbdavid2019/fonts-TW/2026-11-15/888LXGW%E6%96%87%E6%A5%B7/888LXGW-Medium_TC.ttf",
+      "download_size": 9054828,
+      "installed_size": 9054828,
+      "sha256": "0931da8dae9546656a9326ba5924e7932f46b0eb7b70028e19b93cdda538ecb1",
+      "target_filename": "888LXGW-Medium.ttf",
+      "description": "基於霞鶩文楷 1.530 以 OpenCC 1.4.2 s2tw 重建的簡轉繁台灣正體文楷，溫潤好讀且自動處理一簡對多繁。",
+      "warnings": []
+    },
+    {
+      "id": "lxgw_neo_zhisong",
+      "name": "霞鶩新緻宋＋（Plus）",
+      "category": "宋體",
+      "repo": "lxgw/LxgwNeoZhiSong",
+      "homepage": "https://github.com/lxgw/LxgwNeoZhiSong",
+      "license": "IPA Font License 1.0",
+      "version": "v1.071",
+      "format": "ttf",
+      "url": "https://github.com/lxgw/LxgwNeoZhiSong/releases/download/v1.071/LXGWNeoZhiSongPlus.ttf",
+      "download_size": 12783598,
+      "installed_size": 12783598,
+      "sha256": "00426a213928dda03d2dd57cebd2acda300193d60de28477179b213bc2987ffa",
+      "target_filename": "LXGWNeoZhiSongPlus.ttf",
+      "description": "源自日本 IPAex／IPAmj 明朝（非思源系血統）的古典修長宋體，Plus 版補齊擴展 A 區漢字，極具紙本鉛字書卷味。",
+      "warnings": [
+        "授權為 IPA Font License 1.0（免費閱讀使用無虞）；字形偏向 G 源風格，且本款為純繁簡並存字體（不自動簡轉繁）。"
+      ]
+    },
+    {
+      "id": "chenyu_luoyan_thin",
+      "name": "辰宇落雁體（v2.0）",
+      "category": "鋼筆手寫",
+      "repo": "Chenyu-otf/chenyuluoyan_thin",
+      "homepage": "https://github.com/Chenyu-otf/chenyuluoyan_thin",
+      "license": "SIL OFL 1.1",
+      "version": "v2.0",
+      "format": "ttf",
+      "url": "https://github.com/Chenyu-otf/chenyuluoyan_thin/releases/download/v2.0/ChenYuluoyan-2.0-Thin.ttf",
+      "download_size": 9522140,
+      "installed_size": 9522140,
+      "sha256": "1289e42a6d1ec995d0cb23aee89efc69fc95749fbd54a610057a3e992dc453db",
+      "target_filename": "ChenYuluoyan-2.0-Thin.ttf",
+      "description": "100% 台灣原創的免費開源鋼筆手寫字體，筆跡溫柔有溫度，適合詩集、散文、日記與隨筆閱讀。",
+      "warnings": [
+        "原生字重偏細（Thin），在 Kindle／Kobo 電子紙上建議於 KOReader 字型選單開啟適度「字型加粗」會更清晰好讀。"
+      ]
+    },
+    {
+      "id": "bpmf_zihikai_std",
+      "name": "字嗨注音標楷（Regular）",
+      "category": "注音字體",
+      "repo": "ButTaiwan/bpmfvs",
+      "homepage": "https://github.com/ButTaiwan/bpmfvs",
+      "license": "SIL OFL 1.1",
+      "version": "v1.500",
+      "format": "zip",
+      "font_format": "ttf",
+      "url": "https://github.com/ButTaiwan/bpmfvs/releases/download/v1.500/BpmfZihiKaiStd.zip",
+      "download_size": 9567647,
+      "installed_size": 17141668,
+      "sha256": "728723239116c2a2f44fee3ef7137f3f8537a19a6f707c823d0345c5a1d234af",
+      "extract_file": "BpmfZihiKaiStd-Regular.ttf",
+      "license_extract_files": [
+        "LICENSE-ZihiKaiStd.txt",
+        "NOTICE.txt"
+      ],
+      "target_filename": "BpmfZihiKaiStd-Regular.ttf",
+      "description": "基於台灣教育部標準楷書（全字庫正楷）的注音 IVS 字型，筆順結構最貼近國小課本，親子學認字首選。",
+      "warnings": [
+        "一般 EPUB 若未包含 IVS 異體字選擇子標記，破音字會一律顯示預設第一讀音。"
+      ]
+    },
+    {
+      "id": "bpmf_huninn_regular",
+      "name": "注音粉圓（Regular）",
+      "category": "注音字體",
+      "repo": "ButTaiwan/bpmfvs",
+      "homepage": "https://github.com/ButTaiwan/bpmfvs",
+      "license": "SIL OFL 1.1",
+      "version": "v1.500",
+      "format": "zip",
+      "font_format": "ttf",
+      "url": "https://github.com/ButTaiwan/bpmfvs/releases/download/v1.500/BpmfHuninn.zip",
+      "download_size": 2624461,
+      "installed_size": 4581932,
+      "sha256": "25f144a9a8caa8dfaf68553808bd9b4a6cc2cacece906ed6c74163f643bb1d2a",
+      "extract_file": "BpmfHuninn-Regular.ttf",
+      "license_extract_files": [
+        "LICENSE-Huninn.txt",
+        "NOTICE.txt"
+      ],
+      "target_filename": "BpmfHuninn-Regular.ttf",
+      "description": "基於 jf open 粉圓的注音 IVS 字型，檔案超輕巧、字形圓潤可愛，適合兒童故事與輕鬆親子共讀。",
+      "warnings": [
+        "一般 EPUB 若未包含 IVS 異體字選擇子標記，破音字會一律顯示預設第一讀音。"
+      ]
+    }
+  ]
+}

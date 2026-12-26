@@ -25,6 +25,7 @@ body:
         - "直排排版／標點置中／英數縱中橫"
         - "注音鍵盤（bopomofo.koplugin）"
         - "隨身辭典（pocketdictionary.koplugin）"
+        - "繁中字型管理（tcfontman.koplugin）"
         - "繁體中文介面翻譯"
         - "安裝腳本／KPM-TW／OTA 線上更新"
         - "漫畫右往左翻頁"

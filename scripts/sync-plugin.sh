@@ -12,7 +12,7 @@ REQUIRED_FILES=(
 
 usage() {
     cat <<EOF
-Usage: ${WRAPPER_NAME:-scripts/sync-plugin.sh <bopomofo|pocketdictionary>} [OPTIONS] [SOURCE_DIR]
+Usage: ${WRAPPER_NAME:-scripts/sync-plugin.sh <bopomofo|pocketdictionary|tcfontman>} [OPTIONS] [SOURCE_DIR]
 
 Sync or drift-check plugins/${PLUGIN_DIR_NAME:-<plugin>.koplugin}/ against the standalone
 ${PLUGIN_DIR_NAME:-<plugin>.koplugin} repository or a GitHub Release archive.
@@ -87,6 +87,24 @@ case "${PLUGIN_ID}" in
         OPTIONAL_FILES=(
             "zhdict_updater.lua"
         )
+        ;;
+    tcfontman)
+        PLUGIN_DIR_NAME="tcfontman.koplugin"
+        WRAPPER_NAME="scripts/sync-tcfontman-plugin.sh"
+        RELEASE_BASE_URL="https://github.com/aminztw/tcfontman.koplugin/releases"
+        RUNTIME_FILES=(
+            "_meta.lua"
+            "main.lua"
+            "platform.lua"
+            "catalog.lua"
+            "mirror.lua"
+            "progress.lua"
+            "downloader.lua"
+            "ui.lua"
+            "fonts.json"
+            "LICENSE"
+        )
+        OPTIONAL_FILES=()
         ;;
     *)
         echo "Error: unknown plugin ID: ${PLUGIN_ID}" >&2
@@ -165,6 +183,46 @@ while [[ "$#" -gt 0 ]]; do
     esac
 done
 
+write_sha256_from_release_api() {
+    local api_url
+    local json_path="${TMP_DIR}/release.json"
+    local sha_hex=""
+    local curl_args=(-fsSL -H "Accept: application/vnd.github+json")
+    if [[ -n "${GH_TOKEN:-}" ]]; then
+        curl_args+=(-H "Authorization: Bearer ${GH_TOKEN}")
+    fi
+    if [[ "${RELEASE_TAG}" == "latest" ]]; then
+        api_url="https://api.github.com/repos/aminztw/${PLUGIN_DIR_NAME}/releases/latest"
+    else
+        api_url="https://api.github.com/repos/aminztw/${PLUGIN_DIR_NAME}/releases/tags/${RELEASE_TAG}"
+    fi
+    if ! curl "${curl_args[@]}" -o "${json_path}" "${api_url}"; then
+        return 1
+    fi
+    if command -v jq >/dev/null 2>&1; then
+        sha_hex="$(jq -r --arg name "${ZIP_NAME}" '.assets[] | select(.name == $name) | .digest // empty' "${json_path}" | head -n 1)"
+    elif command -v python3 >/dev/null 2>&1; then
+        sha_hex="$(python3 -c '
+import json, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+target = sys.argv[2]
+for asset in data.get("assets") or []:
+    if asset.get("name") == target:
+        print(asset.get("digest") or "")
+        break
+' "${json_path}" "${ZIP_NAME}")"
+    else
+        echo "Error: neither jq nor python3 is installed to parse GitHub Releases API response." >&2
+        return 1
+    fi
+    sha_hex="${sha_hex#sha256:}"
+    sha_hex="$(printf '%s' "${sha_hex}" | tr '[:upper:]' '[:lower:]')"
+    if [[ ! "${sha_hex}" =~ ^[0-9a-f]{64}$ ]]; then
+        return 1
+    fi
+    printf '%s  %s\n' "${sha_hex}" "${ZIP_NAME}" >"${TMP_DIR}/${SHA_NAME}"
+}
+
 if [[ "${FROM_RELEASE}" -eq 1 ]]; then
     if [[ -n "${SOURCE_DIR}" ]]; then
         echo "Error: cannot specify both --from-release and SOURCE_DIR." >&2
@@ -177,7 +235,13 @@ if [[ "${FROM_RELEASE}" -eq 1 ]]; then
         download_prefix="${RELEASE_BASE_URL}/download/${RELEASE_TAG}"
     fi
     curl -fsSL -o "${TMP_DIR}/${ZIP_NAME}" "${download_prefix}/${ZIP_NAME}"
-    curl -fsSL -o "${TMP_DIR}/${SHA_NAME}" "${download_prefix}/${SHA_NAME}"
+    if ! curl -fsSL -o "${TMP_DIR}/${SHA_NAME}" "${download_prefix}/${SHA_NAME}"; then
+        echo "Sidecar ${SHA_NAME} not found; falling back to GitHub Releases API digest." >&2
+        if ! write_sha256_from_release_api; then
+            echo "Error: failed to obtain a valid SHA-256 digest for ${ZIP_NAME}." >&2
+            exit 1
+        fi
+    fi
     verify_sha256 "${TMP_DIR}"
     unzip -q "${TMP_DIR}/${ZIP_NAME}" -d "${TMP_DIR}/unpacked"
     SOURCE_DIR="${TMP_DIR}/unpacked/${PLUGIN_DIR_NAME}"
@@ -204,7 +268,7 @@ is_excluded_release_file() {
     local base
     base="$(basename "${rel}")"
     case "${base}" in
-        .DS_Store | ._*)
+        .DS_Store | ._* | README.md | README.*.md | CHANGELOG.md | DEVELOPMENT.md)
             return 0
             ;;
     esac

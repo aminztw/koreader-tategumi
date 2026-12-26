@@ -58,6 +58,7 @@ local BUILTIN_PLUGINS = {
     ["SSH"] = true,
     ["statistics"] = true,
     ["systemstat"] = true,
+    ["tcfontman"] = true,
     ["terminal"] = true,
     ["texteditor"] = true,
     ["timesync"] = true,
