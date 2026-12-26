@@ -8,7 +8,7 @@
 [![Platforms](https://img.shields.io/badge/Platforms-Kindle%20%7C%20Kobo%20%7C%20Android%20%7C%20PocketBook-586069?style=flat-square)](#快速安裝)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-586069?style=flat-square)](COPYING)
 
-[下載穩定版](https://github.com/aminztw/koreader-tw/releases/latest) · [快速安裝](#快速安裝) · [核心特色](#核心特色) · [線上更新](#線上更新) · [常見問題](#常見問題與回報) · [更新紀錄](CHANGELOG.zh-TW.md) · [English](#english)
+[⬇️ 下載穩定版](https://github.com/aminztw/koreader-tw/releases/latest) · [🚀 快速安裝](#快速安裝) · [⭐ 核心特色](#核心特色) · [🔄 線上更新](#線上更新) · [❓ 常見問題](#常見問題與回報) · [📝 更新紀錄](CHANGELOG.zh-TW.md) · [🌐 English](#english)
 
 </div>
 
@@ -18,7 +18,7 @@
 | :---: | :---: | :---: |
 | **繁中直排**<br />台灣標點置中，兩位英數自動合排 | **離線注音**<br />大千鍵盤，沒連網也能打字切繁簡 | **隨身辭典**<br />連 Wi-Fi 直接裝教育部官方辭典 |
 
-## 為什麼選 KOReader TW？
+## ✨ 為什麼選 KOReader TW？
 
 跟原版 KOReader 相比，少了自己找字體、找字典、排錯的折騰：
 
@@ -31,7 +31,8 @@
 | 安裝與踩雷修補 | 啟動器、設定與機型問題都要自己查 | Kindle／Kobo 一行指令裝好或修復，已先修掉 Kobo 藍牙退出掉選單、部分機型開 Wi-Fi 重開機的問題 |
 | 後續更新 | 跟隨原版更新 | 持續跟進原版功能，在閱讀器裡點「檢查更新」就能升級 |
 
-## 快速安裝
+<a id="快速安裝"></a>
+## 🚀 快速安裝
 
 | 裝置 | 安裝方式 | 備註 |
 | --- | --- | --- |
@@ -253,7 +254,8 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-## 線上更新
+<a id="線上更新"></a>
+## 🔄 線上更新
 
 - **內建線上更新**：在閱讀器選單點「**更新 → 檢查更新**」即可升級。可在「更新 → 設定 → 更新頻道」切換：
   - **穩定版（Stable）**：日常推薦，對應[最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
@@ -273,9 +275,10 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-## 核心特色
+<a id="核心特色"></a>
+## ⭐ 核心特色
 
-### 直排閱讀、台灣標點與漫畫
+### 📖 直排閱讀、台灣標點與漫畫
 
 - **裝完就能看繁中**：全新安裝預設就是繁體中文介面與 **Noto Sans CJK TC** 字型（介面、直排 EPUB、PDF、字典都看得到字）；想換語言再到「設定 → 語言」調整。
 - **橫排書一鍵轉直排**：原本就是直排的書會自動直排；橫排書只要**點一下閱讀畫面左上角**就能切直排（或到「頁面圖示 → 文件設定 → 直排閱讀」），每本書分開記住設定。
@@ -292,7 +295,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-### 離線注音鍵盤
+### ⌨️ 離線注音鍵盤
 
 - **裝完就能打注音**：全新安裝已預設啟用「**中文（注音） (ㄅ)**」大千鍵盤，點密碼或數字欄會自動切回英文。若從舊版升級沒看到，到「裝置 → 鍵盤 → 鍵盤配置」勾選（長按可設預設），或長按鍵盤 🌐 切換。*(從 `v2026.12.18-zh_TW` 覆蓋升級者，請刪掉舊資料夾 `plugins/zhuyin.koplugin/`，原本設定與選字記憶會自動帶過去。)*
 - **順手的小設計**：四排等寬好按，最上排上滑直接打數字，右側 `，`／`。` 滑動可輸入常用全形標點；打錯聲韻調不用刪字重打，直接按對的鍵就會覆寫；空白鍵可標一聲或直接送出首選。
@@ -308,14 +311,14 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 </details>
 
-### 隨身辭典（Pocket Dictionary）
+### 🔍 隨身辭典（Pocket Dictionary）
 
 - **隨時查字**：從頂部選單「**搜尋 → 隨身辭典**」、反白字詞點「**隨身辭典**」，或綁定手勢都能打開全螢幕辭典（不需要時可在「外掛管理」關閉）。*(曾手動裝過舊版 `zhdict.koplugin/` 的話，刪掉舊資料夾即可，歷史和收藏會保留。)*
 - **連 Wi-Fi 裝教育部辭典**：打開後點「**下載官方中文辭典**」，就能直接裝《重編國語辭典修訂本（萌典）》、《國語辭典簡編本》、《教育部成語典》或《國語小字典》；裝進 `koreader/data/dict/` 後，原本的彈窗查字也會一起用到。
 - **簡體、異體字、英文變化都查得到**：書裡是簡體字、異體字、兒化音，或像 `running` 這種英文變化形，沒連網也會自動幫你找回原字（如 `run`），還能看查字歷史、加收藏、點釋義裡的詞繼續追查。
 - **順便裝給原廠書櫃用**：Kobo 用戶可在「管理字典 → 下載中文」一鍵裝好原廠介面也能查的繁中字典（`.kobo/custom-dict/dicthtml-TW.zip`，免改設定、免補丁）；BOOX／HyRead 也能把已下載的 StarDict 字典直接匯出到系統字典目錄。
 
-### 繁中字型管理（tcfontman）
+### 🔤 繁中字型管理（tcfontman）
 
 - **在哪裡打開**：頂部選單「**工具 → 更多工具 → 繁中字型管理**」（不需要時可在「外掛管理」關閉）。
 - **連 Wi-Fi 就能換字體**：收錄 15 款免費開源字體——包含 8 款讓簡體書直接變繁體的字體（其中 1 款附注音）、4 款純繁體質感字體，以及 3 款純繁體親子注音字體。點一下直接從字體作者官方頁面下載並自動檢查檔案完整度，裝好當場就能試讀；懶得挑的話，點首頁「`★精選`」裝那 3 套就夠看九成的書。
@@ -325,7 +328,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 | :---: | :---: |
 | **字型清單**<br />大字卡片，點 `★精選` 3 秒挑好 | **裝好當場試讀**<br />不用跳出去開書就能看效果 |
 
-## 獨立外掛（給原版 KOReader 使用者）
+## 🧩 獨立外掛（給原版 KOReader 使用者）
 
 如果你習慣用原版 KOReader 或上游 `m-tky/koreader-tategumi`，這三支外掛也可以分開單獨安裝：
 
@@ -335,7 +338,8 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 | [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) | 全螢幕離線辭典，可一鍵下載教育部辭典並支援 Kobo／BOOX／HyRead 原生字典 | 本分支已內建；獨立版 v1.3.0 起支援外掛內更新 |
 | [tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) | 連 Wi-Fi 下載 15 款繁體、簡轉繁與注音開源字體，裝好可當場試讀 | 本分支已內建 |
 
-## 常見問題與回報
+<a id="常見問題與回報"></a>
+## ❓ 常見問題與回報
 
 | 現象 | 先檢查 |
 | --- | --- |
@@ -348,13 +352,14 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 
 回報問題請附上裝置型號、韌體版本、KOReader 版本、安裝包檔名與重現步驟（Kindle 請註明啟動方式）：[前往回報](https://github.com/aminztw/koreader-tw/issues)。
 
-## 致謝與上游專案
+## 🙏 致謝與上游專案
 
 本分支建立於 [KOReader](https://github.com/koreader/koreader) 與 [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) 的基礎之上，並持續追蹤上游更新。若遇到本分支專屬的問題，請回報至[本專案 Issues](https://github.com/aminztw/koreader-tw/issues)，避免打擾上游維護者。
 
 ---
 
-## English
+<a id="english"></a>
+## 🌐 English
 
 **KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader), preconfigured for e-ink readers.
 
