@@ -4,7 +4,7 @@
 
 ## 尚未發佈（開發測試版）
 
-- 內建繁中字型管理外掛 `tcfontman.koplugin`（同步自 [aminztw/tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) `v0.1.0`）：可從「工具 → 更多工具 → 繁中字型管理」連 Wi-Fi 下載並校驗 15 款免費開源字體（含簡轉繁、純繁體與注音字體，裝好可當場試讀，並支援與 Kindle／Kobo 原廠書櫃共用或改存 KOReader 專用資料夾），同步補齊同步腳本、自動同步工作流程與單元測試。
+- 內建繁中字型管理外掛 `tcfontman.koplugin`（同步自 [aminztw/tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) `v0.1.0`）：可從「工具 → 繁中字型管理」連 Wi-Fi 下載並校驗 15 款免費開源字體（含簡轉繁、純繁體與注音字體，裝好可當場試讀，並支援與 Kindle／Kobo 原廠書櫃共用或改存 KOReader 專用資料夾），同步補齊同步腳本、自動同步工作流程與單元測試。
 
 ## v2026.12.24-zh_TW（2026-12-24）
 

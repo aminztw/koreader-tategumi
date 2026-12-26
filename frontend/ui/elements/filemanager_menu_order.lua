@@ -122,6 +122,8 @@ local order = {
         "menu_activate",
     },
     tools = {
+        "tcfontman",
+        "----------------------------",
         "read_timer",
         "calibre",
         "exporter",

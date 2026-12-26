@@ -170,6 +170,8 @@ local order = {
         "long_press",
     },
     tools = {
+        "tcfontman",
+        "----------------------------",
         "read_timer",
         "calibre",
         "exporter",

@@ -25,7 +25,7 @@ describe("TCFontMan built-in plugin #tcfontman", function()
         assert.equals("繁中字型管理", meta.fullname)
     end)
 
-    it("registers More tools menu entry", function()
+    it("registers Tools top-level menu entry in menu order while keeping standalone fallback", function()
         local menu_items = {}
         local plugin = TCFontMan:new{
             ui = {
@@ -40,6 +40,8 @@ describe("TCFontMan built-in plugin #tcfontman", function()
         assert.truthy(menu_items.tcfontman)
         assert.equals("繁中字型管理", menu_items.tcfontman.text)
         assert.equals("more_tools", menu_items.tcfontman.sorting_hint)
+        assert.equals("tcfontman", require("ui/elements/filemanager_menu_order").tools[1])
+        assert.equals("tcfontman", require("ui/elements/reader_menu_order").tools[1])
         assert.equals("function", type(menu_items.tcfontman.callback))
     end)
 
