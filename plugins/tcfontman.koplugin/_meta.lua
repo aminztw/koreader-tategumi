@@ -1,6 +1,6 @@
 return {
     name = "tcfontman",
     fullname = "繁中字型管理",
-    description = "從官方 GitHub 來源下載、校驗並安裝繁體中文開源字型（SIL OFL 1.1），支援 Kindle / Kobo / Android 平台字型目錄管理。",
-    version = "0.1.0",
+    description = "在閱讀器上連 Wi-Fi 直接下載並管理 15 款免費繁中、簡轉繁與注音字型，支援 Kindle、Kobo 與 Android。",
+    version = "1.0.0",
 }

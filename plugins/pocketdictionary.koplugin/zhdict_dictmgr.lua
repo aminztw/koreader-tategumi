@@ -1,12 +1,28 @@
 local DictMgr = {}
 DictMgr.__index = DictMgr
 
+local function loadDownloader()
+    local src = debug.getinfo(1, "S").source
+    local dir = (src:sub(1, 1) == "@") and src:sub(2):match("^(.*)[/\\][^/\\]+$") or nil
+    if dir and dir ~= "" then
+        local ok, mod = pcall(dofile, dir .. "/zhdict_downloader.lua")
+        if ok and mod then
+            return mod
+        end
+    end
+    return dofile("./zhdict_downloader.lua")
+end
+
+local Downloader = loadDownloader()
+
 DictMgr.COPIED_MOEDICT_SUBDIR = "zhdict_moedict"
 DictMgr.OFFICIAL_MANIFEST_URL =
     "https://github.com/aminztw/pocketdictionary.koplugin/releases/download/dicts-latest/dicts-manifest.json"
 DictMgr.OFFICIAL_RELEASE_PAGE_URL =
     "https://github.com/aminztw/pocketdictionary.koplugin/releases/tag/dicts-latest"
 DictMgr.MANIFEST_CACHE_TTL = 600
+DictMgr.MAX_ARCHIVE_ENTRIES = 5000
+DictMgr.MAX_ARCHIVE_UNCOMPRESSED_BYTES = 512 * 1024 * 1024
 DictMgr.USAGE_INSTRUCTIONS_FILE = "MOE_USAGE_INSTRUCTIONS.odt"
 DictMgr.BOOX_NATIVE_DICT_DIR = "/storage/emulated/0/dicts"
 DictMgr.HYREAD_NATIVE_DICT_DIR = "/storage/emulated/0/Dict"
@@ -287,10 +303,11 @@ local function copyFileAtomic(src_path, dst_path, lfs_mod)
     end
 
     src_fh:close()
+    local ok_f, f_err = dst_fh:flush()
     local ok_c, c_err = dst_fh:close()
-    if ok_c == false then
+    if ok_f == false or ok_c == false then
         os.remove(tmp_path)
-        return false, tostring(c_err or "close failed"), total
+        return false, tostring(f_err or c_err or "close failed"), total
     end
 
     os.remove(dst_path)
@@ -365,6 +382,9 @@ function DictMgr:new(opts)
         json_decode = opts.json_decode,
         sha256_file = opts.sha256_file,
         extract_zip = opts.extract_zip,
+        get_free_space_bytes = opts.get_free_space_bytes,
+        max_archive_entries = opts.max_archive_entries,
+        max_archive_bytes = opts.max_archive_bytes,
         _manifest_cache = nil,
         _manifest_cache_at = 0,
         _android_brand_cache = nil,
@@ -1175,27 +1195,6 @@ local function removeTreeInside(target_dir, root_dir, lfs_mod)
     return purge(norm_target)
 end
 
-local function resolveRedirectUrl(base_url, location)
-    if type(location) ~= "string" or location == "" then
-        return nil
-    end
-    location = location:match("^%s*(.-)%s*$") or ""
-    if location:match("^https?://") then
-        return location
-    end
-    local scheme, authority = base_url:match("^(https?)://([^/]+)")
-    if not scheme or not authority then
-        return nil
-    end
-    if location:sub(1, 2) == "//" then
-        return scheme .. ":" .. location
-    elseif location:sub(1, 1) == "/" then
-        return scheme .. "://" .. authority .. location
-    end
-    local base_dir = base_url:match("^(https?://[^?]+/)") or (scheme .. "://" .. authority .. "/")
-    return base_dir .. location
-end
-
 local function lookupHeaderCaseInsensitive(headers, target_lower)
     if type(headers) ~= "table" then
         return nil
@@ -1209,195 +1208,19 @@ local function lookupHeaderCaseInsensitive(headers, target_lower)
 end
 
 function DictMgr.httpRequest(url, opts)
-    opts = opts or {}
-    if type(url) ~= "string" or url == "" then
-        return false, "invalid_url"
-    end
-    local allow_http = opts.allow_http == true
-    local max_redirects = tonumber(opts.max_redirects) or 5
-    local method = (type(opts.method) == "string" and opts.method ~= "") and opts.method or "GET"
-    local dest_path = (method ~= "HEAD") and opts.dest_path or nil
-    local on_progress = type(opts.on_progress) == "function" and opts.on_progress or nil
+    return Downloader.httpRequest(url, opts)
+end
 
-    local ok_ltn12, ltn12 = pcall(require, "ltn12")
-    if not ok_ltn12 or not ltn12 then
-        return false, "network_unavailable"
-    end
+function DictMgr.getFreeSpaceBytes(dir, lfs_mod)
+    return Downloader.getFreeSpaceBytes(dir, lfs_mod)
+end
 
-    local ok_su, socketutil = pcall(require, "socketutil")
-    local has_su = ok_su and socketutil and type(socketutil.set_timeout) == "function"
-    local function setTimeout()
-        if has_su then
-            local block_t = opts.block_timeout or (dest_path and socketutil.LARGE_BLOCK_TIMEOUT or 15)
-            local total_t = opts.total_timeout or (dest_path and socketutil.LARGE_TOTAL_TIMEOUT or 30)
-            pcall(socketutil.set_timeout, socketutil, block_t, total_t)
-        end
-    end
-    local function resetTimeout()
-        if has_su and type(socketutil.reset_timeout) == "function" then
-            pcall(socketutil.reset_timeout, socketutil)
-        end
-    end
+function DictMgr.killSubprocessChild(pid_file)
+    return Downloader.killSubprocessChild(pid_file)
+end
 
-    local current_url = url
-    for _ = 0, max_redirects do
-        local is_https = current_url:sub(1, 8) == "https://"
-        local is_http = current_url:sub(1, 7) == "http://"
-        if not is_https and not (allow_http and is_http) then
-            return false, "insecure_url"
-        end
-
-        local client
-        if is_https then
-            local ok_https, https = pcall(require, "ssl.https")
-            if not ok_https or not https or type(https.request) ~= "function" then
-                return false, "https_unavailable"
-            end
-            client = https
-        else
-            local ok_http, http = pcall(require, "socket.http")
-            if not ok_http or not http or type(http.request) ~= "function" then
-                return false, "http_unavailable"
-            end
-            client = http
-        end
-
-        local chunks = {}
-        local dst_fh = nil
-        local downloaded = 0
-        local last_flush_bytes = 0
-        local last_report_bytes = 0
-        local last_report_time = 0
-        local cancelled = false
-        local write_err = nil
-        local expected_size = tonumber(opts.expected_size) or 0
-
-        local sink
-        if method == "HEAD" then
-            sink = nil
-        elseif dest_path then
-            local open_err
-            dst_fh, open_err = io.open(dest_path, "wb")
-            if not dst_fh then
-                return false, tostring(open_err or "cannot_open_dest")
-            end
-            sink = function(chunk, err)
-                if chunk == nil then
-                    if err then
-                        write_err = tostring(err)
-                    end
-                    return 1
-                end
-                if chunk == "" then
-                    return 1
-                end
-                local ok_w, w_err = dst_fh:write(chunk)
-                if not ok_w then
-                    write_err = tostring(w_err or "write_failed")
-                    return nil, write_err
-                end
-                downloaded = downloaded + #chunk
-                if (downloaded - last_flush_bytes) >= 262144 then
-                    last_flush_bytes = downloaded
-                    pcall(dst_fh.flush, dst_fh)
-                end
-                if on_progress then
-                    local now = os.time()
-                    if (downloaded - last_report_bytes) >= 262144 or (now - last_report_time) >= 1 then
-                        last_report_bytes = downloaded
-                        last_report_time = now
-                        local cont = on_progress(downloaded, expected_size)
-                        if cont == false then
-                            cancelled = true
-                            return nil, "cancelled"
-                        end
-                    end
-                end
-                return 1
-            end
-        else
-            sink = ltn12.sink.table(chunks)
-        end
-
-        local req = {
-            url = current_url,
-            method = method,
-            headers = {
-                ["User-Agent"] = "PocketDictionary-KOReader/1.0",
-                ["Accept"] = dest_path and "*/*" or "application/json",
-            },
-            sink = sink,
-            redirect = false,
-        }
-
-        setTimeout()
-        local ok_call, res, code, resp_headers = pcall(client.request, req)
-        resetTimeout()
-
-        if dst_fh then
-            dst_fh:close()
-            dst_fh = nil
-        end
-
-        if cancelled then
-            if dest_path then
-                os.remove(dest_path)
-            end
-            return false, "cancelled"
-        end
-        if write_err then
-            if dest_path then
-                os.remove(dest_path)
-            end
-            return false, write_err
-        end
-        if not ok_call then
-            if dest_path then
-                os.remove(dest_path)
-            end
-            return false, tostring(res or "request_failed")
-        end
-
-        local status = tonumber(code)
-        if status == 301 or status == 302 or status == 303 or status == 307 or status == 308 then
-            if dest_path then
-                os.remove(dest_path)
-            end
-            local location = lookupHeaderCaseInsensitive(resp_headers, "location")
-            local next_url = resolveRedirectUrl(current_url, location)
-            if not next_url then
-                return false, "invalid_redirect"
-            end
-            current_url = next_url
-        elseif not res or not status then
-            if dest_path then
-                os.remove(dest_path)
-            end
-            return false, tostring(code or "network_error")
-        elseif status < 200 or status >= 300 then
-            if dest_path then
-                os.remove(dest_path)
-            end
-            return false, "http_" .. tostring(status)
-        else
-            if method == "HEAD" then
-                return true, "", status, resp_headers
-            end
-            if dest_path then
-                if on_progress then
-                    local total = tonumber(lookupHeaderCaseInsensitive(resp_headers, "content-length")) or expected_size
-                    on_progress(downloaded, total)
-                end
-                return true, downloaded, status, resp_headers
-            end
-            return true, table.concat(chunks), status, resp_headers
-        end
-    end
-
-    if dest_path then
-        os.remove(dest_path)
-    end
-    return false, "too_many_redirects"
+function DictMgr.writeStatusFile(status_file, phase)
+    return Downloader.writeStatusFile(status_file, phase)
 end
 
 function DictMgr.parseOfficialManifest(raw_json, json_decode)
@@ -1565,6 +1388,8 @@ function DictMgr:fetchOfficialManifest(opts)
         block_timeout = opts.block_timeout or 15,
         total_timeout = opts.total_timeout or 30,
         allow_http = opts.allow_http,
+        tmp_path = opts.tmp_path,
+        pid_file = opts.pid_file,
     })
     if not ok then
         return nil, tostring(body or "manifest_fetch_failed"), false
@@ -1792,6 +1617,9 @@ function DictMgr:extractZipSafely(zip_path, target_folder_dir, expected_folder)
         return false, mk_err or "mkdir_failed"
     end
 
+    local max_entries = tonumber(self.max_archive_entries) or DictMgr.MAX_ARCHIVE_ENTRIES
+    local max_bytes = tonumber(self.max_archive_bytes) or DictMgr.MAX_ARCHIVE_UNCOMPRESSED_BYTES
+
     local ok_arc, Archiver = pcall(require, "ffi/archiver")
     if ok_arc and Archiver and Archiver.Reader then
         local arc = Archiver.Reader:new()
@@ -1801,8 +1629,22 @@ function DictMgr:extractZipSafely(zip_path, target_folder_dir, expected_folder)
             return false, tostring(err)
         end
         local extracted = 0
+        local entry_count = 0
+        local total_bytes = 0
         local extract_err = nil
         for entry in arc:iterate() do
+            entry_count = entry_count + 1
+            if entry_count > max_entries then
+                extract_err = "archive_too_many_entries"
+                break
+            end
+            if type(entry) == "table" and entry.size ~= nil then
+                total_bytes = total_bytes + (tonumber(entry.size) or 0)
+                if total_bytes > max_bytes then
+                    extract_err = "archive_too_large"
+                    break
+                end
+            end
             local mode = type(entry) == "table" and entry.mode or nil
             if mode == "link" or mode == "symlink" then
                 extract_err = "symlink_in_archive"
@@ -1837,6 +1679,16 @@ function DictMgr:extractZipSafely(zip_path, target_folder_dir, expected_folder)
     end
 
     -- Fallback for non-KOReader POSIX environments (e.g. standalone LuaJIT tests)
+    local summary_pipe = io.popen("unzip -Zt " .. shellQuote(zip_path) .. " 2>/dev/null", "r")
+    if summary_pipe then
+        local summary = summary_pipe:read("*a") or ""
+        summary_pipe:close()
+        local uncompressed_bytes = tonumber(summary:match("(%d+)%s+bytes%s+uncompressed"))
+        if uncompressed_bytes and uncompressed_bytes > max_bytes then
+            return false, "archive_too_large"
+        end
+    end
+
     local list_pipe = io.popen("unzip -Z1 " .. shellQuote(zip_path) .. " 2>/dev/null", "r")
     if not list_pipe then
         return false, "archiver_unavailable"
@@ -1847,8 +1699,13 @@ function DictMgr:extractZipSafely(zip_path, target_folder_dir, expected_folder)
         return false, "empty_or_invalid_archive"
     end
 
+    local entry_count = 0
     local valid_count = 0
     for line in listed:gmatch("[^\r\n]+") do
+        entry_count = entry_count + 1
+        if entry_count > max_entries then
+            return false, "archive_too_many_entries"
+        end
         local filename, path_err = normalizeArchiveEntryPath(line, expected_folder)
         if path_err ~= "directory" then
             if not filename then
@@ -1926,6 +1783,8 @@ function DictMgr:prepareOfficialDownload(item)
         tmp_root = tmp_root,
         session_dir = session_dir,
         zip_path = zip_path,
+        pid_file = session_dir .. "/download.pid",
+        status_file = session_dir .. "/status.txt",
         stage_dict_dir = stage_dict_dir,
         target_dir = target_dir,
         backup_dir = backup_dir,
@@ -1962,6 +1821,7 @@ function DictMgr:downloadOfficialArchive(session, opts)
         dest_path = session.zip_path,
         expected_size = session.zip_size_bytes or 0,
         allow_http = opts.allow_http,
+        pid_file = opts.pid_file or session.pid_file,
         on_progress = on_progress and function(downloaded, total)
             return on_progress("downloading", downloaded, total)
         end or nil,
@@ -2217,13 +2077,16 @@ function DictMgr:prepareCuratedDownload(raw_entry)
         session_dir = session_dir,
         archive_path = archive_path,
         total_size_path = total_size_path,
+        pid_file = session_dir .. "/download.pid",
+        status_file = session_dir .. "/status.txt",
         stage_dir = stage_dir,
         target_dir = target_dir,
         backup_dir = backup_dir,
     }
 end
 
-function DictMgr:downloadCuratedArchive(session, _opts)
+function DictMgr:downloadCuratedArchive(session, opts)
+    opts = opts or {}
     if type(session) ~= "table" or type(session.archive_path) ~= "string" or type(session.url) ~= "string" then
         return false, "invalid_session"
     end
@@ -2244,6 +2107,7 @@ function DictMgr:downloadCuratedArchive(session, _opts)
         dest_path = session.archive_path,
         expected_size = total_bytes,
         allow_http = true,
+        pid_file = opts.pid_file or session.pid_file,
     })
     if not ok_dl then
         self:cleanupOfficialSession(session)
@@ -2288,9 +2152,25 @@ function DictMgr:extractAndInstallCuratedArchive(session)
             self:cleanupOfficialSession(session)
             return false, tostring(err)
         end
+        local max_entries = tonumber(self.max_archive_entries) or DictMgr.MAX_ARCHIVE_ENTRIES
+        local max_bytes = tonumber(self.max_archive_bytes) or DictMgr.MAX_ARCHIVE_UNCOMPRESSED_BYTES
         local extracted = 0
+        local entry_count = 0
+        local total_bytes = 0
         local extract_err = nil
         for entry in arc:iterate() do
+            entry_count = entry_count + 1
+            if entry_count > max_entries then
+                extract_err = "archive_too_many_entries"
+                break
+            end
+            if type(entry) == "table" and entry.size ~= nil then
+                total_bytes = total_bytes + (tonumber(entry.size) or 0)
+                if total_bytes > max_bytes then
+                    extract_err = "archive_too_large"
+                    break
+                end
+            end
             local mode = type(entry) == "table" and entry.mode or nil
             if mode == "link" or mode == "symlink" then
                 extract_err = "symlink_in_archive"
@@ -2695,10 +2575,11 @@ local function decompressGzipFileAtomic(src_path, dst_path, lfs_mod, custom_fn)
                     total = total + n
                 end
                 local rc_close = tonumber(libz.zhdict_gzclose(gz)) or 0
+                local ok_f, f_err = out_fh:flush()
                 local ok_c, c_err = out_fh:close()
-                if read_err or rc_close ~= 0 or ok_c == false then
+                if read_err or rc_close ~= 0 or ok_f == false or ok_c == false then
                     os.remove(tmp_path)
-                    return false, read_err or tostring(c_err or "gzip_close_failed"), total
+                    return false, read_err or tostring(f_err or c_err or "gzip_close_failed"), total
                 end
                 os.remove(dst_path)
                 local ok_r, r_err = os.rename(tmp_path, dst_path)
@@ -2737,10 +2618,11 @@ local function decompressGzipFileAtomic(src_path, dst_path, lfs_mod, custom_fn)
         total = total + #chunk
     end
     local ok_pipe = pipe:close()
+    local ok_f, f_err = out_fh:flush()
     local ok_c, c_err = out_fh:close()
-    if (ok_pipe ~= true and ok_pipe ~= 0) or ok_c == false or total == 0 then
+    if (ok_pipe ~= true and ok_pipe ~= 0) or ok_f == false or ok_c == false or total == 0 then
         os.remove(tmp_path)
-        return false, tostring(c_err or "gzip_decompress_failed"), total
+        return false, tostring(f_err or c_err or "gzip_decompress_failed"), total
     end
     os.remove(dst_path)
     local ok_r, r_err = os.rename(tmp_path, dst_path)
@@ -2976,6 +2858,14 @@ function DictMgr:cleanupKoboNativeSession(session)
         and not hasSymlinkComponent(session.backup_path, self.lfs) then
         pcall(os.remove, session.backup_path)
     end
+    if type(session.pid_file) == "string" and isInsideDir(session.pid_file, custom_dir)
+        and not hasSymlinkComponent(session.pid_file, self.lfs) then
+        pcall(os.remove, session.pid_file)
+    end
+    if type(session.status_file) == "string" and isInsideDir(session.status_file, custom_dir)
+        and not hasSymlinkComponent(session.status_file, self.lfs) then
+        pcall(os.remove, session.status_file)
+    end
     if type(session.tmp_dir) == "string" and isInsideDir(session.tmp_dir, custom_dir) then
         removeTreeInside(session.tmp_dir, custom_dir, self.lfs)
     end
@@ -3025,6 +2915,8 @@ function DictMgr:prepareKoboNativeDownload(item, slot_filename)
         zip_sha256 = type(item.kobo.zip_sha256) == "string" and item.kobo.zip_sha256 or nil,
         tmp_dir = tmp_dir,
         tmp_zip_path = tmp_dir .. "/" .. (item.id or "kobo") .. "_" .. stamp .. ".zip.part",
+        pid_file = tmp_dir .. "/" .. (item.id or "kobo") .. "_" .. stamp .. ".pid",
+        status_file = tmp_dir .. "/" .. (item.id or "kobo") .. "_" .. stamp .. ".status",
         backup_path = tmp_dir .. "/bak_" .. fn .. "_" .. stamp,
         target_path = target_path,
     }
@@ -3049,6 +2941,7 @@ function DictMgr:downloadKoboNativeArchive(session, opts)
         dest_path = session.tmp_zip_path,
         expected_size = session.zip_size_bytes or 0,
         allow_http = opts.allow_http,
+        pid_file = opts.pid_file or session.pid_file,
         on_progress = on_progress and function(downloaded, total)
             return on_progress("downloading", downloaded, total)
         end or nil,

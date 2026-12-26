@@ -518,6 +518,7 @@ function TCFontMan:updateRemoteCatalog(url, on_changed)
             end, toast)
 
             stop_progress()
+            toast.dismiss_callback = nil
             toast:close()
 
             if not completed then
@@ -792,6 +793,7 @@ function TCFontMan:executeInstall(font, spec, mode, target_dir, on_done_callback
             end, toast)
 
             stop_progress()
+            toast.dismiss_callback = nil
             toast:close()
 
             if not completed then

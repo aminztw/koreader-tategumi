@@ -25,6 +25,21 @@ local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 
+local function loadSiblingModule(filename)
+    local src = debug.getinfo(1, "S").source
+    local dir = (src:sub(1, 1) == "@") and src:sub(2):match("^(.*)[/\\][^/\\]+$") or nil
+    if dir and dir ~= "" then
+        local ok, mod = pcall(dofile, dir .. "/" .. filename)
+        if ok and mod then
+            return mod
+        end
+    end
+    return dofile("./" .. filename)
+end
+
+local Downloader = loadSiblingModule("zhdict_downloader.lua")
+local Progress = loadSiblingModule("zhdict_progress.lua")
+
 local Screen = Device.screen
 local COLOR_TEXT_MUTED = Blitbuffer.COLOR_GRAY_2
     or Blitbuffer.COLOR_GRAY_3
@@ -1688,6 +1703,54 @@ local function runTrappedSubprocess(Trapper, InfoMessage, task_fn, message_text)
     return completed, payload
 end
 
+function ZhDictWindow:checkDiskSpace(target_dir, needed_bytes)
+    if not needed_bytes or needed_bytes <= 0 or type(target_dir) ~= "string" or target_dir == "" then
+        return true
+    end
+    local get_free = (self.dict_mgr and (self.dict_mgr.get_free_space_bytes or self.dict_mgr.getFreeSpaceBytes))
+        or Downloader.getFreeSpaceBytes
+    if type(get_free) ~= "function" then
+        return true
+    end
+    local avail = get_free(target_dir, self.dict_mgr and self.dict_mgr.lfs)
+    if type(avail) == "number" and avail < needed_bytes then
+        self:showInfo(string.format(
+            self:t("Not enough free storage space to download.\nRequired: ~%s\nAvailable: %s"),
+            Progress.formatBytes(needed_bytes),
+            Progress.formatBytes(avail)
+        ), 5)
+        return false
+    end
+    return true
+end
+
+function ZhDictWindow:runDownloadSubprocess(Trapper, base_msg, watch_spec, task_fn)
+    collectgarbage("collect")
+    if watch_spec and watch_spec.status_file then
+        Downloader.writeStatusFile(watch_spec.status_file, "downloading")
+    end
+    local toast = Progress.Toast:new{
+        text = base_msg,
+        face = self:getUiFace(20),
+    }
+    UIManager:show(toast)
+    if type(UIManager.forceRePaint) == "function" then
+        UIManager:forceRePaint()
+    end
+    local stop_progress = Progress.start(toast, base_msg, watch_spec, UIManager)
+    local completed, payload = Trapper:dismissableRunInSubprocess(task_fn, toast)
+    stop_progress()
+    toast.dismiss_callback = nil
+    toast:close()
+    if type(UIManager.forceRePaint) == "function" then
+        UIManager:forceRePaint()
+    end
+    if not completed and watch_spec and watch_spec.pid_file then
+        Downloader.killSubprocessChild(watch_spec.pid_file)
+    end
+    return completed, payload
+end
+
 function ZhDictWindow:formatDownloadError(err)
     local code = tostring(err or "unknown")
     if code == "cancelled" then
@@ -1702,6 +1765,22 @@ function ZhDictWindow:formatDownloadError(err)
         return self:t("Network download is unavailable on this device.")
     elseif code == "archiver_unavailable" then
         return self:t("Archive extraction is unavailable on this KOReader build.")
+    elseif code == "download_too_large" then
+        return self:t("The download exceeded the safety size limit.")
+    elseif code == "timeout" then
+        return self:t("Connection timed out. Please check Wi-Fi and try again.")
+    elseif code == "tls_error" then
+        return self:t("Secure connection (TLS/HTTPS) failed. Check device date/time and Wi-Fi.")
+    elseif code == "write_failed" then
+        return self:t("Failed to write file. Please check available storage space.")
+    elseif code == "too_many_redirects" then
+        return self:t("Too many server redirects. Please try again later.")
+    elseif code == "empty_response" then
+        return self:t("Server returned an empty file. Please try again.")
+    elseif code == "archive_too_many_entries" then
+        return self:t("Archive contains too many files and was rejected for safety.")
+    elseif code == "archive_too_large" then
+        return self:t("Archive uncompressed size exceeds the safety limit.")
     elseif code == "http_404" then
         return self:t("Dictionary file not found on server. Tap Check for updates and try again.")
     elseif code:find("^http_") then
@@ -2001,8 +2080,6 @@ function ZhDictWindow:startKoboNativeDownload(item, slot_filename, opts)
     local locale = self:getActiveLocaleKey()
     local title = self.dict_mgr.localizedManifestField(item.title_i18n, locale, item.bookname)
     local kobo_pkg = item.kobo or {}
-    local size_str = (kobo_pkg.zip_size_bytes and kobo_pkg.zip_size_bytes > 0)
-        and self.dict_mgr.formatSize(kobo_pkg.zip_size_bytes) or ""
     local cur_opts = self.get_options and self.get_options() or {}
     local previous_meta = cur_opts.kobo_native_installed
 
@@ -2023,22 +2100,23 @@ function ZhDictWindow:startKoboNativeDownload(item, slot_filename, opts)
         )
     end
 
+    local kobo_zip_size = tonumber(kobo_pkg.zip_size_bytes) or 0
+    if kobo_zip_size > 0 and self.dict_mgr and self.dict_mgr.getKoboCustomDictDir then
+        local need = kobo_zip_size + (5 * 1024 * 1024)
+        if not self:checkDiskSpace(self.dict_mgr:getKoboCustomDictDir(), need) then
+            return
+        end
+    end
+
     local function runDownload()
-        local step1_msg = size_str ~= ""
-            and string.format(
-                self:t('Step 1/3: Downloading Kobo dictionary "%s" (%s)...\nTap to cancel. Please keep Wi-Fi connected.'),
-                title, size_str
-            )
-            or string.format(
-                self:t('Step 1/3: Downloading Kobo dictionary "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
-                title
-            )
+        local base_msg = string.format(
+            self:t('Downloading Kobo dictionary "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
+            title
+        )
 
         local ok_trap, Trapper = pcall(require, "ui/trapper")
-        local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
         local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
             and type(Trapper.dismissableRunInSubprocess) == "function"
-            and ok_info and InfoMessage
         local has_stages = self.dict_mgr
             and type(self.dict_mgr.prepareKoboNativeDownload) == "function"
             and type(self.dict_mgr.downloadKoboNativeArchive) == "function"
@@ -2053,101 +2131,45 @@ function ZhDictWindow:startKoboNativeDownload(item, slot_filename, opts)
                     return
                 end
 
-                local poll_active = true
-                local last_pct = -5
-                local last_bytes = 0
-                local total_bytes = tonumber(kobo_pkg.zip_size_bytes) or 0
-                local ok_notif, Notification = pcall(require, "ui/widget/notification")
-                local can_notify = ok_notif and Notification and type(Notification.notify) == "function"
-                    and type(UIManager.scheduleIn) == "function"
-                    and type(self.dict_mgr.getFileSize) == "function"
-                local notify_source = (can_notify and Notification.SOURCE_ALWAYS_SHOW) or 0x8000
-                local poll_fn
-                poll_fn = function()
-                    if not poll_active then return end
-                    local cur = self.dict_mgr:getFileSize(session.tmp_zip_path) or 0
-                    if cur > 0 then
-                        if total_bytes > 0 then
-                            local pct = math.min(99, math.floor((cur * 100) / total_bytes))
-                            if pct >= last_pct + 10 and cur > last_bytes then
-                                last_pct = pct
-                                last_bytes = cur
-                                pcall(Notification.notify, Notification, string.format(
-                                    self:t("Downloading: %s / %s (%d%%)"),
-                                    self.dict_mgr.formatSize(cur),
-                                    self.dict_mgr.formatSize(total_bytes),
-                                    pct
-                                ), notify_source, true)
-                            end
-                        elseif cur >= last_bytes + (2 * 1024 * 1024) then
-                            last_bytes = cur
-                            pcall(Notification.notify, Notification, string.format(
-                                self:t("Downloading: %s"),
-                                self.dict_mgr.formatSize(cur)
-                            ), notify_source, true)
-                        end
+                local watch_spec = {
+                    dl_tmp = session.tmp_zip_path,
+                    status_file = session.status_file,
+                    pid_file = session.pid_file,
+                    total_bytes = kobo_zip_size,
+                    get_file_size = self.dict_mgr.getFileSize and function(p)
+                        return self.dict_mgr:getFileSize(p) or 0
+                    end or nil,
+                    t = function(s) return self:t(s) end,
+                }
+
+                local completed, payload = self:runDownloadSubprocess(Trapper, base_msg, watch_spec, function()
+                    Downloader.writeStatusFile(session.status_file, "downloading")
+                    local ok_dl, dl_res = self.dict_mgr:downloadKoboNativeArchive(session, {
+                        pid_file = session.pid_file,
+                    })
+                    if not ok_dl then
+                        return { ok = false, res = dl_res }
                     end
-                    if poll_active then
-                        UIManager:scheduleIn(2.0, poll_fn)
-                    end
-                end
-                if can_notify then
-                    UIManager:scheduleIn(2.0, poll_fn)
-                end
 
-                local c1, p1 = runTrappedSubprocess(Trapper, InfoMessage, function()
-                    local ok_dl, dl_res = self.dict_mgr:downloadKoboNativeArchive(session)
-                    return { ok = ok_dl == true, res = dl_res }
-                end, step1_msg)
-
-                poll_active = false
-                if type(UIManager.unschedule) == "function" then
-                    pcall(UIManager.unschedule, UIManager, poll_fn)
-                end
-
-                if not c1 then
-                    self.dict_mgr:cleanupKoboNativeSession(session)
-                    finishInstall(false, "cancelled")
-                    return
-                end
-                if type(p1) ~= "table" or not p1.ok then
-                    finishInstall(false, (type(p1) == "table" and p1.res) or "download_failed")
-                    return
-                end
-
-                local step2_msg = string.format(
-                    self:t('Step 2/3: Verifying "%s"...\nChecking file integrity (SHA-256).'),
-                    title
-                )
-                local c2, p2 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    Downloader.writeStatusFile(session.status_file, "verifying")
                     local ok_v, v_err = self.dict_mgr:verifyKoboNativeArchive(session)
-                    return { ok = ok_v == true, res = v_err }
-                end, step2_msg)
-                if not c2 then
-                    self.dict_mgr:cleanupKoboNativeSession(session)
-                    finishInstall(false, "cancelled")
-                    return
-                end
-                if type(p2) ~= "table" or not p2.ok then
-                    finishInstall(false, (type(p2) == "table" and p2.res) or "checksum_mismatch")
-                    return
-                end
+                    if not ok_v then
+                        return { ok = false, res = v_err }
+                    end
 
-                local step3_msg = string.format(
-                    self:t('Step 3/3: Installing "%s" to Kobo custom-dict...'),
-                    title
-                )
-                local c3, p3 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    Downloader.writeStatusFile(session.status_file, "installing")
                     local ok_i, i_res = self.dict_mgr:installKoboNativeArchive(session, previous_meta)
                     return { ok = ok_i == true, res = i_res }
-                end, step3_msg)
-                if not c3 then
+                end)
+
+                if not completed then
                     self.dict_mgr:cleanupKoboNativeSession(session)
                     finishInstall(false, "cancelled")
-                elseif type(p3) == "table" then
-                    finishInstall(p3.ok, p3.res)
+                elseif type(payload) == "table" then
+                    finishInstall(payload.ok, payload.res)
                 else
-                    finishInstall(false, "install_failed")
+                    self.dict_mgr:cleanupKoboNativeSession(session)
+                    finishInstall(false, "download_failed")
                 end
             end)
         else
@@ -2338,19 +2360,36 @@ function ZhDictWindow:openOfficialDownloads(opts)
             and ok_info and InfoMessage
         if can_trap then
             Trapper:wrap(function()
+                collectgarbage("collect")
+                local dict_dir = self.dict_mgr and self.dict_mgr.koreader_dict_dir
+                local tmp_path = (dict_dir and dict_dir ~= "") and (dict_dir .. "/.zhdict_manifest.tmp") or nil
+                local pid_file = (dict_dir and dict_dir ~= "") and (dict_dir .. "/.zhdict_manifest.pid") or nil
                 local completed, payload = runTrappedSubprocess(
                     Trapper,
                     InfoMessage,
                     function()
-                        local m, e = self.dict_mgr:fetchOfficialManifest({ force_refresh = opts.force_refresh == true })
+                        local m, e = self.dict_mgr:fetchOfficialManifest({
+                            force_refresh = opts.force_refresh == true,
+                            tmp_path = tmp_path,
+                            pid_file = pid_file,
+                        })
                         return { manifest = m, err = e }
                     end,
                     self:t("Checking available dictionaries...")
                 )
                 if not completed then
+                    if pid_file then
+                        Downloader.killSubprocessChild(pid_file)
+                    end
+                    if tmp_path then
+                        os.remove(tmp_path)
+                    end
                     self.dict_mgr_fetch_err = "cancelled"
                     self:rebuildUI()
                     return
+                end
+                if tmp_path then
+                    os.remove(tmp_path)
                 end
                 local manifest = type(payload) == "table" and payload.manifest or nil
                 local err = type(payload) == "table" and payload.err or nil
@@ -2536,8 +2575,6 @@ function ZhDictWindow:startOfficialDictDownload(item, opts)
     opts = opts or {}
     local locale = self:getActiveLocaleKey()
     local title = self.dict_mgr.localizedManifestField(item.title_i18n, locale, item.bookname)
-    local size_str = (item.zip_size_bytes and item.zip_size_bytes > 0)
-        and self.dict_mgr.formatSize(item.zip_size_bytes) or ""
 
     local function finishDownload(ok, res)
         if self.dict_mgr and self.dict_mgr.cleanupDownloadTmp then
@@ -2577,23 +2614,26 @@ function ZhDictWindow:startOfficialDictDownload(item, opts)
         }
     end
 
-    local function runDownload()
-        local is_large = (tonumber(item.zip_size_bytes) or 0) >= (15 * 1024 * 1024)
-        local step1_msg
-        if size_str ~= "" then
-            step1_msg = string.format(
-                self:t('Step 1/3: Downloading "%s" (%s)...\nTap to cancel. Please keep Wi-Fi connected.'),
-                title,
-                size_str
-            )
-        else
-            step1_msg = string.format(
-                self:t('Step 1/3: Downloading "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
-                title
-            )
+    local zip_size = tonumber(item.zip_size_bytes) or 0
+    if zip_size > 0 and self.dict_mgr and self.dict_mgr.koreader_dict_dir then
+        local installed_size = tonumber(item.installed_size_bytes)
+        if not installed_size or installed_size <= 0 then
+            installed_size = zip_size * 2
         end
+        local need = zip_size + installed_size + (5 * 1024 * 1024)
+        if not self:checkDiskSpace(self.dict_mgr.koreader_dict_dir, need) then
+            return
+        end
+    end
+
+    local function runDownload()
+        local is_large = zip_size >= (15 * 1024 * 1024)
+        local base_msg = string.format(
+            self:t('Downloading "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
+            title
+        )
         if is_large then
-            step1_msg = step1_msg .. "\n"
+            base_msg = base_msg .. "\n"
                 .. self:t("Large file: download and verification may take 1-2 minutes depending on Wi-Fi speed.")
         end
 
@@ -2601,7 +2641,6 @@ function ZhDictWindow:startOfficialDictDownload(item, opts)
         local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
         local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
             and type(Trapper.dismissableRunInSubprocess) == "function"
-            and ok_info and InfoMessage
         local has_stages = self.dict_mgr
             and type(self.dict_mgr.prepareOfficialDownload) == "function"
             and type(self.dict_mgr.downloadOfficialArchive) == "function"
@@ -2616,111 +2655,58 @@ function ZhDictWindow:startOfficialDictDownload(item, opts)
                     return
                 end
 
-                -- Gentle e-ink-friendly progress polling during Stage 1 download
-                local poll_active = true
-                local last_pct = -5
-                local last_bytes = 0
-                local total_bytes = tonumber(item.zip_size_bytes) or 0
-                local ok_notif, Notification = pcall(require, "ui/widget/notification")
-                local can_notify = ok_notif and Notification and type(Notification.notify) == "function"
-                    and type(UIManager.scheduleIn) == "function"
-                    and type(self.dict_mgr.getFileSize) == "function"
-                local notify_source = (can_notify and Notification.SOURCE_ALWAYS_SHOW) or 0x8000
-                local poll_fn
-                poll_fn = function()
-                    if not poll_active then
-                        return
+                local watch_spec = {
+                    dl_tmp = session.zip_path,
+                    status_file = session.status_file,
+                    pid_file = session.pid_file,
+                    total_bytes = zip_size,
+                    get_file_size = self.dict_mgr.getFileSize and function(p)
+                        return self.dict_mgr:getFileSize(p) or 0
+                    end or nil,
+                    t = function(s) return self:t(s) end,
+                }
+
+                local completed, payload = self:runDownloadSubprocess(Trapper, base_msg, watch_spec, function()
+                    Downloader.writeStatusFile(session.status_file, "downloading")
+                    local ok_dl, dl_res = self.dict_mgr:downloadOfficialArchive(session, {
+                        pid_file = session.pid_file,
+                    })
+                    if not ok_dl then
+                        return { ok = false, res = dl_res }
                     end
-                    local cur = self.dict_mgr:getFileSize(session.zip_path) or 0
-                    if cur > 0 then
-                        if total_bytes > 0 then
-                            local pct = math.min(99, math.floor((cur * 100) / total_bytes))
-                            if pct >= last_pct + 10 and cur > last_bytes then
-                                last_pct = pct
-                                last_bytes = cur
-                                pcall(Notification.notify, Notification, string.format(
-                                    self:t("Downloading: %s / %s (%d%%)"),
-                                    self.dict_mgr.formatSize(cur),
-                                    self.dict_mgr.formatSize(total_bytes),
-                                    pct
-                                ), notify_source, true)
-                            end
-                        elseif cur >= last_bytes + (2 * 1024 * 1024) then
-                            last_bytes = cur
-                            pcall(Notification.notify, Notification, string.format(
-                                self:t("Downloading: %s"),
-                                self.dict_mgr.formatSize(cur)
-                            ), notify_source, true)
-                        end
-                    end
-                    if poll_active then
-                        UIManager:scheduleIn(2.0, poll_fn)
-                    end
-                end
-                if can_notify then
-                    UIManager:scheduleIn(2.0, poll_fn)
-                end
 
-                local c1, p1 = runTrappedSubprocess(Trapper, InfoMessage, function()
-                    local ok_dl, dl_res = self.dict_mgr:downloadOfficialArchive(session)
-                    return { ok = ok_dl == true, res = dl_res }
-                end, step1_msg)
-
-                poll_active = false
-                if type(UIManager.unschedule) == "function" then
-                    pcall(UIManager.unschedule, UIManager, poll_fn)
-                end
-
-                if not c1 then
-                    finishDownload(false, "cancelled")
-                    return
-                end
-                if type(p1) ~= "table" or not p1.ok then
-                    finishDownload(false, (type(p1) == "table" and p1.res) or "download_failed")
-                    return
-                end
-
-                -- Stage 2: SHA-256 verification
-                local step2_msg = string.format(
-                    self:t('Step 2/3: Verifying "%s"...\nChecking file integrity (SHA-256).'),
-                    title
-                )
-                local c2, p2 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    Downloader.writeStatusFile(session.status_file, "verifying")
                     local ok_v, v_err = self.dict_mgr:verifyOfficialArchive(session)
-                    return { ok = ok_v == true, res = v_err }
-                end, step2_msg)
-                if not c2 then
-                    finishDownload(false, "cancelled")
-                    return
-                end
-                if type(p2) ~= "table" or not p2.ok then
-                    finishDownload(false, (type(p2) == "table" and p2.res) or "checksum_mismatch")
-                    return
-                end
+                    if not ok_v then
+                        return { ok = false, res = v_err }
+                    end
 
-                -- Stage 3: Safe extraction & atomic swap
-                local step3_msg = string.format(
-                    self:t('Step 3/3: Installing "%s"...\nExtracting files, please wait.'),
-                    title
-                )
-                local c3, p3 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    Downloader.writeStatusFile(session.status_file, "extracting")
                     local ok_i, i_res = self.dict_mgr:extractAndInstallOfficialArchive(session)
                     return { ok = ok_i == true, res = i_res }
-                end, step3_msg)
-                if not c3 then
+                end)
+
+                if not completed then
+                    if type(self.dict_mgr.cleanupOfficialSession) == "function" then
+                        self.dict_mgr:cleanupOfficialSession(session)
+                    end
                     finishDownload(false, "cancelled")
-                elseif type(p3) == "table" then
-                    finishDownload(p3.ok, p3.res)
+                elseif type(payload) == "table" then
+                    finishDownload(payload.ok, payload.res)
                 else
-                    finishDownload(false, "install_failed")
+                    if type(self.dict_mgr.cleanupOfficialSession) == "function" then
+                        self.dict_mgr:cleanupOfficialSession(session)
+                    end
+                    finishDownload(false, "download_failed")
                 end
             end)
-        elseif can_trap then
+        elseif can_trap and ok_info and InfoMessage then
             Trapper:wrap(function()
+                collectgarbage("collect")
                 local completed, payload = runTrappedSubprocess(Trapper, InfoMessage, function()
                     local ok, res = self.dict_mgr:installOfficialDict(item)
                     return { ok = ok == true, res = res }
-                end, step1_msg)
+                end, base_msg)
                 if not completed then
                     finishDownload(false, "cancelled")
                 elseif type(payload) == "table" then
@@ -2821,10 +2807,8 @@ function ZhDictWindow:startCuratedDictDownload(item)
         self:rememberCatalogAlias(item.raw)
 
         local ok_trap, Trapper = pcall(require, "ui/trapper")
-        local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
         local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
             and type(Trapper.dismissableRunInSubprocess) == "function"
-            and ok_info and InfoMessage
         local has_native = self.dict_mgr
             and type(self.dict_mgr.prepareCuratedDownload) == "function"
             and type(self.dict_mgr.downloadCuratedArchive) == "function"
@@ -2838,88 +2822,50 @@ function ZhDictWindow:startCuratedDictDownload(item)
                     return
                 end
 
-                local poll_active = true
-                local last_pct = -5
-                local last_bytes = 0
-                local ok_notif, Notification = pcall(require, "ui/widget/notification")
-                local can_notify = ok_notif and Notification and type(Notification.notify) == "function"
-                    and type(UIManager.scheduleIn) == "function"
-                    and type(self.dict_mgr.getFileSize) == "function"
-                local notify_source = (can_notify and Notification.SOURCE_ALWAYS_SHOW) or 0x8000
-                local poll_fn
-                poll_fn = function()
-                    if not poll_active then
-                        return
-                    end
-                    local cur = self.dict_mgr:getFileSize(session.archive_path) or 0
-                    local total_bytes = (type(self.dict_mgr.readNumberFile) == "function")
-                        and (self.dict_mgr:readNumberFile(session.total_size_path) or 0) or 0
-                    if cur > 0 then
-                        if total_bytes > 0 then
-                            local pct = math.min(99, math.floor((cur * 100) / total_bytes))
-                            if pct >= last_pct + 10 and cur > last_bytes then
-                                last_pct = pct
-                                last_bytes = cur
-                                pcall(Notification.notify, Notification, string.format(
-                                    self:t("Downloading: %s / %s (%d%%)"),
-                                    self.dict_mgr.formatSize(cur),
-                                    self.dict_mgr.formatSize(total_bytes),
-                                    pct
-                                ), notify_source, true)
-                            end
-                        elseif cur >= last_bytes + (2 * 1024 * 1024) then
-                            last_bytes = cur
-                            pcall(Notification.notify, Notification, string.format(
-                                self:t("Downloading: %s"),
-                                self.dict_mgr.formatSize(cur)
-                            ), notify_source, true)
-                        end
-                    end
-                    if poll_active then
-                        UIManager:scheduleIn(2.0, poll_fn)
-                    end
-                end
-                if can_notify then
-                    UIManager:scheduleIn(2.0, poll_fn)
-                end
-
-                local step1_msg = string.format(
-                    self:t('Step 1/2: Downloading "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
+                local base_msg = string.format(
+                    self:t('Downloading "%s"...\nTap to cancel. Please keep Wi-Fi connected.'),
                     title
                 )
-                local c1, p1 = runTrappedSubprocess(Trapper, InfoMessage, function()
-                    local ok_dl, dl_res = self.dict_mgr:downloadCuratedArchive(session)
-                    return { ok = ok_dl == true, res = dl_res }
-                end, step1_msg)
+                local watch_spec = {
+                    dl_tmp = session.archive_path,
+                    status_file = session.status_file,
+                    pid_file = session.pid_file,
+                    total_size_path = session.total_size_path,
+                    get_file_size = self.dict_mgr.getFileSize and function(p)
+                        return self.dict_mgr:getFileSize(p) or 0
+                    end or nil,
+                    get_total_bytes = (type(self.dict_mgr.readNumberFile) == "function") and function()
+                        return self.dict_mgr:readNumberFile(session.total_size_path) or 0
+                    end or nil,
+                    t = function(s) return self:t(s) end,
+                }
 
-                poll_active = false
-                if type(UIManager.unschedule) == "function" then
-                    pcall(UIManager.unschedule, UIManager, poll_fn)
-                end
+                local completed, payload = self:runDownloadSubprocess(Trapper, base_msg, watch_spec, function()
+                    Downloader.writeStatusFile(session.status_file, "downloading")
+                    local ok_dl, dl_res = self.dict_mgr:downloadCuratedArchive(session, {
+                        pid_file = session.pid_file,
+                    })
+                    if not ok_dl then
+                        return { ok = false, res = dl_res }
+                    end
 
-                if not c1 then
-                    finishDownload(false, "cancelled")
-                    return
-                end
-                if type(p1) ~= "table" or not p1.ok then
-                    finishDownload(false, (type(p1) == "table" and p1.res) or "download_failed")
-                    return
-                end
-
-                local step2_msg = string.format(
-                    self:t('Step 2/2: Installing "%s"...\nExtracting files, please wait.'),
-                    title
-                )
-                local c2, p2 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    Downloader.writeStatusFile(session.status_file, "extracting")
                     local ok_i, i_res = self.dict_mgr:extractAndInstallCuratedArchive(session)
                     return { ok = ok_i == true, res = i_res }
-                end, step2_msg)
-                if not c2 then
+                end)
+
+                if not completed then
+                    if type(self.dict_mgr.cleanupOfficialSession) == "function" then
+                        self.dict_mgr:cleanupOfficialSession(session)
+                    end
                     finishDownload(false, "cancelled")
-                elseif type(p2) == "table" then
-                    finishDownload(p2.ok, p2.res)
+                elseif type(payload) == "table" then
+                    finishDownload(payload.ok, payload.res)
                 else
-                    finishDownload(false, "install_failed")
+                    if type(self.dict_mgr.cleanupOfficialSession) == "function" then
+                        self.dict_mgr:cleanupOfficialSession(session)
+                    end
+                    finishDownload(false, "download_failed")
                 end
             end)
             return
@@ -6639,8 +6585,6 @@ function ZhDictWindow:startPluginUpdateInstall(manifest)
     if not self.updater or type(manifest) ~= "table" then
         return
     end
-    local size_str = (manifest.zip_size_bytes and manifest.zip_size_bytes > 0 and self.dict_mgr and self.dict_mgr.formatSize)
-        and self.dict_mgr.formatSize(manifest.zip_size_bytes) or ""
 
     local function finishInstall(ok, res)
         if not ok then
@@ -6651,6 +6595,10 @@ function ZhDictWindow:startPluginUpdateInstall(manifest)
                 self:showInfo(self:t("The downloaded file was incomplete or corrupted. Please try again."), 4)
             elseif code == "not_writable" or code == "missing_plugin_dir" or code == "symlink_path" then
                 self:showInfo(self:t("Plugin directory is not writable. Please update manually."), 5)
+            elseif code == "download_too_large" or code == "timeout" or code == "tls_error"
+                or code == "write_failed" or code == "too_many_redirects" or code == "empty_response"
+                or code == "archive_too_many_entries" or code == "archive_too_large" then
+                self:showInfo(self:formatDownloadError(code), 5)
             else
                 self:showInfo(string.format(self:t("Plugin update failed: %s"), code), 5)
             end
@@ -6672,22 +6620,22 @@ function ZhDictWindow:startPluginUpdateInstall(manifest)
         }
     end
 
+    local zip_size = tonumber(manifest.zip_size_bytes) or 0
+    if zip_size > 0 and self.updater and self.updater.parent_dir then
+        local need = math.max(zip_size * 3, 2 * 1024 * 1024)
+        if not self:checkDiskSpace(self.updater.parent_dir, need) then
+            return
+        end
+    end
+
     local function runInstall()
         local ok_trap, Trapper = pcall(require, "ui/trapper")
-        local ok_info, InfoMessage = pcall(require, "ui/widget/infomessage")
         local can_trap = ok_trap and Trapper and type(Trapper.wrap) == "function"
             and type(Trapper.dismissableRunInSubprocess) == "function"
-            and ok_info and InfoMessage
-        local step1_msg = size_str ~= ""
-            and string.format(
-                self:t("Step 1/3: Downloading Pocket Dictionary v%s (%s)...\nTap to cancel. Please keep Wi-Fi connected."),
-                manifest.version or "",
-                size_str
-            )
-            or string.format(
-                self:t("Step 1/3: Downloading Pocket Dictionary v%s...\nTap to cancel. Please keep Wi-Fi connected."),
-                manifest.version or ""
-            )
+        local base_msg = string.format(
+            self:t("Downloading Pocket Dictionary v%s...\nTap to cancel. Please keep Wi-Fi connected."),
+            manifest.version or ""
+        )
 
         if can_trap then
             Trapper:wrap(function()
@@ -6696,56 +6644,49 @@ function ZhDictWindow:startPluginUpdateInstall(manifest)
                     finishInstall(false, session)
                     return
                 end
-                local c1, p1 = runTrappedSubprocess(Trapper, InfoMessage, function()
-                    local ok_d, d_res = self.updater:downloadArchive(session)
-                    return { ok = ok_d == true, res = d_res }
-                end, step1_msg)
-                if not c1 then
-                    self.updater:cleanupSession(session)
-                    finishInstall(false, "cancelled")
-                    return
-                end
-                if type(p1) ~= "table" or not p1.ok then
-                    finishInstall(false, (type(p1) == "table" and p1.res) or "download_failed")
-                    return
-                end
 
-                local step2_msg = string.format(
-                    self:t("Step 2/3: Verifying Pocket Dictionary v%s (SHA-256)..."),
-                    manifest.version or ""
-                )
-                local c2, p2 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                local watch_spec = {
+                    dl_tmp = session.zip_path,
+                    status_file = session.status_file,
+                    pid_file = session.pid_file,
+                    total_bytes = zip_size,
+                    get_file_size = self.updater.getFileSize and function(p)
+                        return self.updater:getFileSize(p) or 0
+                    end or nil,
+                    t = function(s) return self:t(s) end,
+                }
+
+                local completed, payload = self:runDownloadSubprocess(Trapper, base_msg, watch_spec, function()
+                    Downloader.writeStatusFile(session.status_file, "downloading")
+                    local ok_d, d_res = self.updater:downloadArchive(session, {
+                        pid_file = session.pid_file,
+                    })
+                    if not ok_d then
+                        return { ok = false, res = d_res }
+                    end
+
+                    Downloader.writeStatusFile(session.status_file, "verifying")
                     local ok_v, v_res = self.updater:verifyArchive(session)
                     if not ok_v then
                         return { ok = false, res = v_res }
                     end
                     local ok_e, e_res = self.updater:extractAndValidateArchive(session)
-                    return { ok = ok_e == true, res = e_res }
-                end, step2_msg)
-                if not c2 then
-                    self.updater:cleanupSession(session)
-                    finishInstall(false, "cancelled")
-                    return
-                end
-                if type(p2) ~= "table" or not p2.ok then
-                    finishInstall(false, (type(p2) == "table" and p2.res) or "validation_failed")
-                    return
-                end
+                    if not ok_e then
+                        return { ok = false, res = e_res }
+                    end
 
-                local step3_msg = string.format(
-                    self:t("Step 3/3: Installing Pocket Dictionary v%s..."),
-                    manifest.version or ""
-                )
-                local c3, p3 = runTrappedSubprocess(Trapper, InfoMessage, function()
+                    Downloader.writeStatusFile(session.status_file, "installing")
                     local ok_a, a_res = self.updater:applyUpdate(session)
                     return { ok = ok_a == true, res = a_res }
-                end, step3_msg)
-                if not c3 then
+                end)
+
+                if not completed then
                     self.updater:cleanupSession(session)
                     finishInstall(false, "cancelled")
-                elseif type(p3) == "table" then
-                    finishInstall(p3.ok, p3.res)
+                elseif type(payload) == "table" then
+                    finishInstall(payload.ok, payload.res)
                 else
+                    self.updater:cleanupSession(session)
                     finishInstall(false, "install_failed")
                 end
             end)
@@ -6833,15 +6774,34 @@ function ZhDictWindow:checkPluginUpdate()
             and ok_info and InfoMessage
         if can_trap then
             Trapper:wrap(function()
+                collectgarbage("collect")
+                local parent_dir = self.updater and self.updater.parent_dir
+                local tmp_path = (parent_dir and parent_dir ~= "") and (parent_dir .. "/.zhdict_update_manifest.tmp") or nil
+                local pid_file = (parent_dir and parent_dir ~= "") and (parent_dir .. "/.zhdict_update_manifest.pid") or nil
                 local completed, payload = runTrappedSubprocess(Trapper, InfoMessage, function()
-                    local res, err = self.updater:checkForUpdate()
+                    local res, err = self.updater:checkForUpdate({
+                        tmp_path = tmp_path,
+                        pid_file = pid_file,
+                    })
                     return { res = res, err = err }
                 end, self:t("Checking for Pocket Dictionary updates..."))
                 if not completed then
+                    if pid_file then
+                        Downloader.killSubprocessChild(pid_file)
+                    end
+                    if tmp_path then
+                        os.remove(tmp_path)
+                    end
                     handleResult(nil, "cancelled")
                 elseif type(payload) == "table" then
+                    if tmp_path then
+                        os.remove(tmp_path)
+                    end
                     handleResult(payload.res, payload.err)
                 else
+                    if tmp_path then
+                        os.remove(tmp_path)
+                    end
                     handleResult(nil, "download_failed")
                 end
             end)

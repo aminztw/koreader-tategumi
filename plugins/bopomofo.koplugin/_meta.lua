@@ -7,4 +7,5 @@ end
 return {
     fullname = L("Bopomofo (Zhuyin) keyboard"),
     description = L("Traditional Chinese Bopomofo (Zhuyin) virtual keyboard with offline phrase dictionary, Traditional/Simplified switching, and choice history."),
+    version = "2.0.3",
 }

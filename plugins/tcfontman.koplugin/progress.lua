@@ -92,6 +92,20 @@ function Progress.formatProgressText(base_msg, size_bytes, total_bytes, phase)
     return head .. "\n" .. line
 end
 
+local function getUIManager()
+    local ok, UIManager = pcall(require, "ui/uimanager")
+    if ok and UIManager then
+        return UIManager
+    end
+    return nil
+end
+
+local function freeWidget(w)
+    if w and type(w.free) == "function" then
+        pcall(w.free, w)
+    end
+end
+
 local cached_toast_class = nil
 
 local function buildToastClass()
@@ -107,15 +121,15 @@ local function buildToastClass()
     local Geom = require("ui/geometry")
     local InputContainer = require("ui/widget/container/inputcontainer")
     local TextBoxWidget = require("ui/widget/textboxwidget")
-    local UIManager = require("ui/uimanager")
 
     local function sc(val)
         return (Device.screen and Device.screen.scaleBySize and Device.screen:scaleBySize(val)) or val
     end
 
     local function nowSeconds()
-        if UIManager and type(UIManager.getTime) == "function" then
-            local ok, t = pcall(UIManager.getTime, UIManager)
+        local ui = getUIManager()
+        if ui and type(ui.getTime) == "function" then
+            local ok, t = pcall(ui.getTime, ui)
             if ok and type(t) == "number" then
                 return t
             end
@@ -157,6 +171,7 @@ local function buildToastClass()
             end
         end
 
+        local old_label = self.label_widget
         local label = TextBoxWidget:new{
             text = self.text or "",
             face = face,
@@ -165,6 +180,9 @@ local function buildToastClass()
             alignment = "center",
         }
         self.label_widget = label
+        if old_label and old_label ~= label then
+            freeWidget(old_label)
+        end
 
         local card = FrameContainer:new{
             padding = sc(20),
@@ -204,17 +222,20 @@ local function buildToastClass()
         self:buildCard()
 
         if self.dismissable ~= false then
-            if Device.hasKeys and Device:hasKeys() and Device.input and Device.input.group then
+            if Device.hasKeys and Device:hasKeys()
+                and Device.input and Device.input.group and Device.input.group.Any then
                 self.key_events.AnyKeyPressed = { { Device.input.group.Any } }
             end
             if Device.isTouchDevice and Device:isTouchDevice() then
-                local GestureRange = require("ui/gesturerange")
-                self.ges_events.TapDismiss = {
-                    GestureRange:new{
-                        ges = "tap",
-                        range = Geom:new{ x = 0, y = 0, w = sw, h = sh },
-                    },
-                }
+                local ok_gr, GestureRange = pcall(require, "ui/gesturerange")
+                if ok_gr and GestureRange then
+                    self.ges_events.TapDismiss = {
+                        GestureRange:new{
+                            ges = "tap",
+                            range = Geom:new{ x = 0, y = 0, w = sw, h = sh },
+                        },
+                    }
+                end
             end
         end
 
@@ -222,16 +243,24 @@ local function buildToastClass()
     end
 
     function Toast:onShow()
-        UIManager:setDirty(self, function()
-            return "ui", (self.card and self.card.dimen) or self.dimen
-        end)
+        local ui = getUIManager()
+        if ui and type(ui.setDirty) == "function" then
+            ui:setDirty(self, function()
+                return "ui", (self.card and self.card.dimen) or self.dimen
+            end)
+        end
         return true
     end
 
     function Toast:onCloseWidget()
-        UIManager:setDirty(nil, function()
-            return "ui", (self.card and self.card.dimen) or self.dimen
-        end)
+        freeWidget(self.label_widget)
+        self.label_widget = nil
+        local ui = getUIManager()
+        if ui and type(ui.setDirty) == "function" then
+            ui:setDirty(nil, function()
+                return "ui", (self.card and self.card.dimen) or self.dimen
+            end)
+        end
     end
 
     local function handleDismiss(self)
@@ -266,7 +295,10 @@ local function buildToastClass()
             return
         end
         self._closing = true
-        UIManager:close(self)
+        local ui = getUIManager()
+        if ui and type(ui.close) == "function" then
+            ui:close(self)
+        end
     end
 
     function Toast:setText(text)
@@ -304,13 +336,18 @@ local function buildToastClass()
             refresh_rect = new_dimen
         end
 
-        UIManager:setDirty(self, function()
-            return "ui", refresh_rect
-        end)
-        if type(UIManager.forceRePaint) == "function" then
-            UIManager:forceRePaint()
-        elseif type(UIManager.forceRepaint) == "function" then
-            UIManager:forceRepaint()
+        local ui = getUIManager()
+        if ui then
+            if type(ui.setDirty) == "function" then
+                ui:setDirty(self, function()
+                    return "ui", refresh_rect
+                end)
+            end
+            if type(ui.forceRePaint) == "function" then
+                ui:forceRePaint()
+            elseif type(ui.forceRepaint) == "function" then
+                ui:forceRepaint()
+            end
         end
     end
 
@@ -322,11 +359,25 @@ function Progress.getToastClass()
     return buildToastClass()
 end
 
+function Progress.resetToastClass()
+    cached_toast_class = nil
+end
+
 -- Lazy proxy so callers can write Progress.Toast:new{ text = ... } without
 -- forcing KOReader UI requires when progress.lua is loaded in headless tests.
 Progress.Toast = setmetatable({}, {
     __index = function(_, key)
-        return buildToastClass()[key]
+        local cls = buildToastClass()
+        if key == "new" then
+            return function(_, o)
+                return cls:new(o)
+            end
+        elseif key == "extend" then
+            return function(_, props)
+                return cls:extend(props)
+            end
+        end
+        return cls[key]
     end,
 })
 

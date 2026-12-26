@@ -11,10 +11,14 @@ Updater.REQUIRED_FILES = {
     "main.lua",
     "zhdict_ui.lua",
     "zhdict_dictmgr.lua",
+    "zhdict_downloader.lua",
+    "zhdict_progress.lua",
     "zhdict_sdcv.lua",
     "zhdict_l10n.lua",
     "zhdict_updater.lua",
 }
+Updater.MAX_ARCHIVE_ENTRIES = 500
+Updater.MAX_ARCHIVE_UNCOMPRESSED_BYTES = 20 * 1024 * 1024
 
 local function normalizePath(path)
     if type(path) ~= "string" or path == "" then
@@ -375,6 +379,8 @@ function Updater:new(opts)
         current_version = opts.current_version or readMetaVersion(plugin_dir) or "0.0.0",
         rename_fn = opts.rename_fn or os.rename,
         validate_lua_fn = opts.validate_lua_fn,
+        max_archive_entries = opts.max_archive_entries,
+        max_archive_bytes = opts.max_archive_bytes,
     }, self)
 end
 
@@ -438,6 +444,8 @@ function Updater:fetchManifest(opts)
     local ok, body = req_fn(self.manifest_url, {
         allow_http = opts.allow_http,
         on_progress = opts.on_progress,
+        tmp_path = opts.tmp_path,
+        pid_file = opts.pid_file,
     })
     if not ok then
         return nil, tostring(body or "download_failed")
@@ -500,6 +508,8 @@ function Updater:prepareUpdate(manifest)
         manifest = manifest,
         workspace_dir = workspace_dir,
         zip_path = zip_path,
+        pid_file = workspace_dir .. "/download.pid",
+        status_file = workspace_dir .. "/status.txt",
         stage_root = stage_root,
         stage_dir = stage_dir,
         backup_dir = backup_dir,
@@ -529,6 +539,7 @@ function Updater:downloadArchive(session, opts)
         dest_path = session.zip_path,
         expected_size = session.manifest.zip_size_bytes,
         allow_http = opts.allow_http,
+        pid_file = opts.pid_file or session.pid_file,
         on_progress = opts.on_progress,
     })
     if not ok_dl then
@@ -568,6 +579,9 @@ function Updater:extractZip(zip_path, stage_dir)
         return false, mk_err or "mkdir_failed"
     end
 
+    local max_entries = tonumber(self.max_archive_entries) or Updater.MAX_ARCHIVE_ENTRIES
+    local max_bytes = tonumber(self.max_archive_bytes) or Updater.MAX_ARCHIVE_UNCOMPRESSED_BYTES
+
     local ok_arc, Archiver = pcall(require, "ffi/archiver")
     if ok_arc and Archiver and Archiver.Reader then
         local arc = Archiver.Reader:new()
@@ -577,8 +591,22 @@ function Updater:extractZip(zip_path, stage_dir)
             return false, tostring(err)
         end
         local extracted = 0
+        local entry_count = 0
+        local total_bytes = 0
         local extract_err = nil
         for entry in arc:iterate() do
+            entry_count = entry_count + 1
+            if entry_count > max_entries then
+                extract_err = "archive_too_many_entries"
+                break
+            end
+            if type(entry) == "table" and entry.size ~= nil then
+                total_bytes = total_bytes + (tonumber(entry.size) or 0)
+                if total_bytes > max_bytes then
+                    extract_err = "archive_too_large"
+                    break
+                end
+            end
             local mode = type(entry) == "table" and entry.mode or nil
             if mode == "link" or mode == "symlink" then
                 extract_err = "symlink_in_archive"
@@ -619,6 +647,16 @@ function Updater:extractZip(zip_path, stage_dir)
     end
 
     -- Fallback for standalone LuaJIT test environments without ffi/archiver.
+    local summary_pipe = io.popen("unzip -Zt " .. shellQuote(zip_path) .. " 2>/dev/null", "r")
+    if summary_pipe then
+        local summary = summary_pipe:read("*a") or ""
+        summary_pipe:close()
+        local uncompressed_bytes = tonumber(summary:match("(%d+)%s+bytes%s+uncompressed"))
+        if uncompressed_bytes and uncompressed_bytes > max_bytes then
+            return false, "archive_too_large"
+        end
+    end
+
     local list_pipe = io.popen("unzip -Z1 " .. shellQuote(zip_path) .. " 2>/dev/null", "r")
     if not list_pipe then
         return false, "archiver_unavailable"
@@ -628,8 +666,13 @@ function Updater:extractZip(zip_path, stage_dir)
     if listed == "" then
         return false, "empty_or_invalid_archive"
     end
+    local entry_count = 0
     local valid = 0
     for line in listed:gmatch("[^\r\n]+") do
+        entry_count = entry_count + 1
+        if entry_count > max_entries then
+            return false, "archive_too_many_entries"
+        end
         local rel, rerr = normalizeArchiveRelPath(line, Updater.PLUGIN_FOLDER)
         if rerr ~= "directory" and rerr ~= "ignored" then
             if not rel then

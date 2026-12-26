@@ -75,6 +75,8 @@ case "${PLUGIN_ID}" in
             "zhdict_sdcv.lua"
             "zhdict_history.lua"
             "zhdict_fonts.lua"
+            "zhdict_downloader.lua"
+            "zhdict_progress.lua"
             "zhdict_dictmgr.lua"
             "zhdict_ui.lua"
             "zhdict_l10n.lua"
