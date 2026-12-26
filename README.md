@@ -36,7 +36,7 @@
 
 | 裝置 | 安裝方式 | 備註 |
 | --- | --- | --- |
-| **Kindle** | [免電腦一鍵安裝](#kindle-安裝) | 須先越獄（Véra 用一鍵安裝；其他越獄改用 USB 手動複製） |
+| **Kindle** | [免電腦一鍵安裝](#kindle-安裝) | 須先越獄（參考 [Véra 繁中越獄教學](https://github.com/aminztw/vera-tw)；Véra 用一鍵安裝，其他越獄改用 USB 手動複製） |
 | **Kobo** | [接電腦 USB 一行指令](#kobo-安裝) | 不用越獄，支援 macOS / Linux / Windows |
 | **Android / BOOX** | [下載 APK 直接安裝](#android-與其他裝置) | 到 [Releases](https://github.com/aminztw/koreader-tw/releases/latest) 選 `arm64` 或 32 位元版 |
 | **其他閱讀器** | [對照機型下載 ZIP](#android-與其他裝置) | PocketBook、Cervantes、reMarkable |
@@ -46,7 +46,7 @@
 
 ### Kindle 安裝
 
-適用已完成 Véra 越獄（內建 KPM）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）；會自動判斷機型並保留原有書籍與設定：
+適用已完成 [Véra 越獄](https://github.com/aminztw/vera-tw)（內建 KPM，還沒越獄可先看這份繁中教學）且連上 Wi-Fi 的 Kindle PW2 以上機型（含 KindleHF）；會自動判斷機型並保留原有書籍與設定：
 
 1. 在 Kindle 首頁搜尋列依序執行以安裝終端機：
 
