@@ -2,11 +2,14 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
 
-## 尚未發佈（開發測試版）
+## v2026.12.26-zh_TW（2026-12-26）
 
 - 內建繁中字型管理外掛 `tcfontman.koplugin`（同步自 [aminztw/tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) `v1.0.0`）：可從「工具 → 繁中字型管理」連 Wi-Fi 下載並校驗 15 款免費開源字體（含簡轉繁、純繁體與注音字體，裝好可當場試讀，並支援與 Kindle／Kobo 原廠書櫃共用或改存 KOReader 專用資料夾），同步補齊同步腳本、自動同步工作流程與單元測試。
 - 同步內建隨身辭典外掛至 `pocketdictionary.koplugin` `v1.4.0`（下載流程改為 `curl`／`wget` 退回鏈、磁碟空間預檢與 E-Ink 原地進度條，並支援 `v1.3.0+` 外掛內線上更新與修正語系檔重複鍵）。
 - 同步內建注音鍵盤外掛至 `bopomofo.koplugin` `v2.0.3`（補齊 `_meta.lua` 版號與 `plugin-manifest.json` 發布清單）。
+- 改版主頁 `README.md`（精簡新手導覽、補上繁中字型管理截圖與 [Véra 繁中越獄教學](https://github.com/aminztw/vera-tw) 連結），並將直排排版輔助程式獨立為 `readertypeset_tw.lua`、共用正式版／測試版 OTA 建置流程與新增每日自動同步內建外掛 PR 工作流程。
+
+[Git 標籤](https://github.com/aminztw/koreader-tw/tree/v2026.12.26-zh_TW)
 
 ## v2026.12.24-zh_TW（2026-12-24）
 
