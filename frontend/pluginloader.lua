@@ -45,6 +45,7 @@ local BUILTIN_PLUGINS = {
     ["hotkeys"] = true,
     ["httpinspector"] = true,
     ["japanese"] = true,
+    ["kaijuan"] = true,
     ["keepalive"] = true,
     ["kosync"] = true,
     ["movetoarchive"] = true,

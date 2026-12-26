@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        本倉庫歡迎與 **KOReader TW** 相關的功能建議，包含繁中直排與標點置中、英數縱中橫、離線注音鍵盤、隨身辭典、繁中字型管理、繁中介面翻譯與安裝更新體驗。
+        本倉庫歡迎與 **KOReader TW** 相關的功能建議，包含繁中直排與標點置中、英數縱中橫、離線注音鍵盤、隨身辭典、繁中字型管理、中文書城、繁中介面翻譯與安裝更新體驗。
 
         若為與上述無關的一般功能需求，請前往 [上游 KOReader](https://github.com/koreader/koreader/issues) 提出。 / General upstream feature requests belong on `koreader/koreader`.
 
@@ -26,6 +26,7 @@ body:
         - "注音鍵盤（bopomofo.koplugin）"
         - "隨身辭典（pocketdictionary.koplugin）"
         - "繁中字型管理（tcfontman.koplugin）"
+        - "中文書城（kaijuan.koplugin）"
         - "繁體中文介面翻譯"
         - "安裝腳本／KPM-TW／OTA 線上更新"
         - "漫畫右往左翻頁"

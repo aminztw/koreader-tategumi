@@ -33,6 +33,13 @@ files["spec/unit/*"].globals = {
     "screenshot",
 }
 
+files["plugins/kaijuan.koplugin"] = {
+    ignore = {
+        "143/package", -- Lua 5.2+ package.searchers fallback in kaijuan_loader.lua
+        "423/__",      -- Nested unused loop variable __
+    },
+}
+
 -- TODO: clean up and enforce max line width (631)
 -- https://luacheck.readthedocs.io/en/stable/warnings.html
 ignore = {

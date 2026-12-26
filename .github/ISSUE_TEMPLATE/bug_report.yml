@@ -1,10 +1,10 @@
 name: "問題回報 / Bug report"
-description: "回報 KOReader TW 的直排排版、注音鍵盤、隨身辭典、繁中字型管理、繁中翻譯或安裝更新問題 / Report a bug in KOReader TW"
+description: "回報 KOReader TW 的直排排版、注音鍵盤、隨身辭典、繁中字型管理、中文書城、繁中翻譯或安裝更新問題 / Report a bug in KOReader TW"
 body:
   - type: markdown
     attributes:
       value: |
-        感謝回報！本倉庫為 **KOReader TW（繁中直排版）**，涵蓋直排與標點置中、英數縱中橫、離線注音鍵盤、隨身辭典、繁中字型管理、繁中介面翻譯與安裝／OTA 更新體驗。
+        感謝回報！本倉庫為 **KOReader TW（繁中直排版）**，涵蓋直排與標點置中、英數縱中橫、離線注音鍵盤、隨身辭典、繁中字型管理、中文書城、繁中介面翻譯與安裝／OTA 更新體驗。
 
         **回報前建議先確認 / Quick checks：**
         - **直排標點或字形異常**：請先確認是否使用內建的 `Noto Sans CJK TC` 或其他支援 OpenType `vert`／`vrt2` 的字型，並將「字距調整」設為「最佳」。
@@ -31,6 +31,7 @@ body:
         - "注音鍵盤（bopomofo.koplugin）"
         - "隨身辭典（pocketdictionary.koplugin）"
         - "繁中字型管理（tcfontman.koplugin）"
+        - "中文書城（kaijuan.koplugin）"
         - "繁體中文介面翻譯"
         - "安裝腳本／KPM-TW／OTA 線上更新"
         - "漫畫右往左翻頁"

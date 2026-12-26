@@ -2,6 +2,10 @@
 
 繁體中文版依版號由新到舊排列。日期以台灣時間為準，正式版採用 GitHub 發布日期，僅有 Git 標籤的版本採用標籤日期。[下載最新正式版](https://github.com/aminztw/koreader-tw/releases/latest)。
 
+## 尚未發佈（開發測試版）
+
+- 內建中文書城外掛 `kaijuan.koplugin`（同步自 [aminztw/kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin) `v0.1.0`）：可從「搜尋 → 中文書城」連 Wi-Fi 搜尋、逛書架與下載寶島書庫（epub.tw）、維基文庫、古騰堡中文書庫與公開數位圖書館等四大合法免費中文書源，也支援連接自家 Calibre／Calibre-Web／Kavita／Komga 私人 OPDS 書庫、繁簡雙向自動搜尋、已下載標記、空間預檢、點螢幕取消下載與最近下載續讀；同步補齊同步腳本、自動同步工作流程、單元測試與說明文件。
+
 ## v2026.12.26-zh_TW（2026-12-26）
 
 - 內建繁中字型管理外掛 `tcfontman.koplugin`（同步自 [aminztw/tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) `v1.0.0`）：可從「工具 → 繁中字型管理」連 Wi-Fi 下載並校驗 15 款免費開源字體（含簡轉繁、純繁體與注音字體，裝好可當場試讀，並支援與 Kindle／Kobo 原廠書櫃共用或改存 KOReader 專用資料夾），同步補齊同步腳本、自動同步工作流程與單元測試。

@@ -12,7 +12,7 @@ REQUIRED_FILES=(
 
 usage() {
     cat <<EOF
-Usage: ${WRAPPER_NAME:-scripts/sync-plugin.sh <bopomofo|pocketdictionary|tcfontman>} [OPTIONS] [SOURCE_DIR]
+Usage: ${WRAPPER_NAME:-scripts/sync-plugin.sh <bopomofo|pocketdictionary|tcfontman|kaijuan>} [OPTIONS] [SOURCE_DIR]
 
 Sync or drift-check plugins/${PLUGIN_DIR_NAME:-<plugin>.koplugin}/ against the standalone
 ${PLUGIN_DIR_NAME:-<plugin>.koplugin} repository or a GitHub Release archive.
@@ -105,6 +105,48 @@ case "${PLUGIN_ID}" in
             "ui.lua"
             "fonts.json"
             "LICENSE"
+        )
+        OPTIONAL_FILES=()
+        ;;
+    kaijuan)
+        PLUGIN_DIR_NAME="kaijuan.koplugin"
+        WRAPPER_NAME="scripts/sync-kaijuan-plugin.sh"
+        RELEASE_BASE_URL="https://github.com/aminztw/kaijuan.koplugin/releases"
+        RUNTIME_FILES=(
+            "_meta.lua"
+            "main.lua"
+            "kaijuan.lua"
+            "kaijuan_loader.lua"
+            "version.txt"
+            "LICENSE"
+            "api/archive.lua"
+            "api/book.lua"
+            "api/epubtw.lua"
+            "api/gutenberg.lua"
+            "api/libraries.lua"
+            "api/multisearch.lua"
+            "api/opds.lua"
+            "api/source.lua"
+            "api/sources.lua"
+            "api/wikisource.lua"
+            "settings/settings.lua"
+            "ui/bookdialog.lua"
+            "ui/browserview.lua"
+            "ui/format.lua"
+            "ui/guideview.lua"
+            "ui/homeview.lua"
+            "ui/librarydialog.lua"
+            "ui/mainmenu.lua"
+            "ui/progress.lua"
+            "ui/searchdialog.lua"
+            "ui/settingsdialog.lua"
+            "ui/uikit.lua"
+            "util/cache.lua"
+            "util/filecheck.lua"
+            "util/http.lua"
+            "util/opdsfeed.lua"
+            "util/stringutil.lua"
+            "util/zhutil.lua"
         )
         OPTIONAL_FILES=()
         ;;

@@ -2,7 +2,7 @@
 
 # KOReader TW
 
-把台灣繁中閱讀器的麻煩事一次裝好：繁中介面、直排標點置中、注音鍵盤、教育部辭典，還能連 Wi-Fi 直接換 15 款免費中文字體。
+把台灣繁中閱讀器的麻煩事一次裝好：繁中介面、直排標點置中、注音鍵盤、教育部辭典、中文書城，還能連 Wi-Fi 直接換 15 款免費中文字體。
 
 [![Release](https://img.shields.io/github/v/release/aminztw/koreader-tw?label=Release&style=flat-square&color=2f363d)](https://github.com/aminztw/koreader-tw/releases/latest)
 [![Platforms](https://img.shields.io/badge/Platforms-Kindle%20%7C%20Kobo%20%7C%20Android%20%7C%20PocketBook-586069?style=flat-square)](#快速安裝)
@@ -28,6 +28,7 @@
 | 直排與漫畫 | 只能橫排 | 支援直排、台灣標點置中、兩位英數合排（如 `3D`、`5G`），漫畫也能右往左翻 |
 | 注音輸入 | 沒有注音鍵盤 | 內建大千注音鍵盤，離線就能打字、切繁簡、記住常用選字 |
 | 查中文辭典 | 要自己找檔轉成 StarDict 再複製 | 內建隨身辭典，連 Wi-Fi 就能裝教育部辭典，Kobo／BOOX／HyRead 原生系統也能共用 |
+| 線上找書下載 | 要另外找書檔再接電腦傳入 | 內建中文書城，連 Wi-Fi 逛寶島書庫、維基文庫、古騰堡中文書庫、公開數位圖書館等 4 大合法中文書源，也能連自家 Calibre／OPDS 私人書庫 |
 | 安裝與踩雷修補 | 啟動器、設定與機型問題都要自己查 | Kindle／Kobo 一行指令裝好或修復，已先修掉 Kobo 藍牙退出掉選單、部分機型開 Wi-Fi 重開機的問題 |
 | 後續更新 | 跟隨原版更新 | 持續跟進原版功能，在閱讀器裡點「檢查更新」就能升級 |
 
@@ -328,15 +329,26 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 | :---: | :---: |
 | **字型清單**<br />大字卡片，點 `★精選` 3 秒挑好 | **裝好當場試讀**<br />不用跳出去開書就能看效果 |
 
+### 📚 中文書城（kaijuan）
+
+- **在哪裡打開**：頂部選單「**搜尋 → 中文書城**」（也支援綁定手勢快速開啟或搜尋；不需要時可在「外掛管理」關閉）。
+- **四大合法免費中文書源**：內建**寶島書庫（epub.tw）**、**維基文庫**、**古騰堡中文書庫**與**公開數位圖書館（Internet Archive）**，全部支援分類「逛書架」與跨源搜尋；下載前會先檢查剩餘空間，過程點螢幕就能取消，完成後一鍵「立即閱讀」並自動保留最近下載清單。
+- **繁簡雙向搜尋＋私人 OPDS 書庫**：輸入繁體或簡體書名都會自動雙向查詢並去重，已下載的書籍自動標示 `✓ 已下載`；也能加入自家 Calibre／Calibre-Web／Kavita／Komga 私人 OPDS 書庫一起瀏覽下載。
+
+| <img src="doc/screenshots/zh-tw-kaijuan-home.png" width="240" alt="中文書城找書首頁實機截圖" /> | <img src="doc/screenshots/zh-tw-kaijuan-browse.png" width="240" alt="中文書城逛書架實機截圖" /> |
+| :---: | :---: |
+| **找書首頁**<br />一鍵試搜與範圍切換，支援繁簡雙向查詢 | **逛書架**<br />四大合法中文書源分類瀏覽，已下載自動標記 |
+
 ## 🧩 獨立外掛（給原版 KOReader 使用者）
 
-如果你習慣用原版 KOReader 或上游 `m-tky/koreader-tategumi`，這三支外掛也可以分開單獨安裝：
+如果你習慣用原版 KOReader 或上游 `m-tky/koreader-tategumi`，這四支外掛也可以分開單獨安裝：
 
 | 外掛 | 做什麼用 | 備註 |
 | --- | --- | --- |
 | [bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin) | 離線大千注音鍵盤，支援繁簡切換、選字記憶與滑動標點 | 本分支已內建 |
 | [pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin) | 全螢幕離線辭典，可一鍵下載教育部辭典並支援 Kobo／BOOX／HyRead 原生字典 | 本分支已內建；獨立版 v1.3.0 起支援外掛內更新 |
 | [tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin) | 連 Wi-Fi 下載 15 款繁體、簡轉繁與注音開源字體，裝好可當場試讀 | 本分支已內建 |
+| [kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin) | 連 Wi-Fi 搜尋與瀏覽四大合法中文書源及私人 OPDS 書庫，支援繁簡雙向搜尋 | 本分支已內建 |
 
 <a id="常見問題與回報"></a>
 ## ❓ 常見問題與回報
@@ -364,7 +376,7 @@ ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)
 **KOReader TW** is a Traditional Chinese (Taiwan) soft fork of [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi) and upstream [KOReader](https://github.com/koreader/koreader), preconfigured for e-ink readers.
 
 - **Reading & typography**: Traditional Chinese (`zh-TW`) default UI with **Noto Sans CJK TC**, vertical EPUB (`writing-mode: vertical-rl`) with Taiwan centered vertical punctuation (`vert`/`vrt2`), automatic tate-chu-yoko (`英數縱中橫`), and right-to-left manga page order.
-- **Bundled plugins**: Offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), offline Pocket Dictionary with one-tap MOE downloads and Kobo/BOOX/HyRead native dictionary support ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), and a 15-font TC/S2T/Zhuyin open-source font manager ([tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin)).
+- **Bundled plugins**: Offline Bopomofo keyboard ([bopomofo.koplugin](https://github.com/aminztw/bopomofo.koplugin)), offline Pocket Dictionary with one-tap MOE downloads and Kobo/BOOX/HyRead native dictionary support ([pocketdictionary.koplugin](https://github.com/aminztw/pocketdictionary.koplugin)), a 15-font TC/S2T/Zhuyin open-source font manager ([tcfontman.koplugin](https://github.com/aminztw/tcfontman.koplugin)), and the KaiJuan Chinese ebook catalog ([kaijuan.koplugin](https://github.com/aminztw/kaijuan.koplugin)).
 - **Device setup**: One-command Kindle and Kobo installers, with Kobo 4.45/4.46 Bluetooth exit and MTK cold-start Wi-Fi fixes built in.
 - **Links**: [Latest stable](https://github.com/aminztw/koreader-tw/releases/latest) · [Development (nightly)](https://github.com/aminztw/koreader-tw/releases/tag/nightly) · [Changelog (zh-TW)](CHANGELOG.zh-TW.md) · [Issues](https://github.com/aminztw/koreader-tw/issues)
 - **Upstream**: Vertical rendering and Japanese docs are maintained at [m-tky/koreader-tategumi](https://github.com/m-tky/koreader-tategumi). Please report fork-specific issues here rather than upstream.
